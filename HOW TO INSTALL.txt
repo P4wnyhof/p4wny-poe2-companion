@@ -1,0 +1,32 @@
+P4wny PoE2 Companion - how to install
+======================================
+
+1. Extract this zip (right-click > Extract All...) and put the folder anywhere,
+   e.g. your Desktop or C:\Games. Don't run it from inside the zip.
+
+2. Open the folder and double-click "P4wny PoE2 Companion.exe".
+
+3. Windows may show a blue "Windows protected your PC" window, because the app
+   isn't code-signed. Click "More info" > "Run anyway". You only do this once.
+
+4. In Path of Exile 2 set Options > Graphics > Display mode to
+   "Windowed Fullscreen", so the overlay can stay on top of the game.
+
+5. The companion finds your PoE2 log file (Client.txt) by itself. If the
+   Campaign or XP tab says it can't find it, open the gear tab and click
+   "Auto-detect" or "Browse" (Path of Exile 2\logs\Client.txt).
+
+Useful hotkeys (change them in the gear tab > Hotkeys):
+  Ctrl+D            Price check the item under your mouse
+  Ctrl+Shift+Space  Show / hide the overlay
+  Ctrl+Shift+X      Click-through on/off
+  Ctrl+Shift+P      Speedrun timer: start / pause / resume
+  Ctrl+Shift+E      Economy tracker
+
+To remove it: delete the folder. Settings are in %APPDATA%\P4wny PoE2 Companion.
+To update: download the new zip, extract it, delete the old folder.
+Your settings, personal bests and hotkeys carry over.
+
+Latest version, source code and changelog:
+https://github.com/P4wnyhof/p4wny-poe2-companion
+Videos and builds: https://www.youtube.com/@P4wnyhof

@@ -2,6 +2,18 @@
 
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 
+## How to install
+1. Go to **[Releases](https://github.com/P4wnyhof/p4wny-poe2-companion/releases/latest)** and download **P4wny-PoE2-Companion-win64.zip** (under *Assets*).
+2. Right-click the zip → **Extract All…** and put the folder anywhere, e.g. your Desktop or `C:\Games`. Don't run it from inside the zip.
+3. Open the folder and double-click **P4wny PoE2 Companion.exe**.
+4. Windows may show a blue **"Windows protected your PC"** window because the app isn't code-signed. Click **More info → Run anyway**. You only have to do this once.
+5. In PoE2, set **Options → Graphics → Display mode** to **Windowed Fullscreen**, so the overlay can stay on top of the game.
+6. The companion finds your PoE2 log file (Client.txt) by itself on drives C–H. If the Campaign or XP tab says it can't find it, open ⚙ and click **Auto-detect** or **Browse** (it's in `Path of Exile 2\logs\Client.txt`).
+
+Nothing gets installed: to remove it, delete the folder. Your settings live in `%APPDATA%\P4wny PoE2 Companion`.
+
+**Updating:** download the new zip, extract it, and delete the old folder. Your settings, personal bests and hotkeys carry over.
+
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
@@ -10,11 +22,6 @@ Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → H
 - **Open on trade site** to see the full search in an in-app window (log in there to whisper sellers)
 
 The trade site allows about 5 searches per 10 seconds; the popup shows a countdown if you go faster. Click into the game before pressing the key, so the copy reaches PoE.
-
-## Run it
-1. Unzip anywhere and run **P4wny PoE2 Companion.exe**. Windows SmartScreen may warn because the app isn't code-signed: click *More info → Run anyway*.
-2. Run PoE2 in **Windowed Fullscreen** so the overlay can stay on top.
-3. Client.txt is auto-detected on drives C–H (Steam and standalone installs). If it isn't found, set it under ⚙.
 
 ## Hotkeys
 | Key | Action |
