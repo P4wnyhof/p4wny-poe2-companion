@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' p4icon: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Price check</title>
+<link rel="stylesheet" href="pricecheck.css">
+</head>
+<body>
+  <header id="head">
+    <div id="icon"></div>
+    <div class="ttl"><div id="iname">Price check</div><div id="ibase" class="muted"></div></div>
+    <button id="close" title="Close (Esc)">✕</button>
+  </header>
+  <main>
+    <section id="worth" class="card hidden">
+      <div class="lbl">Worth about</div>
+      <div id="est" class="est">—</div>
+      <div id="estSub" class="muted small"></div>
+      <div id="ninja" class="muted small"></div>
+    </section>
+    <section id="res" class="card">
+      <div class="row between"><b>Cheapest listings</b><span id="total" class="muted small"></span></div>
+      <div id="status" class="muted small">Hover an item in the game and press the price-check key.</div>
+      <div id="list"></div>
+    </section>
+    <section id="flt" class="card">
+      <div class="row between"><b>Search filters</b><span id="league" class="muted small"></span></div>
+      <div id="opts" class="opts"></div>
+      <div id="mods"></div>
+      <div id="unmatched" class="muted small"></div>
+      <div class="row"><button id="go" class="primary">🔎 Search</button><button id="site" disabled>Open on trade site ↗</button></div>
+    </section>
+  </main>
+  <footer class="muted small">Prices: official PoE2 trade site · poe.ninja · Esc to close</footer>
+  <script src="itemparse.js"></script>
+  <script src="pricecheck.js"></script>
+</body>
+</html>

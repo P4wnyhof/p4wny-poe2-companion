@@ -2,6 +2,15 @@
 
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 
+## Price check
+Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
+- **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
+- the cheapest listings with seller online status and how long they've been listed
+- the item's mods as search filters: tick, untick or change the minimums, then press Search again
+- **Open on trade site** to see the full search in an in-app window (log in there to whisper sellers)
+
+The trade site allows about 5 searches per 10 seconds; the popup shows a countdown if you go faster. Click into the game before pressing the key, so the copy reaches PoE.
+
 ## Run it
 1. Unzip anywhere and run **P4wny PoE2 Companion.exe**. Windows SmartScreen may warn because the app isn't code-signed: click *More info → Run anyway*.
 2. Run PoE2 in **Windowed Fullscreen** so the overlay can stay on top.

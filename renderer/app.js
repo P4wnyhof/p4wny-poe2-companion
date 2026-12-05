@@ -557,6 +557,9 @@ const Prices = {
   ready: false, rows: [], unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   async init() {
+    const pk = () => { $('#pcKey').textContent = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl'); };
+    pk(); this.pk = pk;
+    $('#pcClip').onclick = async () => { if (!(await window.api.priceClip())) toast('No item on the clipboard — hover an item in the game and press Ctrl+C first'); };
     $('#ptype').innerHTML = `<option value="ALL">All currency exchange</option><optgroup label="Currency exchange">${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ex:Currency');
@@ -807,7 +810,7 @@ async function initSettings() {
 }
 // hotkey editor: click a box and press a combination; it's turned into an Electron accelerator
 const Hotkeys = {
-  LABELS: [['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
+  LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
   KEYMAP: { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', '+': 'Plus', Escape: 'Esc' },
   init() {
     this.draw(S.hotkeys);
@@ -821,7 +824,7 @@ const Hotkeys = {
     S.hotkeys = { ...S.hotkeys, ...hk };
     const r = await window.api.setSettings({ hotkeys: S.hotkeys });
     toast(r?.fails?.length ? '⚠ Taken by another program: ' + r.fails.join(', ') : '✓ Hotkey saved', 3000);
-    this.status(); Timer.render();
+    this.status(); Timer.render(); Prices.pk && Prices.pk();
   },
   async status() {
     const st = await window.api.hotkeyStatus();

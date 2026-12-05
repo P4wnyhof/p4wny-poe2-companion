@@ -1,0 +1,204 @@
+// Price check popup: parse the copied item, let the user tune filters, ask the trade site.
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function iconUrl(u) {
+  if (!u) return ''; if (u.startsWith('p4icon:') || u.startsWith('data:')) return u;
+  const full = /^https?:/.test(u) ? u : 'https://web.poecdn.com' + (u.startsWith('/') ? '' : '/') + u;
+  return 'p4icon://i/?u=' + encodeURIComponent(full);
+}
+const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium'];
+const UNIQUE_TYPES = { weapon: 'UniqueWeapons', armour: 'UniqueArmours', accessory: 'UniqueAccessories', flask: 'UniqueFlasks', jewel: 'UniqueJewels', sanctum: 'UniqueSanctumRelics', map: 'UniqueTablets' };
+
+const PC = {
+  S: {}, idx: null, stats: null, item: null, filters: [], unmatched: [], opts: {}, last: null, seq: 0,
+  cur: null, // { byName: Map(name → value in primary unit), primary, secondary, rate2, icons: Map(tradeId → {text, img}) }
+
+  async init() {
+    this.S = await window.api.getSettings();
+    $('#close').onclick = () => window.api.priceHide();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') window.api.priceHide();
+      if (e.key === 'Enter' && !e.target.closest('button')) this.search();
+    });
+    $('#go').onclick = () => this.search();
+    $('#site').onclick = () => this.last?.url && window.api.priceSite(this.last.url);
+    window.api.onPriceItem((p) => this.load(p));
+    const p = await window.api.pricePending(); if (p) this.load(p);
+    this.loadCurrency(); // in the background
+  },
+
+  async ensureStats() {
+    if (this.idx) return true;
+    const r = await window.api.priceData('stats');
+    if (!r.ok) { this.status('Could not load the trade stat list: ' + r.error, true); return false; }
+    this.stats = r.data; this.idx = ItemParse.buildIndex(r.data); return true;
+  },
+
+  async load(p) {
+    const seq = ++this.seq;
+    const it = ItemParse.parse(p.text);
+    this.item = it; this.last = null; this.ninjaMain = false; this.S = await window.api.getSettings();
+    $('#list').innerHTML = ''; $('#total').textContent = ''; $('#worth').classList.add('hidden'); $('#site').disabled = true; $('#ninja').textContent = '';
+    if (!it) { this.status('That was not an item.', true); return; }
+    $('#iname').textContent = it.name || it.base; $('#iname').className = it.rarity;
+    $('#ibase').textContent = [it.name ? it.base : '', it.rarity, it.ilvl ? 'ilvl ' + it.ilvl : '', it.gemLevel ? 'level ' + it.gemLevel : '', it.corrupted ? 'Corrupted' : ''].filter(Boolean).join(' · ');
+    $('#icon').innerHTML = '';
+    this.status('Reading the item…');
+    if (!(await this.ensureStats()) || seq !== this.seq) return;
+    const f = ItemParse.filters(it, this.idx, this.stats);
+    this.filters = f.filters; this.unmatched = f.unmatched;
+    const gear = /^(armour|accessory|weapon|jewel|flask)/.test(it.category);
+    this.opts = { useBase: !gear || it.rarity === 'Normal' || it.rarity === 'Magic', useIlvl: false, corrupted: it.rarity === 'Unique' ? it.corrupted : null };
+    this.drawFilters();
+    $('#league').textContent = await window.api.priceLeague();
+    this.ninjaPrice(it);
+    if (it.unidentified && it.rarity !== 'Unique') { this.status('Unidentified rare/magic items can only be priced by base. Searching the base…'); }
+    this.search();
+  },
+
+  drawFilters() {
+    const it = this.item, o = this.opts, gear = /^(armour|accessory|weapon|jewel|flask)/.test(it.category);
+    const opt = (k, label, on) => `<label><input type="checkbox" data-o="${k}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
+    $('#opts').innerHTML = [
+      gear && it.base && it.rarity !== 'Unique' ? opt('useBase', 'Base: ' + it.base, o.useBase) : '',
+      gear && it.ilvl && it.rarity !== 'Unique' ? opt('useIlvl', 'Item level ≥ ' + it.ilvl, o.useIlvl) : '',
+      it.rarity === 'Unique' ? opt('corrupted', it.corrupted ? 'Only corrupted' : 'Only not corrupted', o.corrupted != null) : ''
+    ].join('');
+    $('#opts').querySelectorAll('input').forEach((c) => (c.onchange = () => {
+      const k = c.dataset.o;
+      if (k === 'corrupted') o.corrupted = c.checked ? it.corrupted : null; else o[k] = c.checked;
+    }));
+    $('#mods').innerHTML = this.filters.length ? this.filters.map((f, i) => `
+      <div class="mod ${f.on ? '' : 'off'}" data-i="${i}">
+        <input type="checkbox" ${f.on ? 'checked' : ''}>
+        <span class="t">${esc(f.text)}${f.tag !== 'explicit' ? `<span class="tag">${esc(f.tag)}</span>` : ''}</span>
+        ${f.value != null ? `<input type="number" step="any" value="${f.min ?? ''}" placeholder="min" title="Minimum value">` : '<span></span>'}
+      </div>`).join('') : '<div class="muted small">No mods to filter by.</div>';
+    $('#mods').querySelectorAll('.mod').forEach((row) => {
+      const f = this.filters[+row.dataset.i], cb = row.querySelector('input[type=checkbox]'), num = row.querySelector('input[type=number]');
+      const set = (on) => { f.on = on; cb.checked = on; row.classList.toggle('off', !on); };
+      cb.onchange = () => set(cb.checked);
+      row.querySelector('.t').onclick = () => set(!f.on);
+      if (num) num.oninput = () => { f.min = num.value === '' ? null : +num.value; if (!f.on) set(true); };
+    });
+    $('#unmatched').textContent = this.unmatched.length ? `Not searchable: ${this.unmatched.join(' · ')}` : '';
+  },
+
+  async search() {
+    if (!this.item) return;
+    const seq = this.seq, q = ItemParse.query(this.item, this.filters, this.opts);
+    $('#go').disabled = true; this.status('Asking the trade site…');
+    const r = await window.api.priceSearch(q);
+    $('#go').disabled = false;
+    if (seq !== this.seq) return;
+    if (!r.ok) { this.status(r.error + (r.limited ? '' : ''), true); if (r.limited) this.retryIn(r.limited); return; }
+    this.last = r; $('#site').disabled = false;
+    $('#total').textContent = `${r.total} listed · ${r.league}`;
+    if (r.listings[0]?.icon && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(r.listings[0].icon))}" alt="">`;
+    if (!r.total) { this.status('Nothing listed with these filters — untick a few mods or lower the minimums and search again.'); if (!$('#ninja').textContent) $('#worth').classList.add('hidden'); return; }
+    this.status('');
+    await this.curReady;
+    $('#list').innerHTML = r.listings.map((l) => `
+      <div class="l" title="${esc([l.name, l.base, l.ilvl ? 'ilvl ' + l.ilvl : '', ...(l.mods || [])].filter(Boolean).join('\n'))}">
+        <span class="px">${this.priceHtml(l.price)}</span>
+        <span class="nm">${l.online ? '<span class="dot" title="Seller online"></span>' : ''}${esc(l.name || l.base || '')}${l.ilvl ? ` <span class="muted small">ilvl ${l.ilvl}</span>` : ''}</span>
+        <span class="age">${esc(this.age(l.indexed))}</span>
+      </div>`).join('');
+    this.estimate(r.listings);
+  },
+  retryIn(s) {
+    clearInterval(this.rt); let n = s;
+    this.rt = setInterval(() => { n--; if (n <= 0) { clearInterval(this.rt); this.status('Ready — press Search again.'); } else this.status(`Trade site limit reached — wait ${n} s`, true); }, 1000);
+  },
+  status(t, err) { const s = $('#status'); s.textContent = t; s.classList.toggle('err', !!err); s.classList.toggle('hidden', !t); },
+  age(iso) {
+    if (!iso) return ''; const m = (Date.now() - Date.parse(iso)) / 60000;
+    return m < 60 ? Math.max(1, Math.round(m)) + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d';
+  },
+
+  // ── currency: icons from the trade site, values from poe.ninja ─────────────
+  loadCurrency() {
+    this.curReady = (async () => {
+      const cur = { byName: new Map(), icons: new Map(), primary: '', secondary: '', rate2: 0, primaryImg: '', secondaryImg: '' };
+      try {
+        const st = await window.api.priceData('static');
+        if (st.ok) for (const g of st.data.result || []) for (const e of g.entries || []) if (e.id && e.text) cur.icons.set(e.id, { text: e.text, img: e.image || '' });
+      } catch {}
+      try {
+        const league = this.S.league || '';
+        const r = await window.api.ninja(`/exchange/current/overview?league=${encodeURIComponent(league)}&type=Currency`);
+        if (r.ok) {
+          const d = r.data, core = d.core || {}, names = new Map((core.items || []).map((i) => [i.id, i]));
+          cur.primary = names.get(core.primary)?.name || ''; cur.primaryImg = names.get(core.primary)?.image || '';
+          cur.secondary = names.get(core.secondary)?.name || ''; cur.secondaryImg = names.get(core.secondary)?.image || '';
+          cur.rate2 = core.rates?.[core.secondary] || 0;
+          for (const l of d.lines || []) { const n = (l.name || names.get(l.id)?.name || '').toLowerCase(); if (n) cur.byName.set(n, l.primaryValue ?? 0); }
+          if (cur.primary) cur.byName.set(cur.primary.toLowerCase(), 1);
+        }
+      } catch {}
+      this.cur = cur;
+    })();
+  },
+  curInfo(id) { return this.cur?.icons.get(id) || { text: id, img: '' }; },
+  toPrimary(price) {
+    if (!price || !this.cur) return null;
+    const v = this.cur.byName.get(this.curInfo(price.currency).text.toLowerCase());
+    return v == null ? null : price.amount * v;
+  },
+  priceHtml(p) {
+    if (!p) return '<span class="muted">no price</span>';
+    const c = this.curInfo(p.currency), amt = Math.round(p.amount * 100) / 100;
+    return `${amt} ${c.img ? `<img src="${esc(iconUrl(c.img))}" alt="" title="${esc(c.text)}">` : esc(c.text)}`;
+  },
+  fmtValue(v) { // primary units → nice text, in the primary currency if ≥ 1, else the secondary
+    const c = this.cur; if (v == null || !c?.primary) return '';
+    const img = (u, t) => u ? `<img src="${esc(iconUrl(u))}" alt="" title="${esc(t)}">` : esc(t);
+    const n = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+    if (v >= 1 || !c.rate2) return `${n(v)} ${img(c.primaryImg, c.primary)}`;
+    const s = v * c.rate2, ex = c.byName.get('exalted orb'), exI = this.curInfo('exalted');
+    if (s < 1 && ex) return `${n(v / ex)} ${img(exI.img, 'Exalted Orb')}`;
+    return `${n(s)} ${img(c.secondaryImg, c.secondary)}`;
+  },
+  estimate(listings) {
+    if (this.ninjaMain) return; // currency: keep poe.ninja's exchange price as the headline
+    // the trade site already sorts by real value, so the middle of the cheapest few is a fair price;
+    // the very cheapest is skipped when there are enough (often price-fixers or mistakes)
+    const priced = listings.filter((l) => l.price);
+    const box = $('#worth');
+    if (!priced.length) { box.classList.add('hidden'); return; }
+    const pool = priced.length >= 5 ? priced.slice(1, 6) : priced;
+    const mid = pool[Math.floor(pool.length / 2)];
+    $('#est').innerHTML = this.priceHtml(mid.price);
+    const v = this.toPrimary(mid.price), conv = v != null && v >= 0.1 && this.cur?.primary && !/divine/i.test(this.curInfo(mid.price.currency).text) ? ` (≈ ${this.fmtValue(v)})` : '';
+    $('#estSub').innerHTML = `Cheapest ${this.priceHtml(priced[0].price)}${conv ? ' · typical' + conv : ''} · from the ${listings.length} cheapest listings`;
+    box.classList.remove('hidden');
+  },
+
+  // ── poe.ninja value for currency-like items and uniques ─────────────────────
+  async ninjaPrice(it) {
+    const league = this.S.league || ''; if (!league) return;
+    const nameL = (it.name || it.base || '').toLowerCase(), baseL = (it.base || '').toLowerCase();
+    let types = [], stash = false;
+    if (it.rarity === 'Unique') { const t = UNIQUE_TYPES[(it.category || '').split('.')[0]]; types = t ? [t] : Object.values(UNIQUE_TYPES); stash = true; }
+    else if (!/^(armour|accessory|weapon|jewel|flask)/.test(it.category)) types = EXCHANGE_TYPES;
+    else return;
+    const seq = this.seq;
+    for (const t of types) {
+      const base = stash ? '/stash/current/item/overview' : '/exchange/current/overview';
+      const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${t}`);
+      if (!r.ok || seq !== this.seq) continue;
+      const names = new Map((r.data.core?.items || []).map((i) => [i.id, i]));
+      const hit = (r.data.lines || []).find((l) => (l.name || names.get(l.id)?.name || '').toLowerCase() === nameL && (!stash || !l.baseType || l.baseType.toLowerCase() === baseL));
+      if (!hit) continue;
+      await this.curReady;
+      const v = hit.primaryValue ?? hit.divineValue;
+      $('#ninja').innerHTML = `poe.ninja: <b>${this.fmtValue(v)}</b>${it.stack > 1 ? ` each · <b>${this.fmtValue(v * it.stack)}</b> for your ${it.stack}` : ''}`;
+      // poe.ninja is the better number for currency-like items (real exchange trades); show it as the headline
+      if (!stash || $('#worth').classList.contains('hidden')) { $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
+      const img = hit.icon || names.get(hit.id)?.image; if (img && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(img))}" alt="">`;
+      return;
+    }
+  }
+};
+PC.init();

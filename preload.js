@@ -39,5 +39,15 @@ contextBridge.exposeInMainWorld('api', {
   onClickThrough: on('clickthrough'),
   onToast: on('toast'),
   onTimer: on('timer'),
+  // price check
+  onPriceItem: on('price:item'),
+  pricePending: () => ipcRenderer.invoke('price:pending'),
+  priceSearch: (q, league) => ipcRenderer.invoke('price:search', q, league),
+  priceData: (name) => ipcRenderer.invoke('price:data', name),
+  priceLeague: () => ipcRenderer.invoke('price:league'),
+  priceSite: (url) => ipcRenderer.invoke('price:site', url),
+  priceHide: () => ipcRenderer.invoke('price:hide'),
+  priceText: (t) => ipcRenderer.invoke('price:text', t),
+  priceClip: () => ipcRenderer.invoke('price:clip'),
   hotkeyStatus: () => ipcRenderer.invoke('hotkeys:status')
 });

@@ -1,0 +1,157 @@
+// Turns the text PoE2 copies on Ctrl+C (or Ctrl+Alt+C) into a trade-site search.
+// Works in the browser (window.ItemParse) and in Node (module.exports) for tests.
+(function (root) {
+  'use strict';
+
+  // Item Class line → trade category id
+  const CATEGORY = {
+    'Body Armours': 'armour.chest', Helmets: 'armour.helmet', Gloves: 'armour.gloves', Boots: 'armour.boots',
+    Shields: 'armour.shield', Foci: 'armour.focus', Bucklers: 'armour.buckler', Quivers: 'armour.quiver',
+    Amulets: 'accessory.amulet', Rings: 'accessory.ring', Belts: 'accessory.belt',
+    Claws: 'weapon.claw', Daggers: 'weapon.dagger', 'One Hand Swords': 'weapon.onesword', 'One Hand Axes': 'weapon.oneaxe',
+    'One Hand Maces': 'weapon.onemace', Spears: 'weapon.spear', Flails: 'weapon.flail',
+    'Two Hand Swords': 'weapon.twosword', 'Two Hand Axes': 'weapon.twoaxe', 'Two Hand Maces': 'weapon.twomace',
+    Quarterstaves: 'weapon.warstaff', Talismans: 'weapon.talisman', Bows: 'weapon.bow', Crossbows: 'weapon.crossbow',
+    Wands: 'weapon.wand', Sceptres: 'weapon.sceptre', Staves: 'weapon.staff',
+    Jewels: 'jewel', 'Life Flasks': 'flask.life', 'Mana Flasks': 'flask.mana', Charms: 'flask.charm',
+    Waystones: 'map.waystone', Tablets: 'map.tablet', Relics: 'sanctum.relic',
+    'Skill Gems': 'gem.activegem', 'Support Gems': 'gem.supportgem', 'Meta Gems': 'gem.metagem'
+  };
+  const GEAR = /^(armour|accessory|weapon|jewel|flask)/;
+  const LOCAL = /^(armour|weapon)/; // these use "(Local)" stats for defences / damage
+  const TAGS = ['implicit', 'enchant', 'rune', 'desecrated', 'fractured', 'crafted'];
+
+  const clean = (s) => s
+    .replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2')        // [Armour|Armour] → Armour
+    .replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1') // advanced copy: 44(28-56) → 44
+    .replace(/(\d)\(-?[\d.]+\)/g, '$1')
+    .trim();
+
+  function parse(text) {
+    const raw = String(text || '').replace(/\r/g, '');
+    if (!/^(Item Class|Rarity):/m.test(raw)) return null;
+    const sections = raw.split(/\n-{4,}\n?/).map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean));
+    const head = sections[0] || [];
+    const it = { cls: '', rarity: '', name: '', base: '', ilvl: 0, quality: 0, gemLevel: 0, stack: 0, corrupted: false, unidentified: false, mods: [] };
+    const hl = [];
+    for (const l of head) {
+      let m;
+      if ((m = l.match(/^Item Class: (.+)$/))) it.cls = m[1];
+      else if ((m = l.match(/^Rarity: (.+)$/))) it.rarity = m[1];
+      else hl.push(l);
+    }
+    if (hl.length >= 2) { it.name = hl[0]; it.base = hl[1]; } else it.base = hl[0] || '';
+    if (it.rarity === 'Magic' || it.rarity === 'Normal') it.name = '';
+    for (const sec of sections.slice(1)) {
+      for (const line of sec) {
+        let m;
+        if (/^\{.*\}$/.test(line)) continue; // advanced-copy mod headers
+        if ((m = line.match(/^Item Level: (\d+)/))) { it.ilvl = +m[1]; continue; }
+        if ((m = line.match(/^Quality(?: \([^)]*\))?: \+?(\d+)%/))) { it.quality = +m[1]; continue; }
+        if ((m = line.match(/^Level: (\d+)/))) { it.gemLevel = +m[1]; continue; }
+        if ((m = line.match(/^Stack Size: ([\d,.\s]+)\//))) { it.stack = +m[1].replace(/\D/g, ''); continue; }
+        if (line === 'Corrupted') { it.corrupted = true; continue; }
+        if (line === 'Unidentified') { it.unidentified = true; continue; }
+        if (/^[A-Za-z' ]+: /.test(line) || /^(Requires|Sockets)/.test(line)) continue; // properties, requirements…
+        if (/^(Note|Place into|Right click|Can be|This item|Travel to|Shift click)/i.test(line)) continue; // flavour / help text
+        let s = clean(line), tag = 'explicit';
+        const t = s.match(/ \((implicit|enchant|rune|desecrated|fractured|crafted|augmented)\)$/);
+        if (t) { s = s.slice(0, -t[0].length); if (TAGS.includes(t[1])) tag = t[1]; }
+        if (!/\d|[A-Za-z]/.test(s)) continue;
+        it.mods.push({ line: s, tag });
+      }
+    }
+    it.category = CATEGORY[it.cls] || '';
+    // magic items: the base is hidden in "Prefix Base of Suffix" — the trade base list resolves it later
+    return it;
+  }
+
+  // ── stat matching against /api/trade2/data/stats ──────────────────────────
+  const norm = (s) => s.toLowerCase().replace(/\+#/g, '#').replace(/\s+/g, ' ').trim();
+  function buildIndex(statsData) {
+    const idx = new Map(); // "type|text" → [{id, local}]
+    for (const g of statsData.result || []) {
+      for (const e of g.entries || []) {
+        if (!e.text || e.text.includes('\n') || e.option) continue;
+        let txt = e.text, local = false;
+        if (/ \(Local\)$/.test(txt)) { txt = txt.replace(/ \(Local\)$/, ''); local = true; }
+        const key = g.id + '|' + norm(txt);
+        if (!idx.has(key)) idx.set(key, []);
+        idx.get(key).push({ id: e.id, local, text: e.text });
+      }
+    }
+    return idx;
+  }
+  const SWAP = [['increased', 'reduced'], ['more', 'less'], ['gain', 'lose']];
+  function matchMod(idx, mod, category) {
+    const nums = []; const tpl = mod.line.replace(/[+-]?\d+(?:\.\d+)?/g, (n) => { nums.push(parseFloat(n)); return '#'; });
+    const wantLocal = LOCAL.test(category || '');
+    const groups = mod.tag === 'explicit' || mod.tag === 'crafted' ? ['explicit'] : [mod.tag, 'explicit'];
+    const tries = [[norm(tpl), 1]];
+    for (const [a, b] of SWAP) {
+      const re = new RegExp(`\\b${a}\\b`), re2 = new RegExp(`\\b${b}\\b`);
+      if (re.test(tpl)) tries.push([norm(tpl.replace(re, b)), -1]);
+      else if (re2.test(tpl)) tries.push([norm(tpl.replace(re2, a)), -1]);
+    }
+    for (const g of groups) for (const [key, sign] of tries) {
+      const hits = idx.get(g + '|' + key);
+      if (!hits) continue;
+      const pick = hits.find((h) => h.local === wantLocal) || hits[0];
+      const vals = nums.map((n) => n * sign);
+      const value = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; // "Adds # to #" → average, like the site
+      return { id: pick.id, text: mod.line, tag: mod.tag, value };
+    }
+    return null;
+  }
+
+  // mods that rarely decide the price: listed but not ticked by default
+  const FILLER = /(life regeneration|mana regeneration|stun threshold|attribute requirements|light radius|accuracy rating|thorns|duration on you|ailment threshold|item rarity|of items found|recoup|leech|on kill|per enemy killed|reduced .*(freeze|chill|shock|ignite|poison|bleed|stun)|knockback|flask charges|charm)/i;
+  const floorMin = (v) => (Number.isInteger(v) ? Math.floor(v * 0.85) : Math.floor(v * 0.85 * 10) / 10);
+  const RES = { fire: /^#% to fire resistance$/, cold: /^#% to cold resistance$/, lightning: /^#% to lightning resistance$/ };
+  // Build the editable filter list the popup shows
+  function filters(item, idx, statsData) {
+    const out = [], unmatched = [];
+    for (const m of item.mods) { const r = matchMod(idx, m, item.category); if (r) out.push(r); else unmatched.push(m.line); }
+    const gear = GEAR.test(item.category);
+    if (!gear) return { filters: item.rarity === 'Unique' ? out : [], unmatched: [] }; // currency, gems… are searched by name
+    for (const f of out) {
+      f.on = gear && item.rarity !== 'Unique' && (f.tag === 'explicit' || f.tag === 'fractured' || f.tag === 'desecrated' || f.tag === 'crafted') && !FILLER.test(f.text);
+      f.min = f.value == null ? null : f.value >= 0 ? floorMin(f.value) : null;
+    }
+    // smart pseudo: total elemental resistance instead of single resistances
+    const pseudo = (statsData.result || []).find((g) => g.id === 'pseudo');
+    const findP = (re) => pseudo && pseudo.entries.find((e) => re.test(e.text));
+    let resSum = 0; const resF = [];
+    for (const f of out) {
+      const t = norm(f.text.replace(/[+-]?\d+(?:\.\d+)?/g, '#'));
+      if (Object.values(RES).some((re) => re.test(t))) { resSum += f.value || 0; resF.push(f); }
+      else if (/^#% to all elemental resistances$/.test(t)) { resSum += 3 * (f.value || 0); resF.push(f); }
+    }
+    const pTotal = findP(/^\+?#% total Elemental Resistance$/i);
+    if (gear && pTotal && resF.length >= 2) {
+      resF.forEach((f) => (f.on = false));
+      out.unshift({ id: pTotal.id, text: `+${resSum}% total Elemental Resistance`, tag: 'pseudo', value: resSum, min: Math.floor(resSum * 0.85), on: item.rarity !== 'Unique' });
+    }
+    return { filters: out, unmatched };
+  }
+
+  function query(item, f, opts) {
+    opts = opts || {};
+    const q = { query: { status: { option: opts.status || 'online' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
+    const type = {}, misc = {};
+    if (item.rarity === 'Unique' && item.name && !item.unidentified) { q.query.name = item.name; q.query.type = item.base; type.rarity = { option: 'unique' }; }
+    else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
+    if (item.category) type.category = { option: item.category };
+    if (GEAR.test(item.category || '') && item.rarity !== 'Unique') type.rarity = { option: 'nonunique' };
+    if (opts.useIlvl && item.ilvl) type.ilvl = { min: item.ilvl };
+    if (item.gemLevel && /^gem/.test(item.category)) misc.gem_level = { min: item.gemLevel };
+    if (opts.corrupted != null) misc.corrupted = { option: opts.corrupted ? 'true' : 'false' };
+    if (Object.keys(type).length) q.query.filters.type_filters = { filters: type };
+    if (Object.keys(misc).length) q.query.filters.misc_filters = { filters: misc };
+    for (const x of f) if (x.on) q.query.stats[0].filters.push({ id: x.id, value: x.min != null && x.min !== '' ? { min: +x.min } : {} });
+    return q;
+  }
+
+  const api = { parse, buildIndex, matchMod, filters, query, CATEGORY };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ItemParse = api;
+})(typeof window !== 'undefined' ? window : globalThis);

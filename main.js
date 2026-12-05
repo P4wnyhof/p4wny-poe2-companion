@@ -19,7 +19,7 @@ function serveData(request) {
   }
   return new Response(null, { status: 404 });
 }
-const ICON_HOSTS = ['web.poecdn.com', 'poe.ninja'];
+const ICON_HOSTS = ['web.poecdn.com', 'poe.ninja', 'www.pathofexile.com'];
 const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
 const iconInflight = new Map();
 function iconKey(u) { const ext = (path.extname(u.pathname).toLowerCase().match(/^\.(png|webp|jpe?g|gif)$/) || ['.png'])[0]; return crypto.createHash('sha1').update(u.pathname).digest('hex').slice(0, 20) + ext; }
@@ -67,7 +67,7 @@ const DEFAULTS = {
   ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
   opacity: 0.94,
   bounds: { width: 480, height: 760 },
-  hotkeys: { timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
+  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
   links: {
     twitch: 'https://twitch.tv/p4wnyhof',
     youtube: 'https://youtube.com/@P4wnyhof',
@@ -80,7 +80,7 @@ const DEFAULTS = {
   }
 };
 
-let win, ecoWin, tray, settings, clickThrough = false, collapsed = false;
+let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
 
 // ── build viewer: the real Mobalytics page in its own window (no app code injected into it) ──
 const BUILD_HOSTS = /(^|\.)mobalytics\.gg$/;
@@ -272,6 +272,7 @@ function registerHotkeys() {
   globalShortcut.unregisterAll();
   const h = settings.hotkeys, fails = [];
   const reg = (acc, fn) => { try { if (acc && !globalShortcut.register(acc, fn)) fails.push(acc); } catch { fails.push(acc); } };
+  reg(h.priceCheck, () => priceCheck && priceCheck.trigger());
   reg(h.toggle, toggleWindow);
   reg(h.economy, openEconomy);
   reg(h.timerPause, () => win.webContents.send('timer', 'pause'));
@@ -536,6 +537,8 @@ else {
     protocol.handle('p4data', serveData);
     pruneIconCache();
     settings = loadSettings();
+    priceCheck = require('./pricecheck.js')({ app, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
+      toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
     createWindow();
     buildTray();
     const fails = registerHotkeys();

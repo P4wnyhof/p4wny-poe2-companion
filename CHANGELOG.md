@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+- **Price check**: hover an item in the game and press Ctrl+D. The companion copies the item, searches the official PoE2 trade site and shows a popup with what it's worth, the cheapest listings, and the item's mods as filters you can untick or change.
+- Smart defaults: resistances are combined into total elemental resistance, filler mods start unticked, minimums start at 85% of your rolls.
+- Currency, runes, essences, gems and uniques also show the poe.ninja price (with the total for your stack).
+- "Open on trade site" opens the same search in an in-app window. Log in there once to get account-based limits and whisper sellers.
+- Respects the trade site's rate limits and shows a countdown when you hit them.
+- "Check copied item" button in the Prices tab for items you copied with Ctrl+C yourself.
+
 ## 0.9.2
 - Collapsing the overlay always shrinks to the speedrun timer while a run is going or paused, from any tab.
 

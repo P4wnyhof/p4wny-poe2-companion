@@ -280,3 +280,6 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 #hkList { grid-template-columns: 1fr 140px 16px; }
 #hkList .hs { font-size: 13px; text-align: center; } #hkList .hs.ok { color: var(--green); } #hkList .hs.bad { color: var(--red); }
 #tTotal { font-size: 36px; }
+
+.pchint { margin: 6px 0; padding: 6px 8px; border: 1px dashed #6b5530; border-radius: 6px; color: var(--muted); }
+.pchint b { color: var(--gold2); } .pchint kbd { background: #2b2318; border: 1px solid #6b5530; border-radius: 4px; padding: 0 4px; color: var(--txt); } .pchint button { padding: 1px 6px; font-size: 11px; }
