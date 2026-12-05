@@ -1,0 +1,27 @@
+{
+  "_note": "Featured builds shown in the P4wny tab. Edit freely, or host this file online and set its URL under Settings → Builds feed so you can update it for every user without a new release.",
+  "profile": "https://mobalytics.gg/poe-2/profile/p4wnyhof/builds",
+  "builds": [
+    {
+      "title": "Supporting Fire Tactician",
+      "class": "Mercenary · Tactician",
+      "patch": "0.5.5",
+      "tags": ["Starter"],
+      "url": "https://mobalytics.gg/poe-2/profile/p4wnyhof/builds/0-5-5-supporting-fire-tactician"
+    },
+    {
+      "title": "Screen Clear Spiritwalker Druid",
+      "class": "Huntress · Spirit Walker",
+      "patch": "0.5",
+      "tags": ["Starter", "End Game"],
+      "url": "https://mobalytics.gg/poe-2/profile/p4wnyhof/builds"
+    },
+    {
+      "title": "Archon Djinn Blaster (Super Speed)",
+      "class": "",
+      "patch": "0.5",
+      "tags": ["End Game"],
+      "url": "https://mobalytics.gg/poe-2/profile/p4wnyhof/builds"
+    }
+  ]
+}

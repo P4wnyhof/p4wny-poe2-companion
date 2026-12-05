@@ -1,0 +1,266 @@
+[
+ {
+  "mod": "Traps deal #% reduced Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "traps"
+ },
+ {
+  "mod": "Gain # Sacred Water at the start of the Trial",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "ter a"
+ },
+ {
+  "mod": "#% increased maximum Honour",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "d maximum h"
+ },
+ {
+  "mod": "#% increased maximum Life",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "mum l"
+ },
+ {
+  "mod": "#% increased Honour restored",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "sed h"
+ },
+ {
+  "mod": "#% increased Movement Speed",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "ed mo"
+ },
+ {
+  "mod": "#% increased Defences",
+  "kind": "prefix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "ed de"
+ },
+ {
+  "mod": "Monsters have #% chance to drop double Sacred Water",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "to dr"
+ },
+ {
+  "mod": "#% increased quantity of Keys dropped by Monsters",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "of ke"
+ },
+ {
+  "mod": "+# metres to Dodge Roll distance",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "metre"
+ },
+ {
+  "mod": "+#% to Honour Resistance",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "to ho"
+ },
+ {
+  "mod": "#% reduced Slowing Potency of Debuffs on You",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "ced s"
+ },
+ {
+  "mod": "Hits against you have #% reduced Critical Damage Bonus",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "its a"
+ },
+ {
+  "mod": "#% increased quantity of Relics dropped by Monsters",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "of re"
+ },
+ {
+  "mod": "Fountains have #% chance to grant double Sacred Water",
+  "kind": "suffix",
+  "sizes": [
+   "Small"
+  ],
+  "re": "fount"
+ },
+ {
+  "mod": "Rare Monsters take #% increased Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Medium"
+  ],
+  "re": "e monsters t"
+ },
+ {
+  "mod": "Rare Monsters deal #% reduced Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Medium"
+  ],
+  "re": "e monsters d"
+ },
+ {
+  "mod": "Bosses take #% increased Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Medium"
+  ],
+  "re": "ses t"
+ },
+ {
+  "mod": "Bosses deal #% reduced Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Medium"
+  ],
+  "re": "ses d"
+ },
+ {
+  "mod": "The Merchant has # additional Choices",
+  "kind": "prefix",
+  "sizes": [
+   "Medium"
+  ],
+  "re": "the m"
+ },
+ {
+  "mod": "Restore # Honour on venerating a Maraketh Shrine",
+  "kind": "suffix",
+  "sizes": [
+   "Medium"
+  ],
+  "re": "on ve"
+ },
+ {
+  "mod": "Monsters take #% increased Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "^monsters.*take"
+ },
+ {
+  "mod": "Monsters deal #% reduced Damage",
+  "kind": "prefix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "^monsters.*deal"
+ },
+ {
+  "mod": "#% chance for each of your Keys to upgrade on completing a Floor",
+  "kind": "prefix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "nce f"
+ },
+ {
+  "mod": "#% chance if you were to lose all your Honour to have 1 Honour instead",
+  "kind": "prefix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "nce i"
+ },
+ {
+  "mod": "Monsters have #% reduced Attack, Cast and Movement Speed",
+  "kind": "prefix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "ced a"
+ },
+ {
+  "mod": "When you gain a Key, #% chance to gain another",
+  "kind": "prefix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "you g"
+ },
+ {
+  "mod": "An additional Room is revealed on the Trial Map",
+  "kind": "suffix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "an ad"
+ },
+ {
+  "mod": "Restore # Honour on picking up a Key",
+  "kind": "suffix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "on pi"
+ },
+ {
+  "mod": "Restore # Honour on room completion",
+  "kind": "suffix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "on ro"
+ },
+ {
+  "mod": "#% chance to Avoid gaining an Affliction",
+  "kind": "suffix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "to av"
+ },
+ {
+  "mod": "Gain # Sacred Water when you complete a Room",
+  "kind": "suffix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "ter w"
+ },
+ {
+  "mod": "#% to Maximum Honour Resistance",
+  "kind": "suffix",
+  "sizes": [
+   "Large"
+  ],
+  "re": "to ma"
+ }
+]

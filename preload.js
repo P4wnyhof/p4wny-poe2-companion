@@ -1,0 +1,43 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const on = (ch) => (fn) => ipcRenderer.on(ch, (_e, d) => fn(d));
+
+contextBridge.exposeInMainWorld('api', {
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  autodetectLog: () => ipcRenderer.invoke('log:autodetect'),
+  pickLog: () => ipcRenderer.invoke('log:pick'),
+  logCatchup: () => ipcRenderer.invoke('log:catchup'),
+  startLog: (p) => ipcRenderer.invoke('log:start', p),
+  data: (name) => ipcRenderer.invoke('data:get', name),
+  openDataFolder: () => ipcRenderer.invoke('data:folder'),
+  web: (url, ttl) => ipcRenderer.invoke('web:get', url, ttl),
+  ninja: (rel) => ipcRenderer.invoke('ninja:get', rel),
+  copy: (t) => ipcRenderer.invoke('clip:write', t),
+  open: (u) => ipcRenderer.invoke('open', u),
+  collapse: (on, kind) => ipcRenderer.invoke('win:collapse', on, kind),
+  logAreas: (since) => ipcRenderer.invoke('log:areas', since || null),
+  dragStart: () => ipcRenderer.send('drag:start'),
+  dragEnd: () => ipcRenderer.send('drag:end'),
+  orbMenu: () => ipcRenderer.send('orb:menu'),
+  pinOrb: (on) => ipcRenderer.invoke('orb:pin', on),
+  onOrbPinned: on('orb-pinned'),
+  onCollapsed: on('collapsed'),
+  isCollapsed: () => ipcRenderer.invoke('win:collapsed'),
+  openBuild: (url) => ipcRenderer.invoke('open:build', url),
+  openEconomy: () => ipcRenderer.invoke('win:economy'),
+  pin: (on) => ipcRenderer.invoke('win:pin', on),
+  hide: () => ipcRenderer.invoke('win:hide'),
+  quit: () => ipcRenderer.invoke('win:quit'),
+  setHotRect: (r) => ipcRenderer.send('win:hot-rect', r),
+  setClickThrough: (on) => ipcRenderer.invoke('win:clickthrough', on),
+  onZone: on('zone'),
+  onLevel: on('level'),
+  onArea: on('area'),
+  onLogStatus: on('log-status'),
+  onRouteStep: on('route-step'),
+  onClickThrough: on('clickthrough'),
+  onToast: on('toast'),
+  onTimer: on('timer'),
+  hotkeyStatus: () => ipcRenderer.invoke('hotkeys:status')
+});

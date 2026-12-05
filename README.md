@@ -1,0 +1,81 @@
+# P4wny PoE2 Companion
+
+A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
+
+## Run it
+1. Unzip anywhere and run **P4wny PoE2 Companion.exe**. Windows SmartScreen may warn because the app isn't code-signed: click *More info → Run anyway*.
+2. Run PoE2 in **Windowed Fullscreen** so the overlay can stay on top.
+3. Client.txt is auto-detected on drives C–H (Steam and standalone installs). If it isn't found, set it under ⚙.
+
+## Hotkeys
+| Key | Action |
+|---|---|
+| Ctrl+Shift+Space | Show / hide overlay |
+| Ctrl+Shift+X | Click-through on/off (mouse goes to the game). The ⇱ — ✕ buttons stay clickable while it is on. |
+| Ctrl+Shift+← / → | Previous / next campaign stop |
+| Ctrl+Shift+P | Speedrun timer: pause / resume |
+
+All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key; it saves straight away and shows ✓ (active) or ✗ (taken by another program).
+
+The tray icon (gold diamond) also has Show/Hide, Collapse to icon, Economy tracker, Click-through and Quit.
+
+## Collapse to orb
+Click **◉** in the top bar and the overlay shrinks to a small Divine Orb at its **top-left corner**. The orb shows a gold diamond until the picture has been saved once.
+- **Click** the orb to open the overlay again. It opens with its top-left corner at the orb.
+- **Drag** the orb to move it anywhere.
+- **Right-click** the orb and choose **📌 Pin orb here**. A pinned orb can't be dragged by accident, and collapsing always sends it back to that spot. Right-click again to unpin. The tray menu has the same option.
+
+## Campaign tab
+Focused on what makes your character stronger.
+- **Act header**: every permanent buff in the act (skill points, Spirit, life, resistances, ascendancies and so on).
+- **Map**: ★ = permanent buff in that zone, ◆ = a free gem or item, gold pulse = you are here, ✓ = done.
+- **Power-ups here**: the zone's permanent buffs first, then guaranteed gems, items, currency and unlocks. Click one to tick it off.
+- **Pictures** of the event itself (the boss, chest or shrine that gives the reward). Click to enlarge. Pictures: poe2wiki.net, CC BY-NC 3.0.
+- **Guide levels**: the recommended level for each zone from GuyThatDies' "How To: Campaign EXP" guide (Mobalytics), checked against your level. ⚡ marks the guide's great-EXP zones.
+- **Route steps**: the walking directions, folded away by default.
+- It advances automatically when Client.txt logs "You have entered …". Double-click a stop to set it as current.
+League and seasonal content is left out on purpose.
+
+## Speedrun timer (⏱ tab)
+- **Automatic**: starts when a new character loads the Riverbank, splits when you enter each new act (Act 1–6, read from the area IDs in the game log), and finishes at your first endgame map. Restarting the app mid-run is fine; it catches up from the log.
+- **Splits table**: time per act, total, and difference to your personal best (green = ahead, red = behind, gold = best-ever act).
+- **Start / pause / resume**: Ctrl+Shift+P by default (starts a run if none is going). Paused time doesn't count. Optional hotkeys for stop, split and reset can be set under ⚙ → Hotkeys; F-keys work on their own.
+- **Hundredths**: the clock runs with hundredths of a second.
+- **Mini timer**: collapse (◉) while on the timer tab and the overlay shrinks into a small timer (or from any tab while a run is going) instead of the Divine Orb, with ▶/⏸ (start, pause, resume) and ⏹ (stop) buttons. Drag it, click to open, right-click to pin.
+
+## XP tab
+Reads your character level (last level-up, searched up to 256 MB back in the log) and the level of every area you enter from the game log, so nothing needs to be typed. It shows instantly:
+- your XP multiplier for the current area (green = full, amber = small penalty, red = big penalty), also as a pill in the top bar
+- the area-level range that gives you full XP (±3 + level÷16), using the PoE2 formula ((L+5)/(L+5+d^2.5))^1.3 from poe2wiki.net and GuyThatDies' guide (valid up to level 65)
+- the guide's recommended level for the zone you're in
+- a bar chart of XP % for the area levels around you
+- which waystone tiers give full XP at your level
+A short warning pops up when you walk into an area that costs XP. You can type other levels to plan ahead.
+
+## Regex tab
+Pick options; the string updates live. **Act presets** replace the current button selection (click the active one again to clear it); the buttons a preset uses glow gold, and you can add or remove single buttons afterwards. Press **Copy**, then paste into the vendor, stash or relic search box. PoE2 allows 250 characters.
+
+## Economy tracker (Ctrl+Shift+E, or ⤢ Full in the Prices tab)
+A full-size window styled like poe.ninja. It has a category sidebar (all currency-exchange categories and unique items), a sortable table (value, 7-day chart and change, trade volume, most-traded-against currency), a **Show in** unit picker (Divine/Exalted/Chaos), a detail panel with a bigger chart and conversions, a ★ watchlist and 📌 keep-on-top. It refreshes every 15 minutes.
+
+## Prices tab
+Live data from poe.ninja, cached for 10 minutes. There are three views:
+- **List**: prices with 7-day trend lines. Click two rows to compare them (e.g. "1 Divine = 312 Exalted"). **⇄** switches the price unit.
+- **Heatmap**: one tile per item, coloured by 7-day change and sized by trade volume.
+- **Flips**: cross-rate gaps (an item that's cheaper or pricier in its most-traded pair than its average value), plus the top risers and fallers. These are ideas only: check in-game before trading.
+
+## P4wny tab
+Your latest YouTube videos (from the channel's public feed, with a PoE-only filter), featured builds and an optional support button. Set the support link under ⚙ → Links.
+Clicking a build opens the real Mobalytics page in an in-app window (menu: Back, Reload, 📌 Keep on top, Open in browser). Ctrl+click opens your normal browser instead. The window only shows mobalytics.gg; other links go to your browser. If you log in to Mobalytics there, the login is remembered.
+Builds come from `data/builds.json`. To update them for every user without a new release, host that file somewhere (e.g. a GitHub Gist "raw" link) and paste the URL into ⚙ → Builds feed.
+
+## Pictures (offline cache)
+Item and currency pictures are downloaded **once**, saved to `%APPDATA%\P4wny PoE2 Companion\icon-cache` and loaded from disk from then on, so they also work offline. The folder is capped at 4,000 files (a few MB). To ship pictures with the app instead, copy files from that cache into `resources/app/data/icons` (same names). Those are used first and never downloaded. They are GGG's artwork, so bundling them is your call.
+
+## Updating data (e.g. PoE2 1.0 on Dec 11)
+Under ⚙ → **Open data folder**, put an edited `route.json`, `vendor.json` or `relics.json` there. It overrides the built-in file. No rebuild is needed.
+
+## Develop
+`npm install` then `npm start`. The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
+
+Not affiliated with Grinding Gear Games. Uses only the game log and public web data; no memory reading or input automation.

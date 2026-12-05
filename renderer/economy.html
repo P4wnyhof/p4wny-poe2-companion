@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: p4icon:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>PoE2 Economy — P4wny Companion</title>
+<link rel="stylesheet" href="economy.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="gem">◆</span> PoE2 Economy</div>
+  <select id="league" title="League"></select>
+  <input id="q" type="search" placeholder="Search items…  (Ctrl+F)">
+  <label class="unit">Show in <select id="unit"></select></label>
+  <div class="spacer"></div>
+  <span id="updated" class="muted"></span>
+  <button id="refresh" title="Refresh">⟳</button>
+  <button id="pin" title="Keep on top of the game">📌</button>
+</header>
+<div id="body">
+  <aside id="side"></aside>
+  <main>
+    <div id="titlebar"><h1 id="catTitle"></h1><span id="catMeta" class="muted"></span></div>
+    <table id="tbl">
+      <thead><tr id="thead"></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="empty" class="muted hidden"></div>
+  </main>
+  <section id="detail" class="hidden"></section>
+</div>
+<footer>
+  Prices: <a href="#" data-url="https://poe.ninja/poe2/economy">poe.ninja</a> (refreshes about hourly) · Not affiliated with Grinding Gear Games ·
+  <a href="#" id="ftw">Twitch</a> · <a href="#" id="fyt">YouTube</a> <a href="#" id="fsup" class="hidden">· ♥ Support</a>
+</footer>
+<script src="economy.js"></script>
+</body>
+</html>

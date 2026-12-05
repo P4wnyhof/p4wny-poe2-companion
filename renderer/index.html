@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: p4icon: p4data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>P4wny PoE2 Companion</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bubble" class="mini" title="Click to open · drag to move · right-click to pin"><span>◆</span><b class="pin">📌</b></div>
+<div id="miniTimer" class="mini" title="Click to open · drag to move · right-click to pin"><div class="mt-act" id="mtAct">ACT 1</div><div class="mt-time" id="mtTime">0:00.00</div><div class="mt-delta" id="mtDelta"></div><div class="mt-btns"><button id="mtPlay" title="Start / pause / resume">▶</button><button id="mtStop" title="Stop (finish run)">⏹</button></div><b class="pin">📌</b></div>
+<div id="shell">
+  <header id="bar">
+    <div class="brand"><span class="gem">◆</span> PoE2 Companion <span id="xpPill" class="pill hidden"></span></div>
+    <div class="ctrl">
+      <button id="btnCT" title="Click-through (Ctrl+Shift+X)">⇱</button>
+      <button id="btnMin" title="Collapse to icon — drag it anywhere, click to open">◉</button>
+      <button id="btnHide" title="Hide (Ctrl+Shift+Space)">—</button>
+      <button id="btnQuit" title="Quit">✕</button>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="xp" id="xpTab">XP</button>
+    <button data-tab="timer" id="timerTab">⏱</button>
+    <button data-tab="regex">Regex</button>
+    <button data-tab="prices">Prices</button>
+    <button data-tab="hub" id="hubTab">P4wny</button>
+    <button data-tab="settings">⚙</button>
+  </nav>
+
+  <main>
+    <!-- CAMPAIGN -->
+    <section id="tab-campaign" class="tab on">
+      <div class="acts" id="actPills"></div>
+      <div id="actSum"></div>
+      <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="nowbar">
+        <button id="prevZone" title="Previous (Ctrl+Shift+←)">‹</button>
+        <div id="nowTitle"></div>
+        <button id="nextZone" title="Next (Ctrl+Shift+→)">›</button>
+      </div>
+      <div id="zoneGuide"></div>
+      <h4 class="phead">Power-ups here</h4>
+      <ol id="tasks"></ol>
+      <details id="routeBox"><summary>Route steps <span id="routeN" class="muted"></span></summary>
+        <div id="zoneNotes"></div>
+        <ol id="route"></ol>
+      </details>
+      <div id="upNext"></div>
+      <div id="featLine" class="small hidden" style="margin-top:8px"></div>
+      <div id="logState" class="muted small"></div>
+    </section>
+
+    <!-- SPEEDRUN TIMER -->
+    <section id="tab-timer" class="tab">
+      <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
+      <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
+      <div class="row tbtns">
+        <button id="tStart">▶ Start</button><button id="tPause">⏸ Pause</button><button id="tSplit">⤵ Split</button><button id="tFinish">⏹ Finish</button><button id="tReset">↺ Reset</button>
+      </div>
+      <div class="muted small" id="tPbInfo"></div>
+      <div class="muted small" style="margin-top:6px">Runs by itself: starts when a new character loads the Riverbank, splits when you enter each new act (read from the game log), and finishes at your first endgame map. Collapse (◉) while on this tab to shrink the overlay into a small timer. <a href="#" id="tClearPb">Clear personal best</a></div>
+    </section>
+
+    <!-- XP PENALTY -->
+    <section id="tab-xp" class="tab">
+      <div id="xpCard" class="xpcard">
+        <div class="xpbig"><span id="xpPct">—</span><small>XP from this area</small></div>
+        <div class="xpmeta">
+          <div><span class="muted">Character</span> <b id="xpChar">—</b></div>
+          <div><span class="muted">Area</span> <b id="xpArea">—</b></div>
+          <div id="xpVerdict" class="muted small"></div>
+        </div>
+      </div>
+      <div class="row xpinputs">
+        <label>Char lvl <input id="xpLvlIn" type="number" min="1" max="100"></label>
+        <label>Area lvl <input id="xpAreaIn" type="number" min="1" max="100"></label>
+      </div>
+      <div id="xpSource" class="small"></div>
+      <div class="muted small">Both values come from the game log automatically: your level from the last level-up, the area level from every area you load into. The boxes are only for planning ahead; they switch back to live values on the next area or level-up.</div>
+      <h3>The rule: 3 + 1 every 16 levels</h3>
+      <div class="muted small">You get full XP while the area is within this many levels of you (above or below):</div>
+      <div id="xpRule" class="xprule"></div>
+      <h3>Full-XP range</h3>
+      <div id="xpRange"></div>
+      <h3>Area level vs. XP</h3>
+      <div id="xpBars"></div>
+      <h3>Waystones without penalty</h3>
+      <div id="xpMaps" class="small"></div>
+      <div class="muted small" style="margin-top:8px">PoE2 formula: full XP within ±(3 + level ÷ 16) levels of the area; beyond that XP × ((L+5)/(L+5+d^2.5))^1.3, where d = levels outside that range. Sources: poe2wiki.net "Experience" and GuyThatDies' "How To: Campaign EXP" guide on Mobalytics (derived from measured data, valid up to level 65). Recommended levels per zone are from the same guide. Dying in a map costs 10% of the current level's XP.</div>
+    </section>
+
+    <!-- REGEX -->
+    <section id="tab-regex" class="tab">
+      <div class="seg" id="rxMode">
+        <button data-m="vendor" class="on">Vendor</button>
+        <button data-m="relic">Relics</button>
+      </div>
+      <div class="rxout">
+        <code id="rxString"></code>
+        <div class="rxmeta"><span id="rxLen"></span><button id="rxCopy" class="primary">Copy</button><button id="rxClear">Clear</button></div>
+      </div>
+      <div id="rxVendor"></div>
+      <div id="rxRelic" class="hidden"></div>
+    </section>
+
+    <!-- PRICES -->
+    <section id="tab-prices" class="tab">
+      <div class="row">
+        <select id="league"></select>
+        <select id="ptype"></select>
+      </div>
+      <div class="row">
+        <div class="seg" id="pview" style="margin:0;flex:2"><button data-v="list" class="on">List</button><button data-v="heat">Heatmap</button><button data-v="flip">Flips</button></div>
+        <button id="punit" title="Switch price unit">⇄ unit</button>
+        <button id="pfull" class="primary" title="Open the full tracker (Ctrl+Shift+E)">⤢ Full</button>
+      </div>
+      <input id="psearch" type="search" placeholder="Search… e.g. divine, exalted, essence">
+      <div id="pcompare" class="hidden"></div>
+      <div id="pstatus" class="muted small"></div>
+      <table id="ptable"><tbody></tbody></table>
+      <div id="pheat" class="hidden"></div>
+      <div id="pflip" class="hidden"></div>
+    </section>
+
+    <!-- CREATOR HUB -->
+    <section id="tab-hub" class="tab">
+      <h3>Latest videos <label class="muted small" style="float:right;text-transform:none;letter-spacing:0"><input type="checkbox" id="poeOnly" style="width:auto;margin:0 4px 0 0;vertical-align:-2px" checked>PoE only</label></h3>
+      <div id="videos"><div class="muted small">Loading…</div></div>
+      <h3>My builds</h3>
+      <div id="builds"></div>
+      <div class="card support" id="supportCard">
+        <b>This tool is free — no ads, no tiers.</b>
+        <div class="muted small">If it saved you some time, a small tip keeps it updated for every new patch. Totally optional ♥</div>
+        <button id="supportBtn" class="primary">♥ Support the tool</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <h3>Game log (Client.txt)</h3>
+      <div class="muted small">Used to detect which zone you're in. Usually in <code>…\Path of Exile 2\logs\Client.txt</code>.</div>
+      <input id="logPath" placeholder="Path to Client.txt">
+      <div class="row"><button id="logAuto">Auto-detect</button><button id="logPick">Browse…</button><button id="logApply" class="primary">Use</button></div>
+      <h3>Overlay</h3>
+      <label class="row">Opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
+      <h3>Hotkeys</h3>
+      <div class="muted small">Click a box, then press the key or combination (e.g. F6 or Ctrl+Shift+P). Backspace clears it. Works while the game has focus.</div>
+      <div id="hkList"></div>
+      <div class="row"><span class="muted small">Saved as soon as you press a combination. ✓ = active, ✗ = taken by another program.</span><button id="hkDefaults">Defaults</button></div>
+      <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
+      <h3>Campaign</h3>
+      <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
+      <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
+      <h3>Links</h3>
+      <input id="lnTwitch" placeholder="Twitch URL"><input id="lnYoutube" placeholder="YouTube URL"><input id="lnSupport" placeholder="Support URL (Ko-fi / PayPal / Patreon)">
+      <input id="lnBuilds" placeholder="Builds page URL (Mobalytics)">
+      <input id="buildsFeed" placeholder="Builds feed URL (optional, raw builds.json you host)">
+      <h3>poe.ninja</h3>
+      <input id="ninjaBase" placeholder="API base URL">
+      <div class="muted small">Leave as default, or point at your own proxy if you distribute the app widely.</div>
+      <div class="row"><button id="saveSettings" class="primary">Save</button></div>
+      <h3>Credits</h3>
+      <div class="muted small">Campaign route data adapted from <a href="#" data-url="https://github.com/andreins/ExileXP">ExileXP</a> (MIT, © 2026 andreins), based on Domistae's leveling guide. Prices from <a href="#" data-url="https://poe.ninja">poe.ninja</a>. Not affiliated with Grinding Gear Games. <span id="ver"></span></div>
+    </section>
+  </main>
+
+  <footer id="foot">
+    <a href="#" id="fTwitch">● Twitch</a>
+    <a href="#" id="fYoutube">▶ YouTube</a>
+    <a href="#" id="fSupport" class="hidden">♥ Support</a>
+  </footer>
+  <div id="toast" class="hidden"></div>
+  <div id="lightbox" class="hidden"><img alt=""><div class="cap"></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
