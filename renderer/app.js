@@ -585,9 +585,10 @@ const Prices = {
     const base = kind === 'ex' ? '/exchange/current/overview' : '/stash/current/item/overview';
     const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(t)}`);
     if (!r.ok) throw new Error(r.error);
-    const d = r.data, core = d.core || {}, names = new Map((core.items || []).map((i) => [i.id, i]));
-    for (const it of core.items || []) if (it.image) this.icons.set(it.id, it.image);
-    const dv = (core.items || []).find((i) => i.id === 'divine' || /^divine orb$/i.test(i.name || ''));
+    // poe.ninja lists item names/icons in d.items (and the reference currencies in core.items)
+    const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
+    for (const it of all) if (it.image) this.icons.set(it.id, it.image);
+    const dv = all.find((i) => i.id === 'divine' || /^divine orb$/i.test(i.name || ''));
     if (dv?.image && store.get('divineIcon', '') !== iconUrl(dv.image)) { store.set('divineIcon', iconUrl(dv.image)); setBubbleIcon(iconUrl(dv.image)); }
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
     return { at: r.at, rows: (d.lines || []).map((l) => {

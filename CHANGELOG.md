@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+- Fix: item names and icons in the Prices tab, economy tracker and price check were missing (poe.ninja moved them in its data).
+- Bigger ▶/⏸/⏹ symbols on the mini timer.
+
 ## 0.10.0
 - **Price check**: hover an item in the game and press Ctrl+D. The companion copies the item, searches the official PoE2 trade site and shows a popup with what it's worth, the cheapest listings, and the item's mods as filters you can untick or change.
 - Smart defaults: resistances are combined into total elemental resistance, filler mods start unticked, minimums start at 85% of your rolls.

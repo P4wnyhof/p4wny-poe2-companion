@@ -273,7 +273,7 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 #hkList input:focus { border-color: var(--gold2); background: #3a2c16; }
 
 .mt-btns { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 4px; }
-.mt-btns button { width: 30px; height: 30px; padding: 0; font-size: 13px; line-height: 1; border-radius: 7px; background: #2b2318; border-color: #6b5530; cursor: pointer; }
+.mt-btns button { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; border-radius: 7px; background: #2b2318; border-color: #6b5530; cursor: pointer; }
 .mt-btns button:hover { border-color: var(--gold2); background: #3a2c16; }
 #mtStop { color: #ffb3a6; }
 .mt-time { font-size: 24px; }

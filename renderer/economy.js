@@ -75,7 +75,7 @@ const E = {
     const base = kind === 'ex' ? '/exchange/current/overview' : '/stash/current/item/overview';
     const r = await window.api.ninja(`${base}?league=${encodeURIComponent(this.league)}&type=${encodeURIComponent(t)}`);
     if (!r.ok) throw new Error(r.error);
-    const d = r.data, core = d.core || {}, items = new Map((core.items || []).map((i) => [i.id, i]));
+    const d = r.data, core = d.core || {}, items = new Map([...(core.items || []), ...(d.items || [])].map((i) => [i.id, i]));
     const meta = core.primary ? { primary: core.primary, secondary: core.secondary, rates: core.rates || {}, items } : null;
     const rows = (d.lines || []).map((l) => {
       const ci = items.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};

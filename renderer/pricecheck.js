@@ -129,7 +129,7 @@ const PC = {
         const league = this.S.league || '';
         const r = await window.api.ninja(`/exchange/current/overview?league=${encodeURIComponent(league)}&type=Currency`);
         if (r.ok) {
-          const d = r.data, core = d.core || {}, names = new Map((core.items || []).map((i) => [i.id, i]));
+          const d = r.data, core = d.core || {}, names = new Map([...(core.items || []), ...(d.items || [])].map((i) => [i.id, i]));
           cur.primary = names.get(core.primary)?.name || ''; cur.primaryImg = names.get(core.primary)?.image || '';
           cur.secondary = names.get(core.secondary)?.name || ''; cur.secondaryImg = names.get(core.secondary)?.image || '';
           cur.rate2 = core.rates?.[core.secondary] || 0;
@@ -188,7 +188,7 @@ const PC = {
       const base = stash ? '/stash/current/item/overview' : '/exchange/current/overview';
       const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${t}`);
       if (!r.ok || seq !== this.seq) continue;
-      const names = new Map((r.data.core?.items || []).map((i) => [i.id, i]));
+      const names = new Map([...(r.data.core?.items || []), ...(r.data.items || [])].map((i) => [i.id, i]));
       const hit = (r.data.lines || []).find((l) => (l.name || names.get(l.id)?.name || '').toLowerCase() === nameL && (!stash || !l.baseType || l.baseType.toLowerCase() === baseL));
       if (!hit) continue;
       await this.curReady;
