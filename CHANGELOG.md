@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+- Skill gems: the price check no longer searches the trade site automatically (skill gems are rarely traded); the popular-supports button comes first. Search is still one click away.
+- Gem listings show gem level and quality.
+
 ## 0.11.0
 - **Popular supports for skill gems**: Ctrl+D on a skill gem shows "Show popular supports on poe.ninja". It opens poe.ninja's builds for that skill in an in-app window and jumps straight to the support gems players link with it most. On a support gem it shows the builds that use it.
 

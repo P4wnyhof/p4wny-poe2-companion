@@ -54,6 +54,7 @@ const PC = {
     this.drawFilters();
     $('#league').textContent = await window.api.priceLeague();
     this.ninjaPrice(it);
+    if (it.cls === 'Skill Gems' || it.cls === 'Meta Gems') { this.status('Skill gems are rarely traded — press Search to check prices anyway.'); return; }
     if (it.unidentified && it.rarity !== 'Unique') { this.status('Unidentified rare/magic items can only be priced by base. Searching the base…'); }
     this.search();
   },
@@ -89,7 +90,7 @@ const PC = {
         <input type="checkbox" ${f.on ? 'checked' : ''}>
         <span class="t">${esc(f.text)}${f.tag !== 'explicit' ? `<span class="tag">${esc(f.tag)}</span>` : ''}</span>
         ${f.value != null ? `<input type="number" step="any" value="${f.min ?? ''}" placeholder="min" title="Minimum value">` : '<span></span>'}
-      </div>`).join('') : '<div class="muted small">No mods to filter by.</div>';
+      </div>`).join('') : gear ? '<div class="muted small">No mods to filter by.</div>' : '';
     $('#mods').querySelectorAll('.mod').forEach((row) => {
       const f = this.filters[+row.dataset.i], cb = row.querySelector('input[type=checkbox]'), num = row.querySelector('input[type=number]');
       const set = (on) => { f.on = on; cb.checked = on; row.classList.toggle('off', !on); };
@@ -117,7 +118,7 @@ const PC = {
     $('#list').innerHTML = r.listings.map((l) => `
       <div class="l" title="${esc([l.name, l.base, l.ilvl ? 'ilvl ' + l.ilvl : '', ...(l.mods || [])].filter(Boolean).join('\n'))}">
         <span class="px">${this.priceHtml(l.price)}</span>
-        <span class="nm">${l.online ? '<span class="dot" title="Seller online"></span>' : ''}${esc(l.name || l.base || '')}${l.ilvl ? ` <span class="muted small">ilvl ${l.ilvl}</span>` : ''}</span>
+        <span class="nm">${l.online ? '<span class="dot" title="Seller online"></span>' : ''}${esc(l.name || l.base || '')}${l.level ? ` <span class="muted small">lvl ${esc(String(l.level).replace(/\D.*$/, ''))}${l.quality ? ' · ' + esc(l.quality) : ''}</span>` : l.ilvl ? ` <span class="muted small">ilvl ${l.ilvl}</span>` : ''}</span>
         <span class="age">${esc(this.age(l.indexed))}</span>
       </div>`).join('');
     this.estimate(r.listings);
