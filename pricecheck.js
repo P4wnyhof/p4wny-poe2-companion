@@ -71,24 +71,32 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     psQueue.push(fin); setTimeout(() => { const i = psQueue.indexOf(fin); if (i >= 0) psQueue.splice(i, 1); fin(''); }, 1500);
     try { ps.stdin.write('read\n'); } catch { fin(''); }
   });
+  // "Item Class: Skill Gems / Support Gems / Meta Gems" → the gem's name (uncut gems have no skill yet)
+  function gemName(t) {
+    const L = String(t || '').replace(/\r/g, '').split('\n').map((l) => l.trim());
+    if (!/^Item Class: (Skill|Support|Meta) Gems$/.test(L[0] || '')) return '';
+    const n = L.slice(1).find((l) => l && !/^Rarity:/.test(l)) || '';
+    return /^uncut /i.test(n) || n.startsWith('---') ? '' : n;
+  }
   const isItem = (t) => typeof t === 'string' && /^(Item Class|Rarity):/m.test(t);
-  function elRead() { try { const t = clipboard.readText(); return typeof t === 'string' ? t : ''; } catch (e) { log('readText failed', String(e)); return ''; } }
+  // Electron 45 returns the clipboard text as a promise in the main process — always await it
+  async function elRead() { try { const t = await clipboard.readText(); return typeof t === 'string' ? t : ''; } catch (e) { log('readText failed', String(e)); return ''; } }
   function elWrite(t) { try { clipboard.writeText(typeof t === 'string' ? t : ''); return true; } catch (e) { log('writeText failed', String(e)); return false; } }
   // read the clipboard: Electron first, PowerShell as a fallback
   async function readClip() {
-    const a = elRead(); if (isItem(a)) return a;
+    const a = await elRead(); if (isItem(a)) return a;
     const b = await psClip(); if (isItem(b)) { log('item via powershell clipboard'); return b; }
     log('no item on clipboard', { electron: a.slice(0, 40), ps: (b || '').slice(0, 40) });
     return null;
   }
 
   async function copyHoveredItem() {
-    const before = elRead();
+    const before = await elRead();
     elWrite('');
     if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
     try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
     let text = null;
-    for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = elRead(); if (isItem(t)) text = t; }
+    for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) text = t; }
     if (!text) text = await readClip(); // Electron saw nothing: ask Windows directly
     if (before) setTimeout(() => elWrite(before), 200); // give the clipboard back
     log(text ? 'copied item ok' : 'copy found no item');
@@ -287,6 +295,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       let text = null;
       try { text = await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); }
       if (!text) { toast(process.platform === 'win32' ? 'No item under the mouse — hover an item in the game and press the price-check key' : 'Price check needs Windows'); return; }
+      const gem = gemName(text);
+      if (gem && getSettings().gemDirect !== false) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; }
       showPopup(text);
     } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in %APPDATA%\\P4wny PoE2 Companion\\pricecheck.log'); }
     finally { busy = false; }
@@ -300,7 +310,12 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   ipcMain.handle('price:ninjaBuilds', (_e, skill) => { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); openNinjaBuilds(skill); });
   ipcMain.handle('price:hide', () => { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); });
   ipcMain.handle('price:text', (_e, text) => { if (isItem(String(text || ''))) { showPopup(String(text)); return true; } return false; });
-  ipcMain.handle('price:clip', async () => { await keysReady(); const t = await readClip(); if (t) { showPopup(t); return true; } return false; });
+  ipcMain.handle('price:clip', async () => {
+    await keysReady(); const t = await readClip();
+    if (t) { const g = gemName(t); if (g && getSettings().gemDirect !== false) openNinjaBuilds(g); else showPopup(t); return { ok: true }; }
+    const a = await elRead(), b = a ? '' : await psClip(), seen = (a || b || '').replace(/\s+/g, ' ').trim();
+    return { ok: false, seen: seen.slice(0, 60) };
+  });
 
   app.on('will-quit', () => { try { ps && ps.kill(); } catch {} });
   setTimeout(startKeys, 3000); // warm up so the first check is instant

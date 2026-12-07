@@ -559,7 +559,10 @@ const Prices = {
   async init() {
     const pk = () => { $('#pcKey').textContent = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl'); };
     pk(); this.pk = pk;
-    $('#pcClip').onclick = async () => { if (!(await window.api.priceClip())) toast('No item on the clipboard — hover an item in the game and press Ctrl+C first'); };
+    $('#pcClip').onclick = async () => {
+      const r = await window.api.priceClip();
+      if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
+    };
     $('#ptype').innerHTML = `<option value="ALL">All currency exchange</option><optgroup label="Currency exchange">${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ex:Currency');
