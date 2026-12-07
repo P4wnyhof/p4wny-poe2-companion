@@ -233,7 +233,9 @@ const Timer = {
     $('#tReset').onclick = () => this.reset();
     $('#tClearPb').onclick = (e) => { e.preventDefault(); this.pb = null; this.best = {}; this.save(); this.render(); toast('Personal best cleared'); };
     window.api.onTimer((cmd) => ({ pause: () => this.togglePause(), finish: () => this.finish(Date.now()), split: () => this.split(Date.now()), reset: () => this.reset() }[cmd]?.()));
-    // catch up with the log: continue a running run, or pick up a campaign start that happened while the app was closed
+    // runs that older versions started by themselves are dropped: the timer now only runs when you start it
+    if (this.run && this.run.end == null && !this.run.manual) this.run = null;
+    // catch up with the log: continue a running run (and learn which act you are in)
     try {
       const evs = await window.api.logAreas(this.run && this.run.end == null ? this.run.last : null);
       for (const e of evs) this.onEvent(e, true);
@@ -246,8 +248,9 @@ const Timer = {
     $('#mtStop').onclick = (e) => { e.stopPropagation(); if (this.run && this.run.end == null) this.finish(Date.now()); };
   },
   start(t, quiet) {
-    this.run = { start: t, act: 1, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
-    this.save(); this.render(); if (!quiet) toast('⏱ Timer started — Act 1');
+    const act = this.seenAct || 1;
+    this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
+    this.save(); this.render(); if (!quiet) toast('⏱ Timer started — Act ' + act);
   },
   reset() { this.run = null; this.save(); this.render(); toast('⏱ Timer reset'); },
   togglePause() {
@@ -285,18 +288,15 @@ const Timer = {
   onEvent(ev, quiet) {
     // live events use the moment they arrive (sub-second); catch-up uses the log's whole-second timestamps
     const logT = this.ms(ev.time), t = !quiet && Math.abs(Date.now() - logT) < 3000 ? Date.now() : logT;
+    // the timer never starts by itself: you start it (button or hotkey); once running it splits acts automatically
     if (ev.lvlName) {
       const r = this.run;
-      if (r && r.end == null && r.char && r.char !== ev.lvlName && ev.level <= 3) { this.start(r.g11 || t, quiet); this.run.char = ev.lvlName; } // a new character started
-      else if (r && !r.char) { r.char = ev.lvlName; this.save(); }
+      if (r && r.end == null && !r.char) { r.char = ev.lvlName; this.save(); }
       return;
     }
     if (!ev.id) return;
-    const r = this.run, n = this.actOf(ev.id);
-    if (ev.id === 'G1_1') {   // the Riverbank: where every new character starts
-      if (!r || r.end != null || r.act >= 2 || t - r.start > 2 * 3600e3) { this.start(t, quiet); return; }
-      r.g11 = t;
-    }
+    const n = this.actOf(ev.id);
+    if (n) this.seenAct = n; // remember where you are, so a manual start begins in the right act
     if (!this.run || this.run.end != null) return;
     this.run.last = ev.time || this.run.last;
     if (n && n > this.run.act) this.advance(n, t, quiet);
@@ -317,7 +317,7 @@ const Timer = {
     const r = this.run, now = Date.now(), total = this.el(now), paused = !!r?.pausedAt;
     $('#tTotal').textContent = this.fmt(total, false, true);
     $('#tTotal').className = paused ? 'paused' : r && r.end != null ? (this.pb && this.pb.total === r.end ? 'pb' : 'done') : r ? 'running' : '';
-    $('#tState').textContent = !r ? 'Waiting for a new character to load the Riverbank (or press Start)'
+    $('#tState').textContent = !r ? 'Press ▶ Start when you begin your run'
       : r.end != null ? 'Finished' + (r.char ? ' · ' + r.char : '')
       : (paused ? '⏸ PAUSED · ' : '') + `Act ${Math.min(r.act, this.ACTS)}` + (r.char ? ' · ' + r.char : '');
     $('#tPause').textContent = !r || r.end != null ? '▶ Start' : paused ? '▶ Resume' : '⏸ Pause';

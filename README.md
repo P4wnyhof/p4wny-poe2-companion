@@ -55,7 +55,7 @@ Focused on what makes your character stronger.
 League and seasonal content is left out on purpose.
 
 ## Speedrun timer (⏱ tab)
-- **Automatic**: starts when a new character loads the Riverbank, splits when you enter each new act (Act 1–6, read from the area IDs in the game log), and finishes at your first endgame map. Restarting the app mid-run is fine; it catches up from the log.
+- **Automatic**: starts when you press Start and then splits each act automatically. Restarting the app mid-run is fine; it catches up from the log.
 - **Splits table**: time per act, total, and difference to your personal best (green = ahead, red = behind, gold = best-ever act).
 - **Start / pause / resume**: Ctrl+Shift+P by default (starts a run if none is going). Paused time doesn't count. Optional hotkeys for stop, split and reset can be set under ⚙ → Hotkeys; F-keys work on their own.
 - **Hundredths**: the clock runs with hundredths of a second.

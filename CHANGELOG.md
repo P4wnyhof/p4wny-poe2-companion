@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.11.2
+- **Speedrun timer only starts when you press Start** (button, mini-timer ▶ or hotkey), no longer by itself on login. It starts in the act you're in, then splits each act automatically. Collapsing gives the Divine Orb unless a run is going.
 - **Fix: Ctrl+D crashed with "A JavaScript error occurred in the main process"** when the clipboard couldn't be read. The clipboard is now read two ways (Electron and Windows PowerShell), so both Ctrl+D and "check copied item" work even when one way fails.
 - A stray error can no longer pop up a crash window over the game; it's written to `errors.log` instead. Price-check steps are logged to `pricecheck.log` (both in `%APPDATA%\P4wny PoE2 Companion`).
 - **Update notice**: the companion checks GitHub for a new release at start and every 6 hours. A gold ⬆ button appears at the top with what's new and a Download button. "Check for updates" is also under ⚙.
