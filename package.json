@@ -1,7 +1,7 @@
 {
   "name": "p4wny-poe2-companion",
   "productName": "P4wny PoE2 Companion",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "Lightweight PoE2 overlay: campaign route map, vendor & relic regex builder, poe.ninja price lookup.",
   "main": "main.js",
   "author": "P4wnyhof",

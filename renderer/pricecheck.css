@@ -41,3 +41,7 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 
 #estSub img, #ninja img { width: 16px; height: 16px; vertical-align: -3px; }
 #list { max-height: 260px; overflow: auto; }
+
+.gemcard { border-color: #6b5530; background: linear-gradient(#2a2117, #1e1912); }
+.gemcard #gemTxt { margin: 4px 0 8px; color: var(--txt); }
+.gemcard button { width: 100%; }

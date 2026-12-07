@@ -44,6 +44,7 @@ const PC = {
     $('#iname').textContent = it.name || it.base; $('#iname').className = it.rarity;
     $('#ibase').textContent = [it.name ? it.base : '', it.rarity, it.ilvl ? 'ilvl ' + it.ilvl : '', it.gemLevel ? 'level ' + it.gemLevel : '', it.corrupted ? 'Corrupted' : ''].filter(Boolean).join(' · ');
     $('#icon').innerHTML = '';
+    this.gemCard(it);
     this.status('Reading the item…');
     if (!(await this.ensureStats()) || seq !== this.seq) return;
     const f = ItemParse.filters(it, this.idx, this.stats);
@@ -55,6 +56,20 @@ const PC = {
     this.ninjaPrice(it);
     if (it.unidentified && it.rarity !== 'Unique') { this.status('Unidentified rare/magic items can only be priced by base. Searching the base…'); }
     this.search();
+  },
+
+  // skill / support gems: one click to what players link with them on poe.ninja
+  gemCard(it) {
+    const box = $('#gem'), skill = it.cls === 'Skill Gems' || it.cls === 'Support Gems' || it.cls === 'Meta Gems' || /^gem/.test(it.category) ? (it.name || it.base) : '';
+    if (!skill || /^uncut /i.test(skill)) { box.classList.add('hidden'); return; }
+    const support = it.cls === 'Support Gems' || /support/.test(it.category);
+    $('#gemLbl').textContent = support ? 'Who uses this support' : 'What the community links with it';
+    $('#gemTxt').innerHTML = support
+      ? `See the builds on poe.ninja that use <b>${esc(skill)}</b> and which skills they put it on.`
+      : `See the support gems players link with <b>${esc(skill)}</b> most often, from the builds on poe.ninja (${esc(this.S.league || 'current league')}).`;
+    $('#gemBtn').textContent = support ? '🔗 Show builds using it on poe.ninja' : '🔗 Show popular supports on poe.ninja';
+    $('#gemBtn').onclick = () => window.api.priceNinjaBuilds(skill);
+    box.classList.remove('hidden');
   },
 
   drawFilters() {

@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld('api', {
   priceData: (name) => ipcRenderer.invoke('price:data', name),
   priceLeague: () => ipcRenderer.invoke('price:league'),
   priceSite: (url) => ipcRenderer.invoke('price:site', url),
+  priceNinjaBuilds: (skill) => ipcRenderer.invoke('price:ninjaBuilds', skill),
   priceHide: () => ipcRenderer.invoke('price:hide'),
   priceText: (t) => ipcRenderer.invoke('price:text', t),
   priceClip: () => ipcRenderer.invoke('price:clip'),

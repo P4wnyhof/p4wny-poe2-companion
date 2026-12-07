@@ -195,6 +195,48 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     siteWin.loadURL(url);
   }
 
+  // ── poe.ninja builds for a skill gem, scrolled to "<skill> linked gems" ─────────
+  // Opens poe.ninja's own page (no scraping of their protected API): always current, and visits count for them.
+  let ninjaWin = null;
+  const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function openNinjaBuilds(skill) {
+    skill = String(skill || '').trim(); if (!skill || skill.length > 80) return;
+    const league = slug(getSettings().league) || 'standard';
+    const url = `https://poe.ninja/poe2/builds/${league}?skills=${encodeURIComponent(skill).replace(/%20/g, '+')}`;
+    const find = `(() => new Promise((done) => {
+      let n = 0; const want = ${JSON.stringify(skill.toLowerCase() + ' linked gems')};
+      const t = setInterval(() => {
+        const el = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,div,span,header,p')].find((e) => e.children.length === 0 && e.textContent.trim().toLowerCase() === want);
+        if (el || ++n > 60) {
+          clearInterval(t);
+          if (el) { const box = el.closest('section,article,div') || el; box.scrollIntoView({ block: 'center' }); box.style.outline = '2px solid #e8c27a'; box.style.outlineOffset = '4px'; box.style.borderRadius = '6px'; setTimeout(() => (box.style.outline = ''), 4000); }
+          done(!!el);
+        }
+      }, 250);
+    }))()`;
+    const go = () => ninjaWin.webContents.executeJavaScript(find, true).catch(() => {});
+    if (ninjaWin && !ninjaWin.isDestroyed()) { ninjaWin.loadURL(url); ninjaWin.webContents.once('did-finish-load', go); ninjaWin.show(); ninjaWin.focus(); return; }
+    const b = getSettings().ninjaBounds || { width: 1150, height: 860 };
+    ninjaWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, alwaysOnTop: true, title: 'poe.ninja builds — P4wny Companion', backgroundColor: '#101014', webPreferences: { partition: 'persist:poeninja', sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    ninjaWin.setAlwaysOnTop(true, 'screen-saver');
+    ninjaWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:p4wny-poe2-companion|P4wny PoE2 Companion)\/\S+/gi, ''));
+    ninjaWin.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
+    const pinItem = { label: '📌 Keep on top', type: 'checkbox', checked: true, click: (m) => ninjaWin.setAlwaysOnTop(m.checked, m.checked ? 'screen-saver' : undefined) };
+    ninjaWin.setMenu(Menu.buildFromTemplate([
+      { label: '← Back', click: () => ninjaWin.webContents.navigationHistory.canGoBack() && ninjaWin.webContents.navigationHistory.goBack() },
+      { label: '⟳ Reload', click: () => ninjaWin.webContents.reload() },
+      { label: '🔗 Linked gems', click: go }, pinItem,
+      { label: '↗ Open in browser', click: () => shell.openExternal(ninjaWin.webContents.getURL()) }
+    ]));
+    ninjaWin.webContents.setWindowOpenHandler(({ url: u }) => { shell.openExternal(u); return { action: 'deny' }; });
+    let saveT = null;
+    const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (ninjaWin && !ninjaWin.isDestroyed()) { getSettings().ninjaBounds = ninjaWin.getBounds(); saveSettings(); } }, 400); };
+    ninjaWin.on('moved', remember); ninjaWin.on('resized', remember);
+    ninjaWin.on('closed', () => { ninjaWin = null; });
+    ninjaWin.webContents.once('did-finish-load', go);
+    ninjaWin.loadURL(url);
+  }
+
   // ── 4. the hotkey ──────────────────────────────────────────────────────────
   let busy = false;
   async function trigger() {
@@ -213,6 +255,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   ipcMain.handle('price:data', (_e, name) => tradeData(name));
   ipcMain.handle('price:league', () => tradeLeague());
   ipcMain.handle('price:site', (_e, url) => openSite(String(url)));
+  ipcMain.handle('price:ninjaBuilds', (_e, skill) => { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); openNinjaBuilds(skill); });
   ipcMain.handle('price:hide', () => { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); });
   ipcMain.handle('price:text', (_e, text) => { if (/^(Item Class|Rarity):/m.test(String(text || ''))) { showPopup(String(text)); return true; } return false; });
   ipcMain.handle('price:clip', () => { const t = clipboard.readText(); if (/^(Item Class|Rarity):/m.test(t)) { showPopup(t); return true; } return false; });

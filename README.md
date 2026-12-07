@@ -21,6 +21,8 @@ Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → H
 - the item's mods as search filters: tick, untick or change the minimums, then press Search again
 - **Open on trade site** to see the full search in an in-app window (log in there to whisper sellers)
 
+**Skill gems:** Ctrl+D on a skill gem also gives you **Show popular supports on poe.ninja**: poe.ninja's builds for that skill open in an in-app window, scrolled to the support gems the community links with it most.
+
 The trade site allows about 5 searches per 10 seconds; the popup shows a countdown if you go faster. Click into the game before pressing the key, so the copy reaches PoE.
 
 ## Hotkeys

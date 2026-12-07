@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0
+- **Popular supports for skill gems**: Ctrl+D on a skill gem shows "Show popular supports on poe.ninja". It opens poe.ninja's builds for that skill in an in-app window and jumps straight to the support gems players link with it most. On a support gem it shows the builds that use it.
+
 ## 0.10.1
 - Fix: item names and icons in the Prices tab, economy tracker and price check were missing (poe.ninja moved them in its data).
 - Bigger ▶/⏸/⏹ symbols on the mini timer.
