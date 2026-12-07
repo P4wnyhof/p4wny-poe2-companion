@@ -18,6 +18,14 @@
     'Skill Gems': 'gem.activegem', 'Support Gems': 'gem.supportgem', 'Meta Gems': 'gem.metagem'
   };
   const GEAR = /^(armour|accessory|weapon|jewel|flask)/;
+  // martial weapons are priced by DPS (like the trade site); caster weapons (wands, staves, sceptres) are not
+  const MARTIAL = /^weapon\.(claw|dagger|onesword|oneaxe|onemace|spear|flail|twosword|twoaxe|twomace|warstaff|talisman|bow|crossbow|unarmed)$/;
+  function dps(item) {
+    if (!MARTIAL.test(item.category || '') || !item.aps) return null;
+    const d = item.dmg, r = (x) => Math.round(x * item.aps * 10) / 10;
+    const total = r(d.phys + d.ele + d.chaos);
+    return total > 0 ? { total, phys: r(d.phys), ele: r(d.ele) } : null;
+  }
   const LOCAL = /^(armour|weapon)/; // these use "(Local)" stats for defences / damage
   const TAGS = ['implicit', 'enchant', 'rune', 'desecrated', 'fractured', 'crafted'];
 
@@ -32,7 +40,7 @@
     if (!/^(Item Class|Rarity):/m.test(raw)) return null;
     const sections = raw.split(/\n-{4,}\n?/).map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean));
     const head = sections[0] || [];
-    const it = { cls: '', rarity: '', name: '', base: '', ilvl: 0, quality: 0, gemLevel: 0, stack: 0, corrupted: false, unidentified: false, mods: [] };
+    const it = { dmg: { phys: 0, ele: 0, chaos: 0 }, aps: 0, cls: '', rarity: '', name: '', base: '', ilvl: 0, quality: 0, gemLevel: 0, stack: 0, corrupted: false, unidentified: false, mods: [] };
     const hl = [];
     for (const l of head) {
       let m;
@@ -47,6 +55,12 @@
         let m;
         if (/^\{.*\}$/.test(line)) continue; // advanced-copy mod headers
         if ((m = line.match(/^Item Level: (\d+)/))) { it.ilvl = +m[1]; continue; }
+        // weapon damage, e.g. "Physical Damage: 45-82 (augmented)" or "Elemental Damage: 10-15 (augmented), 3-40 (augmented)"
+        if ((m = line.match(/^(Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: (.+)$/))) {
+          let avg = 0; for (const r of m[2].matchAll(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/g)) avg += (+r[1] + +r[2]) / 2;
+          const k = m[1] === 'Physical' ? 'phys' : m[1] === 'Chaos' ? 'chaos' : 'ele'; it.dmg[k] += avg; continue;
+        }
+        if ((m = line.match(/^Attacks per Second: (\d+(?:\.\d+)?)/))) { it.aps = +m[1]; continue; }
         if ((m = line.match(/^Quality(?: \([^)]*\))?: \+?(\d+)%/))) { it.quality = +m[1]; continue; }
         if ((m = line.match(/^Level: (\d+)/))) { it.gemLevel = +m[1]; continue; }
         if ((m = line.match(/^Stack Size: ([\d,.\s]+)\//))) { it.stack = +m[1].replace(/\D/g, ''); continue; }
@@ -99,7 +113,7 @@
       const pick = hits.find((h) => h.local === wantLocal) || hits[0];
       const vals = nums.map((n) => n * sign);
       const value = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; // "Adds # to #" → average, like the site
-      return { id: pick.id, text: mod.line, tag: mod.tag, value };
+      return { id: pick.id, text: mod.line, tag: mod.tag, value, local: pick.local };
     }
     return null;
   }
@@ -127,6 +141,16 @@
       if (Object.values(RES).some((re) => re.test(t))) { resSum += f.value || 0; resF.push(f); }
       else if (/^#% to all elemental resistances$/.test(t)) { resSum += 3 * (f.value || 0); resF.push(f); }
     }
+    // weapon DPS: searched like the trade site does; local damage / attack speed mods are covered by it
+    const D = dps(item);
+    if (D) {
+      const dpsF = [{ equip: 'dps', text: `Total DPS ${D.total}`, value: D.total, on: true }];
+      if (D.phys >= 1) dpsF.push({ equip: 'pdps', text: `Physical DPS ${D.phys}`, value: D.phys, on: false });
+      if (D.ele >= 1) dpsF.push({ equip: 'edps', text: `Elemental DPS ${D.ele}`, value: D.ele, on: false });
+      for (const f of dpsF) { f.tag = 'weapon'; f.min = Math.floor(f.value * 0.9); }
+      for (const f of out) if (f.local && /damage|attack speed/i.test(f.text)) f.on = false;
+      out.unshift(...dpsF);
+    }
     const pTotal = findP(/^\+?#% total Elemental Resistance$/i);
     if (gear && pTotal && resF.length >= 2) {
       resF.forEach((f) => (f.on = false));
@@ -148,10 +172,13 @@
     if (opts.corrupted != null) misc.corrupted = { option: opts.corrupted ? 'true' : 'false' };
     if (Object.keys(type).length) q.query.filters.type_filters = { filters: type };
     if (Object.keys(misc).length) q.query.filters.misc_filters = { filters: misc };
-    for (const x of f) if (x.on) q.query.stats[0].filters.push({ id: x.id, value: x.min != null && x.min !== '' ? { min: +x.min } : {} });
+    const equip = {};
+    for (const x of f) if (x.on && x.equip) equip[x.equip] = x.min != null && x.min !== '' ? { min: +x.min } : {};
+    if (Object.keys(equip).length) q.query.filters.equipment_filters = { filters: equip };
+    for (const x of f) if (x.on && !x.equip) q.query.stats[0].filters.push({ id: x.id, value: x.min != null && x.min !== '' ? { min: +x.min } : {} });
     return q;
   }
 
-  const api = { parse, buildIndex, matchMod, filters, query, CATEGORY };
+  const api = { parse, buildIndex, matchMod, filters, query, dps, CATEGORY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ItemParse = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,6 +18,7 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
 - the cheapest listings with seller online status and how long they've been listed
+- for martial weapons, the weapon's **total DPS** (plus physical / elemental DPS) as a filter, like the trade site
 - the item's mods as search filters: tick, untick or change the minimums, then press Search again
 - **Open on trade site** to see the full search in your normal browser (where you're logged in, so you can whisper sellers)
 

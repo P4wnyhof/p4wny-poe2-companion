@@ -42,7 +42,8 @@ const PC = {
     $('#list').innerHTML = ''; $('#total').textContent = ''; $('#worth').classList.add('hidden'); $('#site').disabled = true; $('#ninja').textContent = '';
     if (!it) { this.status('That was not an item.', true); return; }
     $('#iname').textContent = it.name || it.base; $('#iname').className = it.rarity;
-    $('#ibase').textContent = [it.name ? it.base : '', it.rarity, it.ilvl ? 'ilvl ' + it.ilvl : '', it.gemLevel ? 'level ' + it.gemLevel : '', it.corrupted ? 'Corrupted' : ''].filter(Boolean).join(' · ');
+    const D = ItemParse.dps(it);
+    $('#ibase').textContent = [it.name ? it.base : '', it.rarity, D ? `${D.total} DPS` : '', it.ilvl ? 'ilvl ' + it.ilvl : '', it.gemLevel ? 'level ' + it.gemLevel : '', it.corrupted ? 'Corrupted' : ''].filter(Boolean).join(' · ');
     $('#icon').innerHTML = '';
     this.gemCard(it);
     this.status('Reading the item…');
@@ -118,7 +119,7 @@ const PC = {
     $('#list').innerHTML = r.listings.map((l) => `
       <div class="l" title="${esc([l.name, l.base, l.ilvl ? 'ilvl ' + l.ilvl : '', ...(l.mods || [])].filter(Boolean).join('\n'))}">
         <span class="px">${this.priceHtml(l.price)}</span>
-        <span class="nm">${l.online ? '<span class="dot" title="Seller online"></span>' : ''}${esc(l.name || l.base || '')}${l.level ? ` <span class="muted small">lvl ${esc(String(l.level).replace(/\D.*$/, ''))}${l.quality ? ' · ' + esc(l.quality) : ''}</span>` : l.ilvl ? ` <span class="muted small">ilvl ${l.ilvl}</span>` : ''}</span>
+        <span class="nm">${l.online ? '<span class="dot" title="Seller online"></span>' : ''}${esc(l.name || l.base || '')}${l.dps ? ` <span class="muted small">${l.dps} dps</span>` : ''}${l.level ? ` <span class="muted small">lvl ${esc(String(l.level).replace(/\D.*$/, ''))}${l.quality ? ' · ' + esc(l.quality) : ''}</span>` : l.ilvl ? ` <span class="muted small">ilvl ${l.ilvl}</span>` : ''}</span>
         <span class="age">${esc(this.age(l.indexed))}</span>
       </div>`).join('');
     this.estimate(r.listings);

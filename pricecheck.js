@@ -184,7 +184,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       const f = await tradeCall('fetch', `${ORIGIN}/api/trade2/fetch/${ids.join(',')}?query=${s.data.id}`);
       if (f.ok) listings = (f.data.result || []).filter(Boolean).map((x) => ({
         price: x.listing?.price || null, indexed: x.listing?.indexed, account: x.listing?.account?.name, online: !!x.listing?.account?.online,
-        name: x.item?.name, base: x.item?.typeLine, ilvl: x.item?.ilvl, level: (x.item?.properties || []).find((p) => p.name === 'Level')?.values?.[0]?.[0] || '', quality: (x.item?.properties || []).find((p) => /Quality/.test(p.name))?.values?.[0]?.[0] || '', icon: x.item?.icon, corrupted: !!x.item?.corrupted,
+        name: x.item?.name, base: x.item?.typeLine, ilvl: x.item?.ilvl, dps: x.item?.extended?.dps ? Math.round(x.item.extended.dps) : 0, level: (x.item?.properties || []).find((p) => p.name === 'Level')?.values?.[0]?.[0] || '', quality: (x.item?.properties || []).find((p) => /Quality/.test(p.name))?.values?.[0]?.[0] || '', icon: x.item?.icon, corrupted: !!x.item?.corrupted,
         mods: [...(x.item?.implicitMods || []), ...(x.item?.runeMods || []), ...(x.item?.explicitMods || [])].map((m) => (typeof m === 'string' ? m : m.description || '').replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2')).filter(Boolean)
       }));
     }
