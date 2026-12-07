@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.11.2
+- **"Open on trade site" opens in your normal browser** — the trade site's Cloudflare human check loops inside embedded browsers. You're usually already logged in there, so whispering works right away.
+- The poe.ninja window falls back to your browser automatically if Cloudflare asks for a human check.
 - **Ctrl+D on a skill or support gem opens poe.ninja's linked gems straight away**, without the popup.
 - Root cause of the Ctrl+D / Ctrl+C problem: Electron 45 returns clipboard text asynchronously; the companion now waits for it (with a Windows PowerShell fallback). "Check copied item" tells you what it found if it isn't an item.
 - **Speedrun timer only starts when you press Start** (button, mini-timer ▶ or hotkey), no longer by itself on login. It starts in the act you're in, then splits each act automatically. Collapsing gives the Divine Orb unless a run is going.

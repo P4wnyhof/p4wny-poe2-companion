@@ -224,6 +224,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   let siteWin = null;
   function openSite(url) {
     if (!/^https:\/\/(www\.)?pathofexile\.com\//.test(url)) return;
+    // Cloudflare's "are you human" check loops inside embedded browsers, so the trade site opens in your normal browser
+    if (getSettings().tradeInApp !== true) { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); shell.openExternal(url); return; }
     if (siteWin && !siteWin.isDestroyed()) { siteWin.loadURL(url); siteWin.show(); siteWin.focus(); return; }
     const b = getSettings().tradeBounds || { width: 1200, height: 860 };
     siteWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, title: 'PoE2 Trade — P4wny Companion', backgroundColor: '#101014', webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false } });
@@ -263,7 +265,17 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       }, 250);
     }))()`;
     const go = () => ninjaWin.webContents.executeJavaScript(find, true).catch(() => {});
-    if (ninjaWin && !ninjaWin.isDestroyed()) { ninjaWin.loadURL(url); ninjaWin.webContents.once('did-finish-load', go); ninjaWin.show(); ninjaWin.focus(); return; }
+    const watchCf = () => {
+      let n = 0; const w = ninjaWin;
+      const t = setInterval(() => {
+        if (!w || w.isDestroyed()) return clearInterval(t);
+        const title = w.webContents.getTitle() || '';
+        if (!/just a moment|attention required|verify you are human/i.test(title)) { if (++n > 3) clearInterval(t); return; }
+        if (++n >= 12) { clearInterval(t); log('poe.ninja blocked by Cloudflare → normal browser'); const u = w.webContents.getURL(); w.destroy(); shell.openExternal(u || url); toast('poe.ninja wanted a human check — opened it in your browser instead'); }
+      }, 1000);
+    };
+    if (getSettings().ninjaInApp === false) { shell.openExternal(url); return; }
+    if (ninjaWin && !ninjaWin.isDestroyed()) { ninjaWin.loadURL(url); ninjaWin.webContents.once('did-finish-load', go); ninjaWin.show(); ninjaWin.focus(); watchCf(); return; }
     const b = getSettings().ninjaBounds || { width: 1150, height: 860 };
     ninjaWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, alwaysOnTop: true, title: 'poe.ninja builds — P4wny Companion', backgroundColor: '#101014', webPreferences: { partition: 'persist:poeninja', sandbox: true, contextIsolation: true, nodeIntegration: false } });
     ninjaWin.setAlwaysOnTop(true, 'screen-saver');
@@ -282,7 +294,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     ninjaWin.on('moved', remember); ninjaWin.on('resized', remember);
     ninjaWin.on('closed', () => { ninjaWin = null; });
     ninjaWin.webContents.once('did-finish-load', go);
-    ninjaWin.loadURL(url);
+    ninjaWin.loadURL(url); watchCf();
   }
 
   // ── 4. the hotkey ──────────────────────────────────────────────────────────
