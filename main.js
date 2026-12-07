@@ -80,6 +80,9 @@ const DEFAULTS = {
   }
 };
 
+// a stray error must never pop up a crash dialog over the game: log it and carry on
+process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
+process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
 let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
 
 // ── build viewer: the real Mobalytics page in its own window (no app code injected into it) ──
@@ -425,6 +428,31 @@ async function ninjaGet(rel) {
 }
 
 // ── IPC ───────────────────────────────────────────────────────────────────
+// ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
+const REPO = 'P4wnyhof/p4wny-poe2-companion';
+let update = null;
+const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 3).map((n) => parseInt(n, 10) || 0);
+const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
+async function checkUpdate(manual) {
+  try {
+    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'P4wny-PoE2-Companion/' + APP_VERSION } });
+    if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
+    const d = await r.json();
+    const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
+    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: asset ? asset.size : 0, current: APP_VERSION };
+    update = newer(info.version, APP_VERSION) ? info : null;
+    if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
+    if (tray && update) tray.setToolTip(`P4wny PoE2 Companion — update ${update.version} available`);
+    return { ok: true, update, current: APP_VERSION };
+  } catch (e) { return { ok: false, error: String(e.message || e), current: APP_VERSION }; }
+}
+ipcMain.handle('update:check', () => checkUpdate(true));
+ipcMain.handle('update:get', () => (update ? { ...update, skipped: settings.skipVersion === update.version } : null));
+ipcMain.handle('update:download', () => { if (update) shell.openExternal(update.download); });
+ipcMain.handle('update:page', () => shell.openExternal(update ? update.page : `https://github.com/${REPO}/releases/latest`));
+ipcMain.handle('update:skip', (_e, v) => { settings.skipVersion = String(v || ''); saveSettings(); });
+app.whenReady().then(() => { setTimeout(() => checkUpdate(false), 8000); setInterval(() => checkUpdate(false), 6 * 3600e3); });
+
 ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
 ipcMain.handle('settings:set', (_e, patch) => {
   settings = { ...settings, ...patch };

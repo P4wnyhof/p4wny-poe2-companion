@@ -283,3 +283,9 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 
 .pchint { margin: 6px 0; padding: 6px 8px; border: 1px dashed #6b5530; border-radius: 6px; color: var(--muted); }
 .pchint b { color: var(--gold2); } .pchint kbd { background: #2b2318; border: 1px solid #6b5530; border-radius: 4px; padding: 0 4px; color: var(--txt); } .pchint button { padding: 1px 6px; font-size: 11px; }
+
+#btnUpd.upd { width: auto; padding: 0 8px; background: #5a4220; border-color: var(--gold2); color: var(--gold2); font-weight: 700; animation: updPulse 2.4s ease-in-out infinite; }
+@keyframes updPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,194,122,0); } 50% { box-shadow: 0 0 0 3px rgba(232,194,122,.35); } }
+.updbox { position: absolute; top: 44px; left: 8px; right: 8px; z-index: 50; background: #1e1912; border: 1px solid var(--gold2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 6px; }
+.updbox .between { justify-content: space-between; } .updbox #updX { background: transparent; border: none; color: var(--muted); }
+.updnotes { max-height: 180px; overflow: auto; white-space: pre-wrap; background: #120f0b; border: 1px solid #3a2f20; border-radius: 6px; padding: 6px 8px; color: var(--txt); }

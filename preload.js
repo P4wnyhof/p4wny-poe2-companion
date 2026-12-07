@@ -39,6 +39,12 @@ contextBridge.exposeInMainWorld('api', {
   onClickThrough: on('clickthrough'),
   onToast: on('toast'),
   onTimer: on('timer'),
+  onUpdate: on('update'),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateGet: () => ipcRenderer.invoke('update:get'),
+  updateDownload: () => ipcRenderer.invoke('update:download'),
+  updatePage: () => ipcRenderer.invoke('update:page'),
+  updateSkip: (v) => ipcRenderer.invoke('update:skip', v),
   // price check
   onPriceItem: on('price:item'),
   pricePending: () => ipcRenderer.invoke('price:pending'),

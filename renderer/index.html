@@ -13,6 +13,7 @@
   <header id="bar">
     <div class="brand"><span class="gem">◆</span> PoE2 Companion <span id="xpPill" class="pill hidden"></span></div>
     <div class="ctrl">
+      <button id="btnUpd" class="upd hidden" title="A new version is available">⬆ Update</button>
       <button id="btnCT" title="Click-through (Ctrl+Shift+X)">⇱</button>
       <button id="btnMin" title="Collapse to icon — drag it anywhere, click to open">◉</button>
       <button id="btnHide" title="Hide (Ctrl+Shift+Space)">—</button>
@@ -153,6 +154,7 @@
       <div class="row"><span class="muted small">Saved as soon as you press a combination. ✓ = active, ✗ = taken by another program.</span><button id="hkDefaults">Defaults</button></div>
       <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
       <h3>Campaign</h3>
+      <div class="row"><button id="updCheck">Check for updates</button><span id="verInfo" class="muted small"></span></div>
       <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
       <h3>Links</h3>
@@ -173,6 +175,13 @@
     <a href="#" id="fYoutube">▶ YouTube</a>
     <a href="#" id="fSupport" class="hidden">♥ Support</a>
   </footer>
+  <div id="updBox" class="updbox hidden">
+    <div class="row between"><b id="updTitle">Update available</b><button id="updX" title="Close">✕</button></div>
+    <div id="updSub" class="muted small"></div>
+    <div id="updNotes" class="updnotes small"></div>
+    <div class="row"><button id="updDl" class="primary">⬇ Download</button><button id="updPage">What's new ↗</button><button id="updSkip">Skip this version</button></div>
+    <div class="muted small">After downloading: extract the zip, then delete the old folder. Your settings, hotkeys and personal bests carry over.</div>
+  </div>
   <div id="toast" class="hidden"></div>
   <div id="lightbox" class="hidden"><img alt=""><div class="cap"></div></div>
 </div>

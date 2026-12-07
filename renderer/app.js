@@ -845,6 +845,42 @@ const Hotkeys = {
   }
 };
 
+// ── "update available" button (checks the latest GitHub release) ──
+const Update = {
+  info: null,
+  init() {
+    window.api.onUpdate((u) => this.set(u));
+    window.api.updateGet().then((u) => this.set(u));
+    $('#btnUpd').onclick = () => this.open();
+    $('#updX').onclick = () => $('#updBox').classList.add('hidden');
+    $('#updDl').onclick = () => { window.api.updateDownload(); toast('Download started in your browser'); $('#updBox').classList.add('hidden'); };
+    $('#updPage').onclick = () => window.api.updatePage();
+    $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
+    $('#verInfo').textContent = 'Version ' + (S.version || '');
+    $('#updCheck').onclick = async () => {
+      $('#updCheck').disabled = true; const r = await window.api.updateCheck(); $('#updCheck').disabled = false;
+      if (!r.ok) toast('Could not check for updates: ' + r.error, 4000);
+      else if (r.update) { this.set({ ...r.update, skipped: false }); this.open(); }
+      else toast('✓ You have the latest version (' + r.current + ')');
+    };
+  },
+  set(u) {
+    this.info = u || null;
+    const b = $('#btnUpd');
+    if (!u || u.skipped) { b.classList.add('hidden'); return; }
+    b.textContent = '⬆ ' + u.version; b.title = `Version ${u.version} is available (you have ${u.current}) — click for details`;
+    b.classList.remove('hidden'); sendHotRect(); // keep it clickable in click-through mode
+    if (!this.told) { this.told = true; toast(`Update ${u.version} available — click ⬆ at the top`, 5000); }
+  },
+  open() {
+    const u = this.info; if (!u) return;
+    $('#updTitle').textContent = `Version ${u.version} is available`;
+    $('#updSub').textContent = `You have ${u.current}` + (u.size ? ` · download ${Math.round(u.size / 1048576)} MB` : '');
+    $('#updNotes').textContent = (u.notes || '').replace(/\*\*/g, '').replace(/`/g, '').trim() || u.name || '';
+    $('#updBox').classList.remove('hidden');
+  }
+};
+
 function showLog(st) {
   if (st?.switchedFrom && !showLog.told) { showLog.told = true; toast('Using the game log PoE2 writes to now: ' + st.path, 6000); }
   Xp.logOk = !!st?.ok; Xp.render();
@@ -931,6 +967,7 @@ $('#btnQuit').onclick = () => window.api.quit();
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
   window.api.onToast((m) => toast(m, 4000));
+  Update.init();
   const applyCollapsed = (c) => { document.body.classList.toggle('collapsed', !!c?.on); document.body.classList.toggle('mini-timer', !!c?.on && c.kind === 'timer'); Timer.tick(); };
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
