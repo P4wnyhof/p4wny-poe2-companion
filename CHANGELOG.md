@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.3
+- The timer tab is labelled "Timer" instead of the ⏱ symbol.
+
 ## 0.11.2
 - **Weapon DPS search**: martial weapons (bows, crossbows, quarterstaves, maces, spears, swords, axes, daggers, claws, flails, talismans) are priced by total DPS like the trade site, with pDPS/eDPS as options. Local damage and attack-speed mods start unticked since DPS covers them. Wands, staves and sceptres are searched by their mods. Listings show each weapon's DPS.
 - **"Open on trade site" opens in your normal browser** — the trade site's Cloudflare human check loops inside embedded browsers. You're usually already logged in there, so whispering works right away.
