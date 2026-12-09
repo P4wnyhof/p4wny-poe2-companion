@@ -7,9 +7,40 @@
   "author": "P4wnyhof",
   "license": "MIT",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "build:mac": "electron-builder --mac --arm64 --x64"
+  },
+  "build": {
+    "appId": "com.p4wnyhof.poe2companion",
+    "productName": "P4wny PoE2 Companion",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "pricecheck.js",
+      "preload.js",
+      "package.json",
+      "data/**/*",
+      "renderer/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["arm64", "x64"]
+        }
+      ],
+      "artifactName": "P4wny-PoE2-Companion-mac-${arch}.${ext}"
+    }
   },
   "devDependencies": {
-    "electron": "^45.4.1"
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
   }
 }
