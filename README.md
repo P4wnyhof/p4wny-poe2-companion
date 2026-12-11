@@ -23,6 +23,26 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 ## Regex builder
 **Vendor** and **Relics**: click a preset or pick what you want, press Copy, then paste into the game's search with Ctrl+F. Swords (new in 1.0) are under Vendor → Weapon / base types.
 
+## Linux (CachyOS, Arch, any distro)
+
+Runs from source with Electron. Tested on CachyOS, KDE Plasma (Wayland), PoE2 through Steam Proton.
+
+1. Install Node.js and a key-press tool:
+   `sudo pacman -S nodejs npm ydotool` then `systemctl --user enable --now ydotool`
+   (on X11 only, `xdotool` is enough).
+2. `git clone https://github.com/P4wnyhof/p4wny-poe2-companion && cd p4wny-poe2-companion`
+3. `linux/run.sh` starts the overlay. It installs Electron on the first run.
+4. Optional: `linux/install.sh` adds it to the application menu.
+
+Notes:
+- The overlay runs under XWayland (`--ozone-platform=x11`). PoE2 under Proton is an X11 window,
+  so global hotkeys, always-on-top and click-through work over the game.
+- Set PoE2 to Windowed Fullscreen.
+- Client.txt is found in every Steam library (native and Flatpak Steam).
+- Price check presses Ctrl+C with `ydotool` (needs `ydotoold` running), else `xdotool`.
+- Settings live in `~/.config/P4wny PoE2 Companion`.
+- Hardware acceleration is off on Linux: the Chromium GPU sandbox crashes on the NVIDIA gbm libs.
+
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)

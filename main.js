@@ -3,6 +3,9 @@
 const { app, BrowserWindow, globalShortcut, ipcMain, dialog, shell, clipboard, Tray, Menu, nativeImage, screen, protocol, net } = require('electron');
 const crypto = require('crypto');
 
+// Linux: the Chromium GPU sandbox can't load the NVIDIA/Mesa gbm libs and crashes; the overlay is light, draw in software
+if (process.platform === 'linux') app.disableHardwareAcceleration();
+
 // ── icon cache: p4icon://i/?u=<image url> ──────────────────────────────────
 // Each picture is downloaded once, saved under <userData>/icon-cache and served from disk forever after.
 // Pictures placed in <app>/data/icons or <userData>/data/icons (same file name) are used first and never downloaded.
@@ -317,7 +320,21 @@ const LEVEL_RE = /: (.+?) \(([^)]+)\) is now level (\d+)/;
 const GEN_RE = /Generating level (\d+) area "([^"]+)"/;
 let tail = null, catchup = null, logStatus = null;
 
+// Linux: every Steam library listed in libraryfolders.vdf (native and Flatpak Steam)
+function linuxLogPaths() {
+  const home = require('os').homedir(), libs = new Set();
+  for (const root of ['.local/share/Steam', '.steam/steam', '.steam/root', '.var/app/com.valvesoftware.Steam/.local/share/Steam']) {
+    let r; try { r = fs.realpathSync(path.join(home, root)); } catch { continue; }
+    libs.add(r);
+    try {
+      const vdf = fs.readFileSync(path.join(r, 'steamapps/libraryfolders.vdf'), 'utf8');
+      for (const m of vdf.matchAll(/"path"\s+"([^"]+)"/g)) { try { libs.add(fs.realpathSync(m[1])); } catch {} }
+    } catch {}
+  }
+  return [...libs].map((l) => path.join(l, 'steamapps/common/Path of Exile 2/logs/Client.txt'));
+}
 function candidateLogPaths() {
+  if (process.platform === 'linux') return linuxLogPaths();
   const out = [];
   for (const d of 'CDEFGH') {
     for (const p of [

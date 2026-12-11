@@ -90,11 +90,25 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     return null;
   }
 
+  // Linux: press Ctrl+C with ydotool (works on Wayland and X11, needs ydotoold), else xdotool (X11/XWayland)
+  const LINUX_COPY = [['ydotool', ['key', '29:1', '46:1', '46:0', '29:0']], ['xdotool', ['key', '--clearmodifiers', 'ctrl+c']]];
+  const pressCopyLinux = (cmds = LINUX_COPY) => new Promise((res) => {
+    if (!cmds.length) return res(false);
+    const [cmd, args] = cmds[0], next = () => pressCopyLinux(cmds.slice(1)).then(res);
+    let p; try { p = spawn(cmd, args, { stdio: 'ignore' }); } catch { return next(); }
+    p.on('error', next);
+    p.on('exit', (code) => { if (code === 0) res(true); else { log(cmd + ' exit', code); next(); } });
+  });
+
   async function copyHoveredItem() {
     const before = await elRead();
     elWrite('');
-    if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
-    try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
+    if (process.platform === 'linux') {
+      if (!(await pressCopyLinux())) { log('copy key press failed: install ydotool (running ydotoold) or xdotool'); if (before) elWrite(before); return null; }
+    } else {
+      if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
+      try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
+    }
     let text = null;
     for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) text = t; }
     if (!text) text = await readClip(); // Electron saw nothing: ask Windows directly
