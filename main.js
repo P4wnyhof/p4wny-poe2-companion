@@ -216,13 +216,27 @@ function openEconomy() {
 
 // ── settings ───────────────────────────────────────────────────────────────
 function loadSettings() {
+  const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
+  let text;
+  try { text = fs.readFileSync(SETTINGS_FILE(), 'utf8'); } catch { return fresh(); } // first start
   try {
-    const s = JSON.parse(fs.readFileSync(SETTINGS_FILE(), 'utf8'));
+    const s = JSON.parse(text);
     return { ...DEFAULTS, ...s, hotkeys: { ...DEFAULTS.hotkeys, ...(s.hotkeys || {}) }, links: { ...DEFAULTS.links, ...(s.links || {}) }, creator: { ...DEFAULTS.creator, ...(s.creator || {}) } };
-  } catch { return JSON.parse(JSON.stringify(DEFAULTS)); }
+  } catch (e) {
+    // keep the broken file instead of overwriting it with defaults on the next save
+    try { fs.copyFileSync(SETTINGS_FILE(), SETTINGS_FILE() + '.broken'); } catch {}
+    console.error('settings.json is broken, kept as settings.json.broken', e);
+    return fresh();
+  }
 }
+// write to a temp file, then rename: a crash mid-write can't leave a half-written settings.json
 function saveSettings() {
-  try { fs.mkdirSync(path.dirname(SETTINGS_FILE()), { recursive: true }); fs.writeFileSync(SETTINGS_FILE(), JSON.stringify(settings, null, 2)); } catch (e) { console.error(e); }
+  try {
+    const file = SETTINGS_FILE(), tmp = file + '.tmp';
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(tmp, JSON.stringify(settings, null, 2));
+    fs.renameSync(tmp, file);
+  } catch (e) { console.error(e); }
 }
 
 // ── window ─────────────────────────────────────────────────────────────────
