@@ -38,7 +38,9 @@ jobs:
         with:
           node-version: 22
       - name: Install Electron
-        run: npm ci
+        run: |
+          npm ci
+          node node_modules/electron/install.js
       - name: Build tarball
         run: |
           mkdir -p "$NAME"
