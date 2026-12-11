@@ -462,6 +462,26 @@ ipcMain.handle('settings:set', (_e, patch) => {
   return {};
 });
 ipcMain.handle('log:autodetect', () => autodetectLog());
+// ── local build files: <folder>/<build name>/<stage>.build (JSON, one file per act) ──
+const BUILDS_DIR = () => settings.buildsDir || path.join(app.getPath('documents'), 'poe');
+ipcMain.handle('builds:list', () => {
+  const root = BUILDS_DIR(), builds = [];
+  const read = (dir, name) => {
+    let files = [];
+    try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.build')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); } catch { return; }
+    const stages = files.map((f) => { try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }; } catch { return null; } }).filter(Boolean);
+    if (stages.length) builds.push({ name, stages });
+  };
+  read(root, path.basename(root));
+  try { for (const d of fs.readdirSync(root, { withFileTypes: true })) if (d.isDirectory()) read(path.join(root, d.name), d.name); } catch {}
+  return { dir: root, builds };
+});
+ipcMain.handle('builds:pick', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Folder with your .build files', defaultPath: BUILDS_DIR(), properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  settings.buildsDir = r.filePaths[0]; saveSettings(); return settings.buildsDir;
+});
+ipcMain.handle('builds:folder', () => shell.openPath(BUILDS_DIR()));
 ipcMain.handle('log:pick', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Select Path of Exile 2 Client.txt', filters: [{ name: 'Client.txt', extensions: ['txt'] }], properties: ['openFile'] });
   return r.canceled ? '' : r.filePaths[0];

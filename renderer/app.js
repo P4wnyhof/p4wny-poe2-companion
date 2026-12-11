@@ -732,6 +732,62 @@ const Prices = {
 // ═════════════════════════════════════════════════════════════════════════
 // CREATOR HUB (P4wnyhof)
 // ═════════════════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════════════════
+// BUILD: local .build files, one per act, nothing online
+// ═════════════════════════════════════════════════════════════════════════
+const Build = {
+  builds: [], dir: '', sel: store.get('build.sel', ''), stage: null,
+  SLOTS: { Weapon1: 'Weapon', Weapon2: 'Weapon swap', Offhand1: 'Off-hand', Offhand2: 'Off-hand swap', Helm1: 'Helmet', BodyArmour1: 'Body', Gloves1: 'Gloves', Boots1: 'Boots', Amulet1: 'Amulet', Belt1: 'Belt', Ring1: 'Ring', Ring2: 'Ring 2' },
+  async init() {
+    $('#buildSel').onchange = () => { this.sel = $('#buildSel').value; store.set('build.sel', this.sel); this.stage = null; this.render(); };
+    $('#buildPick').onclick = async () => { if (await window.api.buildsPick()) this.load(); };
+    $('#buildOpen').onclick = () => window.api.buildsFolder();
+    $('#buildTab').addEventListener('click', () => this.load()); // re-read the files each time the tab opens
+    await this.load();
+  },
+  async load() {
+    const r = await window.api.buildsList();
+    this.builds = r.builds; this.dir = r.dir;
+    if (!this.builds.some((b) => b.name === this.sel)) this.sel = this.builds[0]?.name || '';
+    $('#buildSel').innerHTML = this.builds.map((b) => `<option ${b.name === this.sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+    this.render();
+  },
+  // "Metadata/Items/Gems/SupportGemPersistenceTwo" → "Persistence II"
+  gem(id) {
+    const n = String(id).split('/').pop().replace(/^(Skill|Support)Gem/, ''), m = n.match(/^(.+?)(Two|Three)$/);
+    return (m ? m[1] : n).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ (Of|The|And|In|At|To) /g, (w) => w.toLowerCase()) + (m ? (m[2] === 'Two' ? ' II' : ' III') : '');
+  },
+  label(s) { return String(s.name || s.file.replace(/\.build$/, '')).split(' - ')[0]; },
+  // the stage named after the act you are in (Campaign tab), else the last one
+  autoStage(b) {
+    const n = (Campaign.acts[Campaign.flat[Campaign.cur]?.act]?.id || '').match(/^act(\d+)$/)?.[1];
+    const i = n ? b.stages.findIndex((s) => new RegExp('^Act ' + n + '\\b', 'i').test(this.label(s))) : -1;
+    return i >= 0 ? i : b.stages.length - 1;
+  },
+  render() {
+    if (!this.dir) return;
+    const b = this.builds.find((x) => x.name === this.sel);
+    if (!b) { $('#buildStages').innerHTML = ''; $('#buildBody').innerHTML = `<div class="muted small">No .build files in <code>${esc(this.dir)}</code>. Put each build in its own folder there (one .build file per act), or pick another folder with 📁.</div>`; return; }
+    const auto = this.autoStage(b), si = Math.min(this.stage ?? auto, b.stages.length - 1), s = b.stages[si], prev = b.stages[si - 1];
+    $('#buildStages').innerHTML = b.stages.map((x, i) => `<button data-i="${i}" class="${i === si ? 'on' : ''}" title="${i === auto ? 'Your current act' : ''}">${esc(this.label(x))}${i === auto ? ' ●' : ''}</button>`).join('');
+    $$('#buildStages button').forEach((x) => { x.onclick = () => { this.stage = +x.dataset.i; this.render(); }; });
+    const lvl = Xp.char?.level || 0;
+    const later = (li) => !!(lvl && li && lvl < li[0]);
+    const when = (li) => (li && li[0] > 1 ? `<span class="btg ${later(li) ? 'soon' : ''}">lvl ${li[0]}${li[1] && li[1] < 100 ? '–' + li[1] : '+'}</span>` : '');
+    const passives = s.passives || [], fresh = prev ? passives.filter((p) => !(prev.passives || []).some((q) => q.id === p.id)).length : passives.length;
+    const asc = String(s.ascendancy || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const skills = (s.skills || []).map((k) => `<div class="bskill ${later(k.level_interval) ? 'later' : ''}"><b>${esc(this.gem(k.id))}</b> ${when(k.level_interval)}
+      <div class="sup">${(k.support_skills || []).map((g) => `<span>${esc(this.gem(g.id))}</span>`).join('')}</div></div>`).join('');
+    const gear = (s.inventory_slots || []).map((it) => {
+      const [base, ...mods] = String(it.additional_text || '').split('\n');
+      return `<details class="bitem ${later(it.level_interval) ? 'later' : ''}"><summary><span class="muted">${esc(this.SLOTS[it.inventory_id] || it.inventory_id)}</span> <b>${esc(base)}</b> ${when(it.level_interval)}</summary>
+        <ul>${mods.filter(Boolean).map((m) => `<li>${esc(m.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ul></details>`;
+    }).join('');
+    $('#buildBody').innerHTML = `<div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
+      <h3>Skills</h3>${skills || '<div class="muted small">None</div>'}<h3>Gear</h3>${gear || '<div class="muted small">None</div>'}`;
+  }
+};
+
 const Hub = {
   videos: [], seen: store.get('seenVideos', []),
   async init() {
@@ -962,7 +1018,8 @@ $('#btnQuit').onclick = () => window.api.quit();
   Xp.init();
   await Timer.init();
   Hub.init();
-  window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  await Build.init();
+  window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); Build.render(); });
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
@@ -972,7 +1029,7 @@ $('#btnQuit').onclick = () => window.api.quit();
     if (cu.area) Xp.onArea(cu.area);
     if (cu.zone) { Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
   }
-  window.api.onLevel((d) => { Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.onLevel((d) => { Xp.onLevel(d); Build.render(); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });

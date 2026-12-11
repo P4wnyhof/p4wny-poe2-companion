@@ -25,6 +25,7 @@
     <button data-tab="campaign" class="on">Campaign</button>
     <button data-tab="xp" id="xpTab">XP</button>
     <button data-tab="timer" id="timerTab">Timer</button>
+    <button data-tab="build" id="buildTab">Build</button>
     <button data-tab="regex">Regex</button>
     <button data-tab="prices">Prices</button>
     <button data-tab="hub" id="hubTab">P4wny</button>
@@ -125,6 +126,13 @@
       <table id="ptable"><tbody></tbody></table>
       <div id="pheat" class="hidden"></div>
       <div id="pflip" class="hidden"></div>
+    </section>
+
+    <!-- BUILD (local .build files) -->
+    <section id="tab-build" class="tab">
+      <div class="row"><select id="buildSel" style="flex:1;min-width:0"></select><button id="buildPick" title="Choose the folder with your .build files">📁</button><button id="buildOpen" title="Open the folder">↗</button></div>
+      <div id="buildStages" class="bstages"></div>
+      <div id="buildBody"></div>
     </section>
 
     <!-- CREATOR HUB -->
