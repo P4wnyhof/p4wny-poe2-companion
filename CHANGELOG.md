@@ -1,7 +1,10 @@
 # Changelog
 
+## 0.12.1
+- Swords moved into Vendor → Weapon / base types (Sword (any), One-hand sword, Two-hand sword); the separate Swords tab is gone.
+
 ## 0.12.0
-- **Swords tab in the Regex builder** (new in PoE2 1.0): all 13 one-hand and 13 two-hand sword bases, sword type (one-hand / two-hand), damage, speed & crit and sustain mods, plus presets: Physical, Elemental, Crit, Bleed and Leveling.
+- Swords tab in the Regex builder (replaced in 0.12.1).
 
 ## 0.11.3
 - The timer tab is labelled "Timer" instead of the ⏱ symbol.

@@ -450,13 +450,14 @@ const Xp = {
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
 // list modes share one engine: groups of chips + presets ("Group|Label") + custom/exclude
-const RX_LISTS = { vendor: { file: 'vendor', el: '#rxVendor', presets: 'Act presets' }, sword: { file: 'swords', el: '#rxSword', presets: 'Sword presets' } };
+const RX_LISTS = { vendor: { file: 'vendor', el: '#rxVendor', presets: 'Act presets' } };
 const Regex = {
-  mode: 'vendor', lists: {}, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {}, sword: {} }),
+  mode: 'vendor', lists: {}, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
   async init() {
     for (const [m, c] of Object.entries(RX_LISTS)) this.lists[m] = (await window.api.data(c.file)) || { groups: [], presets: {} };
     this.relics = (await window.api.data('relics')) || [];
     for (const m of Object.keys(RX_LISTS)) this.sel[m] = this.sel[m] || {};
+    delete this.sel.sword;
     this.sel.relic = this.sel.relic || {};
     Object.keys(this.sel.vendor).forEach((k) => { if (k.startsWith('preset:')) delete this.sel.vendor[k]; }); // old format
     $$('#rxMode button').forEach((b) => (b.onclick = () => {

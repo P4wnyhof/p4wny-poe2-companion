@@ -1,350 +1,362 @@
 {
-  "_note": "Each option adds one alternative to the vendor search. Patterns are case-insensitive PoE2 search regex. Edit freely.",
-  "groups": [
+ "_note": "Each option adds one alternative to the vendor search. Patterns are case-insensitive PoE2 search regex. Edit freely.",
+ "groups": [
+  {
+   "name": "Movement speed (boots)",
+   "type": "single",
+   "options": [
     {
-      "name": "Movement speed (boots)",
-      "type": "single",
-      "options": [
-        {
-          "label": "Any",
-          "re": "\\d+% i.+mov"
-        },
-        {
-          "label": "10%+",
-          "re": "\\d\\d% i.+mov"
-        },
-        {
-          "label": "15%+",
-          "re": "(1[5-9]|[2-9]\\d)% i.+mov"
-        },
-        {
-          "label": "20%+",
-          "re": "[2-9]\\d% i.+mov"
-        },
-        {
-          "label": "25%+",
-          "re": "(2[5-9]|[3-9]\\d)% i.+mov"
-        }
-      ]
+     "label": "Any",
+     "re": "\\d+% i.+mov"
     },
     {
-      "name": "+ Skill levels",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Any +skills",
-          "re": "^\\+.*ills$"
-        },
-        {
-          "label": "Spell",
-          "re": "all spell"
-        },
-        {
-          "label": "Melee",
-          "re": "all melee"
-        },
-        {
-          "label": "Projectile",
-          "re": "all proj"
-        },
-        {
-          "label": "Minion",
-          "re": "all minion"
-        },
-        {
-          "label": "Fire spell",
-          "re": "all fire"
-        },
-        {
-          "label": "Cold spell",
-          "re": "all cold"
-        },
-        {
-          "label": "Lightning spell",
-          "re": "all light"
-        },
-        {
-          "label": "Chaos spell",
-          "re": "all chaos"
-        },
-        {
-          "label": "Physical spell",
-          "re": "all phys"
-        }
-      ]
+     "label": "10%+",
+     "re": "\\d\\d% i.+mov"
     },
     {
-      "name": "Added damage",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Physical",
-          "re": "^adds.*phys"
-        },
-        {
-          "label": "Fire",
-          "re": "^adds.*fire"
-        },
-        {
-          "label": "Cold",
-          "re": "^adds.*cold"
-        },
-        {
-          "label": "Lightning",
-          "re": "^adds.*light"
-        },
-        {
-          "label": "…to Attacks (jewellery/gloves)",
-          "re": "to attacks$"
-        }
-      ]
+     "label": "15%+",
+     "re": "(1[5-9]|[2-9]\\d)% i.+mov"
     },
     {
-      "name": "Defence & life",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Max Life",
-          "re": "um life"
-        },
-        {
-          "label": "Max Mana",
-          "re": "um mana"
-        },
-        {
-          "label": "Energy Shield",
-          "re": "gy shield"
-        },
-        {
-          "label": "Spirit",
-          "re": "spirit"
-        },
-        {
-          "label": "Armour",
-          "re": "armour$"
-        },
-        {
-          "label": "Evasion",
-          "re": "evasion r"
-        },
-        {
-          "label": "Life regen",
-          "re": "life regen"
-        }
-      ]
+     "label": "20%+",
+     "re": "[2-9]\\d% i.+mov"
     },
     {
-      "name": "Resistances",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Any",
-          "re": "resist"
-        },
-        {
-          "label": "Fire",
-          "re": "fire res"
-        },
-        {
-          "label": "Cold",
-          "re": "cold res"
-        },
-        {
-          "label": "Lightning",
-          "re": "ning res"
-        },
-        {
-          "label": "Chaos",
-          "re": "chaos res"
-        },
-        {
-          "label": "All elemental",
-          "re": "all elem"
-        }
-      ]
-    },
-    {
-      "name": "Offence",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Attack speed",
-          "re": "attack sp"
-        },
-        {
-          "label": "Cast speed",
-          "re": "cast sp"
-        },
-        {
-          "label": "Crit chance",
-          "re": "critical hit ch"
-        },
-        {
-          "label": "Spell damage",
-          "re": "spell dam"
-        },
-        {
-          "label": "Phys damage %",
-          "re": "d physical dam"
-        },
-        {
-          "label": "Accuracy",
-          "re": "accura"
-        }
-      ]
-    },
-    {
-      "name": "Utility",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Item rarity",
-          "re": "rarity of"
-        },
-        {
-          "label": "Light radius",
-          "re": "light rad"
-        },
-        {
-          "label": "Mana regen",
-          "re": "mana regen"
-        },
-        {
-          "label": "Attributes (Str/Dex/Int)",
-          "re": "^\\+\\d+ to (str|dex|int|all a)"
-        }
-      ]
-    },
-    {
-      "name": "Weapon / base types",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Wand",
-          "re": "wand"
-        },
-        {
-          "label": "Staff",
-          "re": "staff"
-        },
-        {
-          "label": "Quarterstaff",
-          "re": "quarterst"
-        },
-        {
-          "label": "Sceptre",
-          "re": "sceptre"
-        },
-        {
-          "label": "Focus",
-          "re": "focus"
-        },
-        {
-          "label": "Bow",
-          "re": "[^s]bow"
-        },
-        {
-          "label": "Crossbow",
-          "re": "crossbow"
-        },
-        {
-          "label": "Spear",
-          "re": "spear"
-        },
-        {
-          "label": "Mace",
-          "re": "mace"
-        },
-        {
-          "label": "Quiver",
-          "re": "quiver"
-        },
-        {
-          "label": "Shield / Buckler",
-          "re": "shield$|buckler"
-        },
-        {
-          "label": "Talisman",
-          "re": "talisman"
-        }
-      ]
-    },
-    {
-      "name": "Named bases & affixes (used by the act presets)",
-      "type": "multi",
-      "options": [
-        {
-          "label": "Lacquered",
-          "re": "lacquered"
-        },
-        {
-          "label": "Studded",
-          "re": "studded"
-        },
-        {
-          "label": "Nymph's",
-          "re": "nymph's"
-        },
-        {
-          "label": "Will-o-wisp's",
-          "re": "o-wisp's"
-        },
-        {
-          "label": "Sylph's",
-          "re": "sylph's"
-        },
-        {
-          "label": "Cherub's",
-          "re": "cherub's"
-        }
-      ]
+     "label": "25%+",
+     "re": "(2[5-9]|[3-9]\\d)% i.+mov"
     }
-  ],
-  "presets_note": "Each preset is a list of buttons (\"Group|Label\"). Clicking a preset replaces the current selection with exactly these buttons. Based on ExileXP's act presets (MIT, © 2026 andreins).",
-  "presets": {
-    "Act 1": [
-      "Movement speed (boots)|Any",
-      "+ Skill levels|Any +skills",
-      "Added damage|Physical",
-      "Offence|Phys damage %",
-      "Resistances|Cold",
-      "Named bases & affixes (used by the act presets)|Lacquered",
-      "Named bases & affixes (used by the act presets)|Studded"
-    ],
-    "Act 2": [
-      "Movement speed (boots)|Any",
-      "+ Skill levels|Any +skills",
-      "Resistances|Lightning",
-      "Added damage|Fire",
-      "Added damage|Cold",
-      "Added damage|Lightning",
-      "Named bases & affixes (used by the act presets)|Nymph's",
-      "Named bases & affixes (used by the act presets)|Will-o-wisp's",
-      "Named bases & affixes (used by the act presets)|Sylph's"
-    ],
-    "Act 3": [
-      "Movement speed (boots)|Any",
-      "+ Skill levels|Any +skills",
-      "Resistances|Any",
-      "Added damage|Fire",
-      "Added damage|Cold",
-      "Added damage|Lightning",
-      "Named bases & affixes (used by the act presets)|Nymph's",
-      "Named bases & affixes (used by the act presets)|Sylph's",
-      "Named bases & affixes (used by the act presets)|Cherub's"
-    ],
-    "Act 4": [
-      "Movement speed (boots)|Any",
-      "+ Skill levels|Any +skills",
-      "Resistances|Any",
-      "Added damage|Physical",
-      "Offence|Phys damage %",
-      "Added damage|Fire",
-      "Added damage|Cold",
-      "Added damage|Lightning",
-      "Named bases & affixes (used by the act presets)|Nymph's",
-      "Named bases & affixes (used by the act presets)|Sylph's",
-      "Named bases & affixes (used by the act presets)|Cherub's"
-    ]
+   ]
+  },
+  {
+   "name": "+ Skill levels",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Any +skills",
+     "re": "^\\+.*ills$"
+    },
+    {
+     "label": "Spell",
+     "re": "all spell"
+    },
+    {
+     "label": "Melee",
+     "re": "all melee"
+    },
+    {
+     "label": "Projectile",
+     "re": "all proj"
+    },
+    {
+     "label": "Minion",
+     "re": "all minion"
+    },
+    {
+     "label": "Fire spell",
+     "re": "all fire"
+    },
+    {
+     "label": "Cold spell",
+     "re": "all cold"
+    },
+    {
+     "label": "Lightning spell",
+     "re": "all light"
+    },
+    {
+     "label": "Chaos spell",
+     "re": "all chaos"
+    },
+    {
+     "label": "Physical spell",
+     "re": "all phys"
+    }
+   ]
+  },
+  {
+   "name": "Added damage",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Physical",
+     "re": "^adds.*phys"
+    },
+    {
+     "label": "Fire",
+     "re": "^adds.*fire"
+    },
+    {
+     "label": "Cold",
+     "re": "^adds.*cold"
+    },
+    {
+     "label": "Lightning",
+     "re": "^adds.*light"
+    },
+    {
+     "label": "…to Attacks (jewellery/gloves)",
+     "re": "to attacks$"
+    }
+   ]
+  },
+  {
+   "name": "Defence & life",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Max Life",
+     "re": "um life"
+    },
+    {
+     "label": "Max Mana",
+     "re": "um mana"
+    },
+    {
+     "label": "Energy Shield",
+     "re": "gy shield"
+    },
+    {
+     "label": "Spirit",
+     "re": "spirit"
+    },
+    {
+     "label": "Armour",
+     "re": "armour$"
+    },
+    {
+     "label": "Evasion",
+     "re": "evasion r"
+    },
+    {
+     "label": "Life regen",
+     "re": "life regen"
+    }
+   ]
+  },
+  {
+   "name": "Resistances",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Any",
+     "re": "resist"
+    },
+    {
+     "label": "Fire",
+     "re": "fire res"
+    },
+    {
+     "label": "Cold",
+     "re": "cold res"
+    },
+    {
+     "label": "Lightning",
+     "re": "ning res"
+    },
+    {
+     "label": "Chaos",
+     "re": "chaos res"
+    },
+    {
+     "label": "All elemental",
+     "re": "all elem"
+    }
+   ]
+  },
+  {
+   "name": "Offence",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Attack speed",
+     "re": "attack sp"
+    },
+    {
+     "label": "Cast speed",
+     "re": "cast sp"
+    },
+    {
+     "label": "Crit chance",
+     "re": "critical hit ch"
+    },
+    {
+     "label": "Spell damage",
+     "re": "spell dam"
+    },
+    {
+     "label": "Phys damage %",
+     "re": "d physical dam"
+    },
+    {
+     "label": "Accuracy",
+     "re": "accura"
+    }
+   ]
+  },
+  {
+   "name": "Utility",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Item rarity",
+     "re": "rarity of"
+    },
+    {
+     "label": "Light radius",
+     "re": "light rad"
+    },
+    {
+     "label": "Mana regen",
+     "re": "mana regen"
+    },
+    {
+     "label": "Attributes (Str/Dex/Int)",
+     "re": "^\\+\\d+ to (str|dex|int|all a)"
+    }
+   ]
+  },
+  {
+   "name": "Weapon / base types",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Wand",
+     "re": "wand"
+    },
+    {
+     "label": "Staff",
+     "re": "staff"
+    },
+    {
+     "label": "Quarterstaff",
+     "re": "quarterst"
+    },
+    {
+     "label": "Sceptre",
+     "re": "sceptre"
+    },
+    {
+     "label": "Focus",
+     "re": "focus"
+    },
+    {
+     "label": "Bow",
+     "re": "[^s]bow"
+    },
+    {
+     "label": "Crossbow",
+     "re": "crossbow"
+    },
+    {
+     "label": "Spear",
+     "re": "spear"
+    },
+    {
+     "label": "Mace",
+     "re": "mace"
+    },
+    {
+     "label": "Quiver",
+     "re": "quiver"
+    },
+    {
+     "label": "Shield / Buckler",
+     "re": "shield$|buckler"
+    },
+    {
+     "label": "Talisman",
+     "re": "talisman"
+    },
+    {
+     "label": "Sword (any)",
+     "re": "hand sword"
+    },
+    {
+     "label": "One-hand sword",
+     "re": "one hand sw"
+    },
+    {
+     "label": "Two-hand sword",
+     "re": "two hand sw"
+    }
+   ]
+  },
+  {
+   "name": "Named bases & affixes (used by the act presets)",
+   "type": "multi",
+   "options": [
+    {
+     "label": "Lacquered",
+     "re": "lacquered"
+    },
+    {
+     "label": "Studded",
+     "re": "studded"
+    },
+    {
+     "label": "Nymph's",
+     "re": "nymph's"
+    },
+    {
+     "label": "Will-o-wisp's",
+     "re": "o-wisp's"
+    },
+    {
+     "label": "Sylph's",
+     "re": "sylph's"
+    },
+    {
+     "label": "Cherub's",
+     "re": "cherub's"
+    }
+   ]
   }
+ ],
+ "presets_note": "Each preset is a list of buttons (\"Group|Label\"). Clicking a preset replaces the current selection with exactly these buttons. Based on ExileXP's act presets (MIT, © 2026 andreins).",
+ "presets": {
+  "Act 1": [
+   "Movement speed (boots)|Any",
+   "+ Skill levels|Any +skills",
+   "Added damage|Physical",
+   "Offence|Phys damage %",
+   "Resistances|Cold",
+   "Named bases & affixes (used by the act presets)|Lacquered",
+   "Named bases & affixes (used by the act presets)|Studded"
+  ],
+  "Act 2": [
+   "Movement speed (boots)|Any",
+   "+ Skill levels|Any +skills",
+   "Resistances|Lightning",
+   "Added damage|Fire",
+   "Added damage|Cold",
+   "Added damage|Lightning",
+   "Named bases & affixes (used by the act presets)|Nymph's",
+   "Named bases & affixes (used by the act presets)|Will-o-wisp's",
+   "Named bases & affixes (used by the act presets)|Sylph's"
+  ],
+  "Act 3": [
+   "Movement speed (boots)|Any",
+   "+ Skill levels|Any +skills",
+   "Resistances|Any",
+   "Added damage|Fire",
+   "Added damage|Cold",
+   "Added damage|Lightning",
+   "Named bases & affixes (used by the act presets)|Nymph's",
+   "Named bases & affixes (used by the act presets)|Sylph's",
+   "Named bases & affixes (used by the act presets)|Cherub's"
+  ],
+  "Act 4": [
+   "Movement speed (boots)|Any",
+   "+ Skill levels|Any +skills",
+   "Resistances|Any",
+   "Added damage|Physical",
+   "Offence|Phys damage %",
+   "Added damage|Fire",
+   "Added damage|Cold",
+   "Added damage|Lightning",
+   "Named bases & affixes (used by the act presets)|Nymph's",
+   "Named bases & affixes (used by the act presets)|Sylph's",
+   "Named bases & affixes (used by the act presets)|Cherub's"
+  ]
+ }
 }
