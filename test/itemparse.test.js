@@ -43,3 +43,13 @@ test('query: unique items search by name and base', () => {
   assert.equal(q.query.name, 'Goregirdle');
   assert.equal(q.query.type, 'Plate Belt');
 });
+
+test('magic items: the base is found inside "Prefix Base of Suffix"', () => {
+  const bases = P.baseTypes({ result: [{ entries: [
+    { type: 'Plate Belt' }, { type: 'Belt' }, { type: 'Plate Belt', name: 'Goregirdle', text: 'Goregirdle Plate Belt' }, { type: 'Amber Amulet' }
+  ] }] });
+  assert.deepEqual(bases, ['Plate Belt', 'Belt', 'Amber Amulet']);
+  assert.equal(P.magicBase('Plate Belt of the Bear', bases), 'Plate Belt'); // longest match wins over "Belt"
+  assert.equal(P.magicBase("Sturdy Amber Amulet of Haste", bases), 'Amber Amulet');
+  assert.equal(P.magicBase('Beltway Ring', bases), ''); // whole words only
+});
