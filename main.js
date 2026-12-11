@@ -297,7 +297,7 @@ function trayIcon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 function buildTray() {
-  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('P4wny PoE2 Companion'); tray.on('click', toggleWindow); }
+  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('P4wny PoE2 Companion'); if (process.platform !== 'darwin') tray.on('click', toggleWindow); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
     { label: collapsed ? 'Expand overlay' : 'Collapse to orb', click: () => setCollapsed(!collapsed) },
@@ -319,6 +319,25 @@ let tail = null, catchup = null, logStatus = null;
 
 function candidateLogPaths() {
   const out = [];
+  if (process.platform === 'darwin') {
+    const home = app.getPath('home');
+    for (const rel of [
+      'Library/Application Support/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+      'Library/Application Support/Path of Exile 2/logs/Client.txt',
+      'Library/Application Support/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+      'Library/Caches/com.GGG.PathOfExile2/Logs/Client.txt',
+      'Library/Caches/com.GGG.PathOfExile2/logs/Client.txt',
+      'Documents/My Games/Path of Exile 2/logs/Client.txt'
+    ]) out.push(path.join(home, rel));
+    try {
+      const bottles = path.join(home, 'Library/Application Support/CrossOver/Bottles');
+      for (const b of fs.readdirSync(bottles)) {
+        out.push(path.join(bottles, b, 'drive_c/Program Files (x86)/Steam/steamapps/common/Path of Exile 2/logs/Client.txt'));
+        out.push(path.join(bottles, b, 'drive_c/Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt'));
+      }
+    } catch {}
+    return out;
+  }
   for (const d of 'CDEFGH') {
     for (const p of [
       'Program Files (x86)/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
@@ -438,7 +457,8 @@ async function checkUpdate(manual) {
     const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'P4wny-PoE2-Companion/' + APP_VERSION } });
     if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
     const d = await r.json();
-    const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
+    const assetRe = process.platform === 'darwin' ? /(mac|darwin|dmg|arm64)/i : /win64\.zip$/i;
+    const asset = (d.assets || []).find((a) => assetRe.test(a.name)) || (d.assets || [])[0];
     const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: asset ? asset.size : 0, current: APP_VERSION };
     update = newer(info.version, APP_VERSION) ? info : null;
     if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
@@ -561,6 +581,10 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
   app.whenReady().then(() => {
+    if (process.platform === 'darwin') {
+      if (app.dock) app.dock.hide();
+      Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
+    }
     protocol.handle('p4icon', serveIcon);
     protocol.handle('p4data', serveData);
     pruneIconCache();
