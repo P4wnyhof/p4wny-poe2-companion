@@ -455,7 +455,8 @@ async function checkUpdate(manual) {
     const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'P4wny-PoE2-Companion/' + APP_VERSION } });
     if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
     const d = await r.json();
-    const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
+    // the download for this OS; none on Linux → the release page
+    const asset = (d.assets || []).find((a) => (process.platform === 'linux' ? /linux-x64\.tar\.gz$/i : /win64\.zip$/i).test(a.name)) || (process.platform === 'linux' ? null : (d.assets || [])[0]);
     const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: asset ? asset.size : 0, current: APP_VERSION };
     update = newer(info.version, APP_VERSION) ? info : null;
     if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);

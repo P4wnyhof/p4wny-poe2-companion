@@ -25,14 +25,17 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 
 ## Linux (CachyOS, Arch, any distro)
 
-Runs from source with Electron. Tested on CachyOS, KDE Plasma (Wayland), PoE2 through Steam Proton.
+Tested on CachyOS, KDE Plasma (Wayland), PoE2 through Steam Proton.
 
-1. Install Node.js and a key-press tool:
-   `sudo pacman -S nodejs npm ydotool` then `systemctl --user enable --now ydotool`
-   (on X11 only, `xdotool` is enough).
+**Release tarball:** download `P4wny-PoE2-Companion-linux-x64.tar.gz` from the latest release, extract it and run `./start.sh`.
+
+**From source:**
+1. Install Node.js: `sudo pacman -S nodejs npm` (Arch/CachyOS).
 2. `git clone https://github.com/P4wnyhof/p4wny-poe2-companion && cd p4wny-poe2-companion`
 3. `linux/run.sh` starts the overlay. It installs Electron on the first run.
 4. Optional: `linux/install.sh` adds it to the application menu.
+
+**Price check** needs a key-press tool: `sudo pacman -S ydotool` then `systemctl --user enable --now ydotool` (on X11 `xdotool` is enough).
 
 Notes:
 - The overlay runs under XWayland (`--ozone-platform=x11`). PoE2 under Proton is an X11 window,
