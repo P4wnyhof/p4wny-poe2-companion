@@ -1,0 +1,12 @@
+# Weekly update PRs. Electron matters most: the app shows pathofexile.com,
+# poe.ninja and Mobalytics in its built-in Chromium, so its security fixes count.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
