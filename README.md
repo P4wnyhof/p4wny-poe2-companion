@@ -31,6 +31,7 @@ Shows your own builds from `.build` files (JSON, one file per act), nothing onli
 - **Next at level N**: the next gems and gear the stage unlocks. On a level-up a message lists what just unlocked, with supports.
 - Skills with their supports, gear with mods (click to expand). Items and gems above your level are dimmed and show the level they start at.
 - The files are read again each time you open the tab, so edits show up right away.
+- **Passive tree**: the stage's passives in gold, the ones new since the previous stage in green. Hover a passive for its stats, scroll to zoom, drag to move, ⤢ for a bigger view. Ascendancy passives are listed under the tree. The tree data (`data/tree.json`) comes from Path of Building; after a patch, refresh it with `node tools/tree-from-pob.js <PathOfBuilding-PoE2>/src/TreeData/<version>/tree.lua`.
 - **Vendor regex for <stage>**: picks the Vendor regex options whose patterns match that stage's gear mods and bases. The same is the ★ My build chip next to the Act presets.
 
 ## Price check

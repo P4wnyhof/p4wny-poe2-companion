@@ -763,6 +763,100 @@ const Prices = {
 // ═════════════════════════════════════════════════════════════════════════
 // BUILD: local .build files, one per act, nothing online
 // ═════════════════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════════════════
+// PASSIVE TREE (data/tree.json, made from Path of Building's tree data by tools/tree-from-pob.js)
+// ═════════════════════════════════════════════════════════════════════════
+const Tree = {
+  data: null, byId: null, key: '', view: null, alloc: new Set(), fresh: new Set(), asc: '',
+  R: { K: 80, N: 55, J: 55, C: 70, n: 32, A: 32 }, // node radius in tree units
+  async load() {
+    if (this.data) return true;
+    const d = await window.api.data('tree'); if (!d) return false;
+    this.data = d; this.byId = new Map(d.nodes.map((n) => [n.id, n])); this.byNum = new Map(d.nodes.map((n) => [n.i, n]));
+    return true;
+  },
+  // "master-at-arms" → "Master at Arms"
+  ascName(slug) { const k = String(slug || '').toLowerCase().replace(/[^a-z]/g, ''); return [...new Set(this.data.nodes.map((n) => n.a).filter(Boolean))].find((a) => a.toLowerCase().replace(/[^a-z]/g, '') === k) || ''; },
+  visible(n) { return !n.a || n.a === this.asc; },
+  async show(key, ascSlug, alloc, fresh) {
+    const cv = $('#treeCv'); if (!cv) return;
+    if (!(await this.load())) { cv.parentElement.innerHTML = '<div class="muted small">Tree data missing (data/tree.json).</div>'; return; }
+    this.cv = cv; this.alloc = new Set(alloc); this.fresh = new Set(fresh); this.asc = this.ascName(ascSlug);
+    if (key !== this.key) { this.key = key; this.view = null; }
+    const ascNodes = alloc.map((id) => this.byId.get(id)).filter((n) => n && n.a);
+    $('#treeAsc').innerHTML = ascNodes.length ? `<span class="muted small">${esc(this.asc || 'Ascendancy')}:</span> ` + ascNodes.map((n) => `<span class="${this.fresh.has(n.id) ? 'nw' : ''}" title="${esc(n.s.join('\n'))}">${esc(n.n)}</span>`).join('') : '';
+    $('#treeFit').onclick = () => { this.view = null; this.draw(); };
+    $('#treeBig').onclick = () => { cv.parentElement.classList.toggle('big'); this.view = null; this.draw(); };
+    this.bind(); this.draw();
+  },
+  fit(w, h) {
+    const pts = [...this.alloc].map((id) => this.byId.get(id)).filter((n) => n && !n.a);
+    const use = pts.length ? pts : this.data.nodes.filter((n) => !n.a);
+    const xs = use.map((n) => n.x), ys = use.map((n) => n.y), pad = 600;
+    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+    const s = Math.min(w / (x1 - x0), h / (y1 - y0));
+    return { s, x: w / 2 - ((x0 + x1) / 2) * s, y: h / 2 - ((y0 + y1) / 2) * s };
+  },
+  draw() {
+    const cv = this.cv; if (!cv || !cv.isConnected) return;
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return; // tab hidden: the ResizeObserver draws once it is shown
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    if (!this.view) this.view = this.fit(w, h);
+    const { s, x: ox, y: oy } = this.view, c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const X = (n) => ox + n.x * s, Y = (n) => oy + n.y * s;
+    const col = (id) => (this.fresh.has(id) ? '#7fd18b' : this.alloc.has(id) ? '#d9a441' : null);
+    c.lineWidth = Math.max(1, 18 * s);
+    for (const pass of [0, 1]) { // dim links first, allocated on top
+      for (const [a, b] of this.data.edges) {
+        const A = this.byNum.get(a), B = this.byNum.get(b); if (!A || !B || !this.visible(A) || !this.visible(B)) continue;
+        const on = this.alloc.has(A.id) && this.alloc.has(B.id); if (on !== !!pass) continue;
+        c.strokeStyle = on ? (this.fresh.has(A.id) || this.fresh.has(B.id) ? '#7fd18b' : '#d9a441') : '#3a342a';
+        c.beginPath(); c.moveTo(X(A), Y(A)); c.lineTo(X(B), Y(B)); c.stroke();
+      }
+    }
+    for (const n of this.data.nodes) {
+      if (!this.visible(n)) continue;
+      const x = X(n), y = Y(n); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+      const r = Math.max(n.k === 'K' || n.k === 'N' ? 2.5 : 1.5, this.R[n.k] * s), on = col(n.id);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+      c.fillStyle = on || (n.k === 'K' || n.k === 'N' ? '#6b6150' : '#4a4436'); c.fill();
+      if (on && (n.k === 'K' || n.k === 'N')) { c.lineWidth = Math.max(1, r / 3); c.strokeStyle = '#f3cf7a'; c.stroke(); c.lineWidth = Math.max(1, 18 * s); }
+    }
+  },
+  nodeAt(px, py) {
+    const { s, x: ox, y: oy } = this.view; let best = null, bd = 12 * 12;
+    for (const n of this.data.nodes) {
+      if (!this.visible(n)) continue;
+      const dx = ox + n.x * s - px, dy = oy + n.y * s - py, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = n; }
+    }
+    return best;
+  },
+  bind() {
+    const cv = this.cv, tip = $('#treeTip'); let drag = null;
+    this.ro = this.ro || new ResizeObserver(() => { if (this.fitNext) this.view = null; this.draw(); });
+    this.ro.disconnect(); this.ro.observe(cv); this.fitNext = true;
+    cv.onwheel = (e) => {
+      e.preventDefault(); this.fitNext = false; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, v = this.view;
+      const k = Math.exp(-e.deltaY * 0.0015), s = Math.min(0.6, Math.max(0.004, v.s * k)), f = s / v.s;
+      this.view = { s, x: px - (px - v.x) * f, y: py - (py - v.y) * f }; this.draw();
+    };
+    cv.onpointerdown = (e) => { this.fitNext = false; drag = { x: e.clientX, y: e.clientY, v: { ...this.view } }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointerup = () => { drag = null; };
+    cv.onpointerleave = () => tip.classList.add('hidden');
+    cv.onpointermove = (e) => {
+      if (drag) { this.view = { ...drag.v, x: drag.v.x + e.clientX - drag.x, y: drag.v.y + e.clientY - drag.y }; this.draw(); tip.classList.add('hidden'); return; }
+      const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, n = this.nodeAt(px, py);
+      if (!n) { tip.classList.add('hidden'); return; }
+      tip.innerHTML = `<b>${esc(n.n)}</b>${this.fresh.has(n.id) ? ' <span class="nw">new</span>' : this.alloc.has(n.id) ? ' <span class="al">allocated</span>' : ''}${n.s.map((x) => `<div>${esc(x)}</div>`).join('')}`;
+      tip.classList.remove('hidden');
+      tip.style.left = Math.min(px + 12, cv.clientWidth - tip.offsetWidth - 4) + 'px'; tip.style.top = Math.min(py + 12, cv.clientHeight - tip.offsetHeight - 4) + 'px';
+    };
+  }
+};
+
 const Build = {
   builds: [], dir: '', sel: store.get('build.sel', ''), stage: null,
   SLOTS: { Weapon1: 'Weapon', Weapon2: 'Weapon swap', Offhand1: 'Off-hand', Offhand2: 'Off-hand swap', Helm1: 'Helmet', BodyArmour1: 'Body', Gloves1: 'Gloves', Boots1: 'Boots', Amulet1: 'Amulet', Belt1: 'Belt', Ring1: 'Ring', Ring2: 'Ring 2' },
@@ -840,7 +934,8 @@ const Build = {
     const lvl = Xp.char?.level || 0;
     const later = (li) => !!(lvl && li && lvl < li[0]);
     const when = (li) => (li && li[0] > 1 ? `<span class="btg ${later(li) ? 'soon' : ''}">lvl ${li[0]}${li[1] && li[1] < 100 ? '–' + li[1] : '+'}</span>` : '');
-    const passives = s.passives || [], fresh = prev ? passives.filter((p) => !(prev.passives || []).some((q) => q.id === p.id)).length : passives.length;
+    const ids = (st) => [...new Set((st?.passives || []).map((p) => p.id))]; // attribute passives are listed twice
+    const passives = ids(s), prevIds = new Set(ids(prev)), fresh = prev ? passives.filter((p) => !prevIds.has(p)).length : passives.length;
     const tot = this.totals(s);
     const upcoming = [...(s.skills || []).map((k) => [k.level_interval?.[0], this.gem(k.id)]), ...(s.inventory_slots || []).map((it) => [it.level_interval?.[0], String(it.additional_text || '').split('\n')[0]])].filter(([l]) => lvl && l > lvl);
     const nl = upcoming.length ? Math.min(...upcoming.map(([l]) => l)) : 0, next = nl ? { lvl: nl, what: upcoming.filter(([l]) => l === nl).map(([, w]) => w) } : null;
@@ -855,6 +950,9 @@ const Build = {
     $('#buildBody').innerHTML = `<div class="row"><button id="buildRx" class="primary" title="Pick the vendor regex options that match this stage's gear">Vendor regex for ${esc(this.label(s))}</button></div><div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
       ${tot.length ? `<h3>Gear totals</h3><div class="btot">${tot.map(([k, v]) => `<span><b>${/^(Fire|Cold|Lightning|Chaos|Move speed)$/.test(k) ? v + '%' : '+' + v}</b> ${esc(k)}</span>`).join('')}</div>` : ''}
       ${next ? `<div class="bnext">Next at <b>level ${next.lvl}</b>: ${esc(next.what.join(' · '))}</div>` : ''}
+      <h3>Passive tree</h3><div class="btree"><canvas id="treeCv"></canvas><div id="treeTip" class="btip hidden"></div></div>
+      <div class="row small btreebar"><span><i class="dot al"></i>allocated <i class="dot nw"></i>new${prev ? ' since ' + esc(this.label(prev)) : ''}</span><span><button id="treeFit">Fit</button><button id="treeBig" title="Bigger view">⤢</button></span></div>
+      <div id="treeAsc" class="sup"></div>
       <h3>Skills</h3>${skills || '<div class="muted small">None</div>'}<h3>Gear</h3>${gear || '<div class="muted small">None</div>'}`;
     $('#buildRx').onclick = () => {
       Regex.applyBuild('vendor');
@@ -862,6 +960,7 @@ const Build = {
       toast('Vendor regex set from ' + this.label(s));
     };
     if (Object.keys(Regex.lists).length) Regex.renderLists(); // keep the Regex tab's "My build" chips on this stage
+    Tree.show(b.name + '|' + si, s.ascendancy, passives, prev ? passives.filter((p) => !prevIds.has(p)) : []);
   }
 };
 
