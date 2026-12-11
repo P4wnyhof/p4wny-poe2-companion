@@ -852,14 +852,14 @@ const Build = {
       return `<details class="bitem ${later(it.level_interval) ? 'later' : ''}"><summary><span class="muted">${esc(this.SLOTS[it.inventory_id] || it.inventory_id)}</span> <b>${esc(base)}</b> ${when(it.level_interval)}</summary>
         <ul>${mods.filter(Boolean).map((m) => `<li>${esc(m.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ul></details>`;
     }).join('');
-    $('#buildBody').innerHTML = `<div class="row"><button id="buildRx" class="primary" title="Pick the vendor (and sword) regex options that match this stage's gear">Vendor regex for ${esc(this.label(s))}</button></div><div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
+    $('#buildBody').innerHTML = `<div class="row"><button id="buildRx" class="primary" title="Pick the vendor regex options that match this stage's gear">Vendor regex for ${esc(this.label(s))}</button></div><div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
       ${tot.length ? `<h3>Gear totals</h3><div class="btot">${tot.map(([k, v]) => `<span><b>${/^(Fire|Cold|Lightning|Chaos|Move speed)$/.test(k) ? v + '%' : '+' + v}</b> ${esc(k)}</span>`).join('')}</div>` : ''}
       ${next ? `<div class="bnext">Next at <b>level ${next.lvl}</b>: ${esc(next.what.join(' · '))}</div>` : ''}
       <h3>Skills</h3>${skills || '<div class="muted small">None</div>'}<h3>Gear</h3>${gear || '<div class="muted small">None</div>'}`;
     $('#buildRx').onclick = () => {
-      Regex.applyBuild('vendor'); if (Regex.fromBuild('sword').length) Regex.applyBuild('sword');
+      Regex.applyBuild('vendor');
       $('#tabs [data-tab="regex"]').click(); if (Regex.mode !== 'vendor') $('#rxMode [data-m="vendor"]')?.click();
-      toast('Regex set from ' + this.label(s) + (Regex.fromBuild('sword').length ? ' (Vendor and Swords)' : ''));
+      toast('Vendor regex set from ' + this.label(s));
     };
     if (Object.keys(Regex.lists).length) Regex.renderLists(); // keep the Regex tab's "My build" chips on this stage
   }
