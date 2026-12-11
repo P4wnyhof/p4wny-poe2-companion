@@ -26,7 +26,9 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 ## Build tab (local builds)
 Shows your own builds from `.build` files (JSON, one file per act), nothing online.
 - Default folder: `~/Documents/poe` (Windows: `Documents\poe`). One sub-folder per build. Change it with 📁.
-- Stage buttons per file; ● marks the stage for your current act (from the Campaign tab).
+- Stage buttons per file; ● marks the stage picked for you: the later of your campaign act and the first stage that still has gear or gems for your level.
+- **Gear totals**: life, resistances, attributes and movement speed the stage's gear adds up to.
+- **Next at level N**: the next gems and gear the stage unlocks. On a level-up a message lists what just unlocked, with supports.
 - Skills with their supports, gear with mods (click to expand). Items and gems above your level are dimmed and show the level they start at.
 - The files are read again each time you open the tab, so edits show up right away.
 - **Vendor regex for <stage>**: picks the Regex options (Vendor, and Swords when your gear has swords) whose patterns match that stage's gear mods and bases. The same is the ★ My build chip next to the presets.

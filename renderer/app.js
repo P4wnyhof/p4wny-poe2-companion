@@ -792,11 +792,43 @@ const Build = {
     return { build: b, stage: b.stages[si], label: this.label(b.stages[si]) };
   },
   label(s) { return String(s.name || s.file.replace(/\.build$/, '')).split(' - ')[0]; },
-  // the stage named after the act you are in (Campaign tab), else the last one
+  // highest level any gear or gem of a stage starts at
+  stageTop(s) { return Math.max(0, ...[...(s.inventory_slots || []), ...(s.skills || [])].map((x) => x.level_interval?.[0] || 0)); },
+  // the later of: the stage named after your campaign act, the first stage that still has gear/gems for your level
   autoStage(b) {
     const n = (Campaign.acts[Campaign.flat[Campaign.cur]?.act]?.id || '').match(/^act(\d+)$/)?.[1];
-    const i = n ? b.stages.findIndex((s) => new RegExp('^Act ' + n + '\\b', 'i').test(this.label(s))) : -1;
+    const byAct = n ? b.stages.findIndex((s) => new RegExp('^Act ' + n + '\\b', 'i').test(this.label(s))) : -1;
+    const lvl = Xp.char?.level || 0;
+    let byLvl = lvl ? b.stages.findIndex((s) => this.stageTop(s) >= lvl) : -1;
+    if (lvl && byLvl < 0) byLvl = b.stages.length - 1;
+    const i = Math.max(byAct, byLvl);
     return i >= 0 ? i : b.stages.length - 1;
+  },
+  // sums of the common gear mods of a stage: what your gear should add up to
+  totals(s) {
+    const T = { Life: 0, Mana: 0, 'Energy Shield': 0, Fire: 0, Cold: 0, Lightning: 0, Chaos: 0, Str: 0, Dex: 0, Int: 0, 'Move speed': 0 };
+    const rules = [
+      [/^\+(\d+) to maximum Life$/i, ['Life']], [/^\+(\d+) to maximum Mana$/i, ['Mana']], [/^\+(\d+) to maximum Energy Shield$/i, ['Energy Shield']],
+      [/^\+(\d+)% to Fire Resistance$/i, ['Fire']], [/^\+(\d+)% to Cold Resistance$/i, ['Cold']], [/^\+(\d+)% to Lightning Resistance$/i, ['Lightning']],
+      [/^\+(\d+)% to Chaos Resistance$/i, ['Chaos']], [/^\+(\d+)% to all Elemental Resistances$/i, ['Fire', 'Cold', 'Lightning']],
+      [/^\+(\d+) to Strength$/i, ['Str']], [/^\+(\d+) to Dexterity$/i, ['Dex']], [/^\+(\d+) to Intelligence$/i, ['Int']],
+      [/^\+(\d+) to all Attributes$/i, ['Str', 'Dex', 'Int']], [/^\+(\d+) to Strength and Dexterity$/i, ['Str', 'Dex']],
+      [/^\+(\d+) to Strength and Intelligence$/i, ['Str', 'Int']], [/^\+(\d+) to Dexterity and Intelligence$/i, ['Dex', 'Int']],
+      [/^(\d+)% increased Movement Speed$/i, ['Move speed']]
+    ];
+    for (const it of s.inventory_slots || []) for (const raw of String(it.additional_text || '').split('\n').slice(1)) {
+      const l = raw.replace(/^\d+\.\s*/, '').trim();
+      for (const [re, keys] of rules) { const m = l.match(re); if (m) { keys.forEach((k) => (T[k] += +m[1])); break; } }
+    }
+    return Object.entries(T).filter(([, v]) => v);
+  },
+  // level-up toast: gems and gear of the current stage that start at a level you just reached
+  onLevel(prev, lvl) {
+    const cur = this.current(); if (!cur || !prev || lvl <= prev) return;
+    const hit = (li) => li && li[0] > prev && li[0] <= lvl;
+    const gems = (cur.stage.skills || []).filter((k) => hit(k.level_interval)).map((k) => this.gem(k.id) + ((k.support_skills || []).length ? ' (' + k.support_skills.map((g) => this.gem(g.id)).join(', ') + ')' : ''));
+    const gear = (cur.stage.inventory_slots || []).filter((it) => hit(it.level_interval)).map((it) => (this.SLOTS[it.inventory_id] || it.inventory_id) + ': ' + String(it.additional_text || '').split('\n')[0]);
+    if (gems.length || gear.length) toast(`Level ${lvl} (${cur.label}): ` + [...gems, ...gear].join(' · '), 12000);
   },
   render() {
     if (!this.dir) return;
@@ -809,6 +841,9 @@ const Build = {
     const later = (li) => !!(lvl && li && lvl < li[0]);
     const when = (li) => (li && li[0] > 1 ? `<span class="btg ${later(li) ? 'soon' : ''}">lvl ${li[0]}${li[1] && li[1] < 100 ? '–' + li[1] : '+'}</span>` : '');
     const passives = s.passives || [], fresh = prev ? passives.filter((p) => !(prev.passives || []).some((q) => q.id === p.id)).length : passives.length;
+    const tot = this.totals(s);
+    const upcoming = [...(s.skills || []).map((k) => [k.level_interval?.[0], this.gem(k.id)]), ...(s.inventory_slots || []).map((it) => [it.level_interval?.[0], String(it.additional_text || '').split('\n')[0]])].filter(([l]) => lvl && l > lvl);
+    const nl = upcoming.length ? Math.min(...upcoming.map(([l]) => l)) : 0, next = nl ? { lvl: nl, what: upcoming.filter(([l]) => l === nl).map(([, w]) => w) } : null;
     const asc = String(s.ascendancy || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     const skills = (s.skills || []).map((k) => `<div class="bskill ${later(k.level_interval) ? 'later' : ''}"><b>${esc(this.gem(k.id))}</b> ${when(k.level_interval)}
       <div class="sup">${(k.support_skills || []).map((g) => `<span>${esc(this.gem(g.id))}</span>`).join('')}</div></div>`).join('');
@@ -818,6 +853,8 @@ const Build = {
         <ul>${mods.filter(Boolean).map((m) => `<li>${esc(m.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ul></details>`;
     }).join('');
     $('#buildBody').innerHTML = `<div class="row"><button id="buildRx" class="primary" title="Pick the vendor (and sword) regex options that match this stage's gear">Vendor regex for ${esc(this.label(s))}</button></div><div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
+      ${tot.length ? `<h3>Gear totals</h3><div class="btot">${tot.map(([k, v]) => `<span><b>${/^(Fire|Cold|Lightning|Chaos|Move speed)$/.test(k) ? v + '%' : '+' + v}</b> ${esc(k)}</span>`).join('')}</div>` : ''}
+      ${next ? `<div class="bnext">Next at <b>level ${next.lvl}</b>: ${esc(next.what.join(' · '))}</div>` : ''}
       <h3>Skills</h3>${skills || '<div class="muted small">None</div>'}<h3>Gear</h3>${gear || '<div class="muted small">None</div>'}`;
     $('#buildRx').onclick = () => {
       Regex.applyBuild('vendor'); if (Regex.fromBuild('sword').length) Regex.applyBuild('sword');
@@ -1069,7 +1106,7 @@ $('#btnQuit').onclick = () => window.api.quit();
     if (cu.area) Xp.onArea(cu.area);
     if (cu.zone) { Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
   }
-  window.api.onLevel((d) => { Xp.onLevel(d); Build.render(); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.onLevel((d) => { const prev = Xp.char?.level; Xp.onLevel(d); Build.onLevel(prev, d.level); Build.render(); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
