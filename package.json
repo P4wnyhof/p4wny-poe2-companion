@@ -7,7 +7,10 @@
   "author": "P4wnyhof",
   "license": "MIT",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist:linux": "sh linux/package.sh",
+    "install:linux": "sh linux/install.sh",
+    "uninstall:linux": "sh linux/uninstall.sh"
   },
   "devDependencies": {
     "electron": "^45.4.1"

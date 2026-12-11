@@ -25,6 +25,7 @@ Linux (Steam / Proton)
    (Arch/CachyOS: sudo pacman -S ydotool; systemctl --user enable --now ydotool).
    On X11 xdotool is enough.
 4. Set PoE2 to Windowed Fullscreen. Client.txt is found in every Steam library.
+From source instead: npm run install:linux (menu entry + p4wny-poe2-companion command).
 Settings are in ~/.config/P4wny PoE2 Companion.
 
 Useful hotkeys (change them in the gear tab > Hotkeys):

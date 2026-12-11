@@ -29,11 +29,13 @@ Tested on CachyOS, KDE Plasma (Wayland), PoE2 through Steam Proton.
 
 **Release tarball:** download `P4wny-PoE2-Companion-linux-x64.tar.gz` from the latest release, extract it and run `./start.sh`.
 
-**From source:**
+**From source, installed** (app menu entry + `p4wny-poe2-companion` command):
 1. Install Node.js: `sudo pacman -S nodejs npm` (Arch/CachyOS).
 2. `git clone https://github.com/P4wnyhof/p4wny-poe2-companion && cd p4wny-poe2-companion`
-3. `linux/run.sh` starts the overlay. It installs Electron on the first run.
-4. Optional: `linux/install.sh` adds it to the application menu.
+3. `npm run install:linux` installs to `~/.local/share/p4wny-poe2-companion`. Run it again after `git pull` to update.
+4. `npm run uninstall:linux` removes it (settings are kept).
+
+Other scripts: `linux/run.sh` runs straight from the source folder, `npm run dist:linux` builds the release tarball into `dist/`. `pnpm run …` works too.
 
 **Price check** needs a key-press tool: `sudo pacman -S ydotool` then `systemctl --user enable --now ydotool` (on X11 `xdotool` is enough).
 
