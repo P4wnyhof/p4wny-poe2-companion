@@ -371,14 +371,8 @@ const Xp = {
   char: store.get('xp.char', null),   // { name, level }
   area: store.get('xp.area', null),   // { level, id, name }
   manual: { char: null, area: null },
-  safe(L) { return 3 + Math.floor(L / 16); },
-  // PoE2 experience multiplier (poe2wiki.net "Experience"; GuyThatDies' campaign-EXP guide, valid up to level 65):
-  // ((L + 5) / (L + 5 + d^2.5))^1.3, d = levels outside the threshold 3 + floor(L / 16)
-  mult(L, A) {
-    const d = Math.max(Math.abs(L - A) - this.safe(L), 0);
-    if (!d) return 1;
-    return Math.max(0.01, Math.pow((L + 5) / (L + 5 + Math.pow(d, 2.5)), 1.3));
-  },
+  safe: (L) => XpMath.safe(L),
+  mult: (L, A) => XpMath.mult(L, A),
   color(m) { return m >= 0.999 ? 'good' : m >= 0.7 ? 'warn' : 'bad'; },
   init() {
     $('#xpLvlIn').oninput = (e) => { this.manual.char = +e.target.value || null; this.render(); };
@@ -513,14 +507,8 @@ const Regex = {
     $$('#rxRelic [data-j]').forEach((b) => (b.onclick = () => { sr._join = b.dataset.j; this.renderLists(); this.update(); }));
   },
   // "Group|Label" entries of a preset → button keys "groupIndex:optionIndex"
-  presetKeys(m, name) {
-    const V = this.lists[m], out = [];
-    for (const ref of V.presets?.[name] || []) {
-      const [gn, label] = ref.split('|'), gi = V.groups.findIndex((g) => g.name === gn), oi = gi >= 0 ? V.groups[gi].options.findIndex((o) => o.label === label) : -1;
-      if (oi >= 0) out.push(gi + ':' + oi);
-    }
-    return out;
-  },
+  presetKeys(m, name) { return RxBuild.presetKeys(this.lists[m], name); },
+
   // the preset whose buttons exactly match the current selection (if any)
   activePreset(m) {
     const cur = Object.keys(this.sel[m]).filter((k) => /^\d+:\d+$/.test(k) && this.sel[m][k]).sort().join(',');
@@ -528,28 +516,13 @@ const Regex = {
     return Object.keys(this.lists[m].presets || {}).find((n) => this.presetKeys(m, n).sort().join(',') === cur) || null;
   },
   build() {
-    if (RX_LISTS[this.mode]) {
-      const V = this.lists[this.mode], sv = this.sel[this.mode], parts = [];
-      Object.keys(sv).forEach((k) => {
-        if (!sv[k] || k === 'custom' || k === 'excl') return;
-        const [gi, oi] = k.split(':').map(Number); const o = V.groups[gi]?.options[oi]; if (o) parts.push(o.re);
-      });
-      if (sv.custom) parts.push(...sv.custom.split('|').map((x) => x.trim()).filter(Boolean));
-      const uniq = [...new Set(parts)];
-      let out = uniq.length ? `"${uniq.join('|')}"` : '';
-      const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
-      if (ex.length) out = `"!${ex.join('|')}"` + (out ? ' ' + out : '');
-      return out;
-    }
-    const sr = this.sel.relic, picks = this.relics.filter((_, i) => sr[i]).map((x) => x.re);
-    if (!picks.length) return '';
-    return sr._join === 'all' ? picks.map((p) => `"${p}"`).join(' ') : `"${picks.join('|')}"`;
+    return RX_LISTS[this.mode] ? RxBuild.list(this.lists[this.mode], this.sel[this.mode]) : RxBuild.relic(this.relics, this.sel.relic);
   },
   update() {
     store.set('rxSel', this.sel);
     const out = this.build();
     $('#rxString').textContent = out || 'Pick options below…';
-    const l = $('#rxLen'); l.textContent = out ? `${out.length} / 250 characters` : ''; l.classList.toggle('over', out.length > 250);
+    const l = $('#rxLen'); l.textContent = out ? `${out.length} / 250 characters` : ''; l.classList.toggle('over', out.length > RxBuild.MAX);
   }
 };
 

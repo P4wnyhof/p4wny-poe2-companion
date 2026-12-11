@@ -7,7 +7,8 @@
   "author": "P4wnyhof",
   "license": "MIT",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "test": "node --test"
   },
   "devDependencies": {
     "electron": "^45.4.1"
