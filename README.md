@@ -35,7 +35,7 @@ Tested on CachyOS, KDE Plasma (Wayland), PoE2 through Steam Proton.
 3. `npm run install:linux` installs to `~/.local/share/p4wny-poe2-companion`. Run it again after `git pull` to update.
 4. `npm run uninstall:linux` removes it (settings are kept).
 
-Other scripts: `linux/run.sh` runs straight from the source folder, `npm run dist:linux` builds the release tarball into `dist/`. `pnpm run …` works too.
+Other scripts: `linux/run.sh` runs straight from the source folder, `npm run dist:linux` / `npm run dist:win` build the release files into `dist/` with electron-builder. `pnpm run …` works too.
 
 **Price check** needs a key-press tool: `sudo pacman -S ydotool` then `systemctl --user enable --now ydotool` (on X11 `xdotool` is enough).
 

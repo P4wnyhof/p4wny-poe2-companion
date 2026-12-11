@@ -1,7 +1,7 @@
-# Linux: syntax check on every push and pull request; on a published release,
-# build a self-contained Linux tarball (Electron included) and attach it.
-# The Windows zip is not touched.
-name: Linux
+# Syntax check on every push and pull request.
+# On a published release: build the Windows zip and the Linux tarball with
+# electron-builder and attach them to that release.
+name: Build
 
 on:
   push:
@@ -29,22 +29,30 @@ jobs:
   package:
     needs: check
     if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    env:
-      NAME: P4wny-PoE2-Companion-linux-x64
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build tarball
-        run: sh linux/package.sh dist
+      - run: npm ci
+      - run: npx electron-builder ${{ matrix.target }} --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.NAME }}
-          path: dist/${{ env.NAME }}.tar.gz
+          name: ${{ matrix.os }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
       - name: Attach to release
         if: github.event_name == 'release'
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "dist/$NAME.tar.gz" --clobber
+        run: shopt -s nullglob; gh release upload "${{ github.event.release.tag_name }}" dist/*.zip dist/*.tar.gz --clobber

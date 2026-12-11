@@ -10,13 +10,20 @@ DEST="${XDG_DATA_HOME:-$HOME/.local/share}/p4wny-poe2-companion"
 BIN="$HOME/.local/bin/p4wny-poe2-companion"
 DESKTOP="${XDG_DATA_HOME:-$HOME/.local/share}/applications/p4wny-poe2-companion.desktop"
 
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
-sh linux/package.sh "$TMP" --no-tar >/dev/null
+# electron-builder asks the package manager for the module list, so run it through npm or pnpm
+if command -v npm >/dev/null; then
+  [ -x node_modules/.bin/electron-builder ] || npm ci
+  npx electron-builder --linux dir --publish never >/dev/null
+elif command -v pnpm >/dev/null; then
+  [ -x node_modules/.bin/electron-builder ] || pnpm install
+  pnpm exec electron-builder --linux dir --publish never >/dev/null
+else
+  echo "Install nodejs + npm first (Arch/CachyOS: sudo pacman -S npm)." >&2; exit 1
+fi
 
 rm -rf "$DEST"
 mkdir -p "$(dirname "$DEST")" "$(dirname "$BIN")" "$(dirname "$DESKTOP")"
-mv "$TMP/P4wny-PoE2-Companion-linux-x64" "$DEST"
+cp -r dist/linux-unpacked "$DEST"
 ln -sf "$DEST/start.sh" "$BIN"
 cat > "$DESKTOP" <<DESK
 [Desktop Entry]

@@ -8,11 +8,65 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:linux": "sh linux/package.sh",
+    "dist:linux": "electron-builder --linux --publish never",
     "install:linux": "sh linux/install.sh",
-    "uninstall:linux": "sh linux/uninstall.sh"
+    "uninstall:linux": "sh linux/uninstall.sh",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never"
   },
   "devDependencies": {
-    "electron": "^45.4.1"
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.p4wnyhof.poe2companion",
+    "productName": "P4wny PoE2 Companion",
+    "files": [
+      "package.json",
+      "main.js",
+      "preload.js",
+      "pricecheck.js",
+      "lib/**",
+      "renderer/**",
+      "data/**",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.txt"
+    ],
+    "extraFiles": [
+      "HOW TO INSTALL.txt",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.txt"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "P4wny-PoE2-Companion-win64.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "P4wny-PoE2-Companion-linux-x64.${ext}",
+      "executableName": "p4wny-poe2-companion",
+      "category": "Game",
+      "extraFiles": [
+        {
+          "from": "linux/start.sh",
+          "to": "start.sh"
+        }
+      ]
+    }
   }
 }
