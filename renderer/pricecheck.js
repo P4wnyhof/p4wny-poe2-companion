@@ -34,10 +34,21 @@ const PC = {
     if (!r.ok) { this.status('Could not load the trade stat list: ' + r.error, true); return false; }
     this.stats = r.data; this.idx = ItemParse.buildIndex(r.data); return true;
   },
+  // trade base types, to find the base inside a magic item's name
+  async ensureBases() {
+    if (this.bases) return this.bases;
+    const r = await window.api.priceData('items');
+    if (r.ok) this.bases = ItemParse.baseTypes(r.data);
+    return this.bases || [];
+  },
 
   async load(p) {
     const seq = ++this.seq;
     const it = ItemParse.parse(p.text);
+    if (it && it.rarity === 'Magic' && !it.unidentified) { // keep the full name as the title, search by the real base
+      const base = ItemParse.magicBase(it.base, await this.ensureBases());
+      if (base && base !== it.base) { it.name = it.base; it.base = base; }
+    }
     this.item = it; this.last = null; this.ninjaMain = false; this.S = await window.api.getSettings();
     $('#list').innerHTML = ''; $('#total').textContent = ''; $('#worth').classList.add('hidden'); $('#site').disabled = true; $('#ninja').textContent = '';
     if (!it) { this.status('That was not an item.', true); return; }

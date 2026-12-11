@@ -76,8 +76,27 @@
       }
     }
     it.category = CATEGORY[it.cls] || '';
-    // magic items: the base is hidden in "Prefix Base of Suffix" — the trade base list resolves it later
+    // magic items: the base is hidden in "Prefix Base of Suffix"; magicBase() finds it in the trade base list
     return it;
+  }
+
+  // base types from /api/trade2/data/items (unique entries carry a name and are skipped)
+  function baseTypes(itemsData) {
+    const out = new Set();
+    for (const g of itemsData.result || []) for (const e of g.entries || []) if (e.type && !e.name) out.add(e.type);
+    return [...out];
+  }
+  // "Plate Belt of the Bear" → "Plate Belt": the longest base type that appears as whole words in the name
+  function magicBase(name, bases) {
+    let best = '';
+    for (const b of bases) {
+      if (b.length <= best.length) continue;
+      const i = name.indexOf(b);
+      if (i < 0) continue;
+      const before = name[i - 1], after = name[i + b.length];
+      if ((before === undefined || before === ' ') && (after === undefined || after === ' ')) best = b;
+    }
+    return best;
   }
 
   // ── stat matching against /api/trade2/data/stats ──────────────────────────
@@ -179,6 +198,6 @@
     return q;
   }
 
-  const api = { parse, buildIndex, matchMod, filters, query, dps, CATEGORY };
+  const api = { parse, baseTypes, magicBase, buildIndex, matchMod, filters, query, dps, CATEGORY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ItemParse = api;
 })(typeof window !== 'undefined' ? window : globalThis);
