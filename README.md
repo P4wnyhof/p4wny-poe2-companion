@@ -20,6 +20,9 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 
 **Updating:** the companion tells you when a new version is out (gold ⬆ button at the top). Download the new zip, extract it, and delete the old folder. Your settings, personal bests and hotkeys carry over.
 
+## Regex builder
+**Vendor**, **Relics** and **Swords** (new in 1.0): click a preset or pick what you want, press Copy, then paste into the game's search with Ctrl+F. The Swords tab has every one-hand and two-hand sword base and the mods that matter on swords.
+
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)

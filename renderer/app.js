@@ -449,65 +449,71 @@ const Xp = {
 // ═════════════════════════════════════════════════════════════════════════
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
+// list modes share one engine: groups of chips + presets ("Group|Label") + custom/exclude
+const RX_LISTS = { vendor: { file: 'vendor', el: '#rxVendor', presets: 'Act presets' }, sword: { file: 'swords', el: '#rxSword', presets: 'Sword presets' } };
 const Regex = {
-  mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
+  mode: 'vendor', lists: {}, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {}, sword: {} }),
   async init() {
-    this.vendor = (await window.api.data('vendor')) || { groups: [], presets: {} };
+    for (const [m, c] of Object.entries(RX_LISTS)) this.lists[m] = (await window.api.data(c.file)) || { groups: [], presets: {} };
     this.relics = (await window.api.data('relics')) || [];
+    for (const m of Object.keys(RX_LISTS)) this.sel[m] = this.sel[m] || {};
+    this.sel.relic = this.sel.relic || {};
     Object.keys(this.sel.vendor).forEach((k) => { if (k.startsWith('preset:')) delete this.sel.vendor[k]; }); // old format
     $$('#rxMode button').forEach((b) => (b.onclick = () => {
       this.mode = b.dataset.m; $$('#rxMode button').forEach((x) => x.classList.toggle('on', x === b));
-      $('#rxVendor').classList.toggle('hidden', this.mode !== 'vendor'); $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
+      for (const [m, c] of Object.entries(RX_LISTS)) $(c.el).classList.toggle('hidden', this.mode !== m);
+      $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
       this.update();
     }));
     $('#rxCopy').onclick = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxClear').onclick = () => { this.sel[this.mode] = {}; this.renderLists(); this.update(); };
     this.renderLists(); this.update();
   },
-  renderLists() {
-    const V = this.vendor, sv = this.sel.vendor;
-    const active = this.activePreset();
-    let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
-    const inPreset = new Set(active ? this.presetKeys(active) : []);
+  renderList(m) {
+    const V = this.lists[m], sv = this.sel[m], c = RX_LISTS[m];
+    const active = this.activePreset(m);
+    let h = `<div class="grp"><h4>${esc(c.presets)} <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(m, k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
+    const inPreset = new Set(active ? this.presetKeys(m, active) : []);
     V.groups.forEach((g, gi) => {
       h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` +
         g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
-    h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
-    h += `<div class="grp"><h4>Exclude</h4><input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
-    $('#rxVendor').innerHTML = h;
-
+    h += `<div class="grp"><h4>Custom terms</h4><input class="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
+    h += `<div class="grp"><h4>Exclude</h4><input class="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
+    const root = $(c.el); root.innerHTML = h;
+    // presets replace the whole button selection (custom terms and exclusions stay)
+    root.querySelectorAll('.chip.preset').forEach((ch) => (ch.onclick = () => {
+      const name = ch.dataset.p, was = this.activePreset(m);
+      Object.keys(sv).forEach((x) => { if (/^\d+:\d+$/.test(x)) delete sv[x]; });
+      if (was !== name) this.presetKeys(m, name).forEach((k) => (sv[k] = true));
+      this.renderList(m); this.update();
+    }));
+    root.querySelectorAll('.chip[data-k]').forEach((ch) => (ch.onclick = () => {
+      const k = ch.dataset.k, single = ch.dataset.single;
+      if (single !== '' && single != null) Object.keys(sv).forEach((x) => { if (x.startsWith(single + ':') && x !== k) delete sv[x]; });
+      sv[k] = !sv[k]; if (!sv[k]) delete sv[k];
+      this.renderList(m); this.update();
+    }));
+    root.querySelector('.rxCustom').oninput = (e) => { sv.custom = e.target.value; this.update(); };
+    root.querySelector('.rxExcl').oninput = (e) => { sv.excl = e.target.value; this.update(); };
+  },
+  renderLists() {
+    for (const m of Object.keys(RX_LISTS)) this.renderList(m);
     const sr = this.sel.relic;
     let r = `<div class="muted small">Pick the relic mods you want. "Any of" highlights relics with at least one; "All of" needs every pick on the same relic.</div>
       <div class="seg" style="margin-top:6px"><button data-j="any" class="${sr._join !== 'all' ? 'on' : ''}">Any of</button><button data-j="all" class="${sr._join === 'all' ? 'on' : ''}">All of</button></div>`;
     for (const kind of ['prefix', 'suffix']) {
       r += `<div class="grp"><h4>${kind === 'prefix' ? 'Prefixes' : 'Suffixes'}</h4><div class="chips">` +
-        this.relics.map((m, i) => (m.kind === kind ? `<span class="chip ${sr[i] ? 'on' : ''}" data-r="${i}" title="${esc(m.re)}">${esc(m.mod.replace(/#/g, 'x'))}<span class="sz">${m.sizes.map((s) => s[0]).join('/')}</span></span>` : '')).join('') + '</div></div>';
+        this.relics.map((x, i) => (x.kind === kind ? `<span class="chip ${sr[i] ? 'on' : ''}" data-r="${i}" title="${esc(x.re)}">${esc(x.mod.replace(/#/g, 'x'))}<span class="sz">${x.sizes.map((z) => z[0]).join('/')}</span></span>` : '')).join('') + '</div></div>';
     }
     r += `<div class="muted small">S/M/L = small, medium, large relic.</div>`;
     $('#rxRelic').innerHTML = r;
-
-    // presets replace the whole button selection (custom terms and exclusions stay)
-    $$('#rxVendor .chip.preset').forEach((c) => (c.onclick = () => {
-      const name = c.dataset.p, was = this.activePreset();
-      Object.keys(sv).forEach((x) => { if (/^\d+:\d+$/.test(x)) delete sv[x]; });
-      if (was !== name) this.presetKeys(name).forEach((k) => (sv[k] = true));
-      this.renderLists(); this.update();
-    }));
-    $$('#rxVendor .chip[data-k]').forEach((c) => (c.onclick = () => {
-      const k = c.dataset.k, single = c.dataset.single;
-      if (single !== '' && single != null) Object.keys(sv).forEach((x) => { if (x.startsWith(single + ':') && x !== k) delete sv[x]; });
-      sv[k] = !sv[k]; if (!sv[k]) delete sv[k];
-      this.renderLists(); this.update();
-    }));
-    $('#rxCustom').oninput = (e) => { sv.custom = e.target.value; this.update(); };
-    $('#rxExcl').oninput = (e) => { sv.excl = e.target.value; this.update(); };
     $$('#rxRelic .chip').forEach((c) => (c.onclick = () => { const i = c.dataset.r; sr[i] = !sr[i]; if (!sr[i]) delete sr[i]; c.classList.toggle('on', !!sr[i]); this.update(); }));
     $$('#rxRelic [data-j]').forEach((b) => (b.onclick = () => { sr._join = b.dataset.j; this.renderLists(); this.update(); }));
   },
   // "Group|Label" entries of a preset → button keys "groupIndex:optionIndex"
-  presetKeys(name) {
-    const V = this.vendor, out = [];
+  presetKeys(m, name) {
+    const V = this.lists[m], out = [];
     for (const ref of V.presets?.[name] || []) {
       const [gn, label] = ref.split('|'), gi = V.groups.findIndex((g) => g.name === gn), oi = gi >= 0 ? V.groups[gi].options.findIndex((o) => o.label === label) : -1;
       if (oi >= 0) out.push(gi + ':' + oi);
@@ -515,34 +521,34 @@ const Regex = {
     return out;
   },
   // the preset whose buttons exactly match the current selection (if any)
-  activePreset() {
-    const cur = Object.keys(this.sel.vendor).filter((k) => /^\d+:\d+$/.test(k) && this.sel.vendor[k]).sort().join(',');
+  activePreset(m) {
+    const cur = Object.keys(this.sel[m]).filter((k) => /^\d+:\d+$/.test(k) && this.sel[m][k]).sort().join(',');
     if (!cur) return null;
-    return Object.keys(this.vendor.presets || {}).find((n) => this.presetKeys(n).sort().join(',') === cur) || null;
+    return Object.keys(this.lists[m].presets || {}).find((n) => this.presetKeys(m, n).sort().join(',') === cur) || null;
   },
   build() {
-    if (this.mode === 'vendor') {
-      const V = this.vendor, sv = this.sel.vendor, parts = [];
+    if (RX_LISTS[this.mode]) {
+      const V = this.lists[this.mode], sv = this.sel[this.mode], parts = [];
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || k === 'custom' || k === 'excl') return;
         const [gi, oi] = k.split(':').map(Number); const o = V.groups[gi]?.options[oi]; if (o) parts.push(o.re);
       });
-      if (sv.custom) parts.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
+      if (sv.custom) parts.push(...sv.custom.split('|').map((x) => x.trim()).filter(Boolean));
       const uniq = [...new Set(parts)];
-      let s = uniq.length ? `"${uniq.join('|')}"` : '';
+      let out = uniq.length ? `"${uniq.join('|')}"` : '';
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
-      if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
-      return s;
+      if (ex.length) out = `"!${ex.join('|')}"` + (out ? ' ' + out : '');
+      return out;
     }
-    const sr = this.sel.relic, picks = this.relics.filter((_, i) => sr[i]).map((m) => m.re);
+    const sr = this.sel.relic, picks = this.relics.filter((_, i) => sr[i]).map((x) => x.re);
     if (!picks.length) return '';
     return sr._join === 'all' ? picks.map((p) => `"${p}"`).join(' ') : `"${picks.join('|')}"`;
   },
   update() {
     store.set('rxSel', this.sel);
-    const s = this.build();
-    $('#rxString').textContent = s || 'Pick options below…';
-    const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
+    const out = this.build();
+    $('#rxString').textContent = out || 'Pick options below…';
+    const l = $('#rxLen'); l.textContent = out ? `${out.length} / 250 characters` : ''; l.classList.toggle('over', out.length > 250);
   }
 };
 

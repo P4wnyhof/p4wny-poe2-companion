@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.0
+- **Swords tab in the Regex builder** (new in PoE2 1.0): all 13 one-hand and 13 two-hand sword bases, sword type (one-hand / two-hand), damage, speed & crit and sustain mods, plus presets: Physical, Elemental, Crit, Bleed and Leveling.
+
 ## 0.11.3
 - The timer tab is labelled "Timer" instead of the ⏱ symbol.
 
