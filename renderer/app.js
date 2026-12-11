@@ -474,6 +474,8 @@ const Regex = {
     const V = this.lists[m], sv = this.sel[m], c = RX_LISTS[m];
     const active = this.activePreset(m);
     let h = `<div class="grp"><h4>${esc(c.presets)} <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(m, k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
+    const bs = Build.current();
+    if (bs && this.fromBuild(m).length) h = h.replace('</div></div>', `<span class="chip preset rxFromBuild ${this.isFromBuild(m) ? 'on' : ''}" title="Options that match the gear of ${esc(bs.label)} in the Build tab">★ My build: ${esc(bs.label)}</span></div></div>`);
     const inPreset = new Set(active ? this.presetKeys(m, active) : []);
     V.groups.forEach((g, gi) => {
       h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` +
@@ -489,6 +491,7 @@ const Regex = {
       if (was !== name) this.presetKeys(m, name).forEach((k) => (sv[k] = true));
       this.renderList(m); this.update();
     }));
+    const fb = root.querySelector('.rxFromBuild'); if (fb) fb.onclick = () => this.applyBuild(m, !this.isFromBuild(m));
     root.querySelectorAll('.chip[data-k]').forEach((ch) => (ch.onclick = () => {
       const k = ch.dataset.k, single = ch.dataset.single;
       if (single !== '' && single != null) Object.keys(sv).forEach((x) => { if (x.startsWith(single + ':') && x !== k) delete sv[x]; });
@@ -511,6 +514,31 @@ const Regex = {
     $('#rxRelic').innerHTML = r;
     $$('#rxRelic .chip').forEach((c) => (c.onclick = () => { const i = c.dataset.r; sr[i] = !sr[i]; if (!sr[i]) delete sr[i]; c.classList.toggle('on', !!sr[i]); this.update(); }));
     $$('#rxRelic [data-j]').forEach((b) => (b.onclick = () => { sr._join = b.dataset.j; this.renderLists(); this.update(); }));
+  },
+  // options of list m whose regex matches the gear (mods and base names) of the build stage shown in the Build tab
+  fromBuild(m) {
+    const bs = Build.current(); if (!bs) return [];
+    const lines = (bs.stage.inventory_slots || []).flatMap((it) => String(it.additional_text || '').split('\n').map((l) => l.replace(/^\d+\.\s*/, '').trim()).filter(Boolean));
+    const out = [];
+    this.lists[m].groups.forEach((g, gi) => {
+      if (/^Named/.test(g.name)) return; // act-preset affix names, not item mods
+      const hit = g.options.map((o, oi) => { let re; try { re = new RegExp(o.re, 'i'); } catch { return -1; } return lines.some((l) => re.test(l)) ? oi : -1; }).filter((i) => i >= 0);
+      if (!hit.length) return;
+      if (g.type === 'single') { out.push(gi + ':' + hit[0]); return; } // first option = most lenient
+      const specific = hit.filter((oi) => !/^Any/.test(g.options[oi].label));
+      (specific.length ? specific : hit).forEach((oi) => out.push(gi + ':' + oi));
+    });
+    return out;
+  },
+  isFromBuild(m) {
+    const want = this.fromBuild(m).sort().join(','), cur = Object.keys(this.sel[m]).filter((k) => /^\d+:\d+$/.test(k) && this.sel[m][k]).sort().join(',');
+    return !!want && want === cur;
+  },
+  applyBuild(m, on = true) {
+    const sv = this.sel[m];
+    Object.keys(sv).forEach((x) => { if (/^\d+:\d+$/.test(x)) delete sv[x]; });
+    if (on) this.fromBuild(m).forEach((k) => (sv[k] = true));
+    this.renderList(m); this.update();
   },
   // "Group|Label" entries of a preset → button keys "groupIndex:optionIndex"
   presetKeys(m, name) {
@@ -732,6 +760,210 @@ const Prices = {
 // ═════════════════════════════════════════════════════════════════════════
 // CREATOR HUB (P4wnyhof)
 // ═════════════════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════════════════
+// BUILD: local .build files, one per act, nothing online
+// ═════════════════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════════════════
+// PASSIVE TREE (data/tree.json, made from Path of Building's tree data by tools/tree-from-pob.js)
+// ═════════════════════════════════════════════════════════════════════════
+const Tree = {
+  data: null, byId: null, key: '', view: null, alloc: new Set(), fresh: new Set(), asc: '',
+  R: { K: 80, N: 55, J: 55, C: 70, n: 32, A: 32 }, // node radius in tree units
+  async load() {
+    if (this.data) return true;
+    const d = await window.api.data('tree'); if (!d) return false;
+    this.data = d; this.byId = new Map(d.nodes.map((n) => [n.id, n])); this.byNum = new Map(d.nodes.map((n) => [n.i, n]));
+    return true;
+  },
+  // "master-at-arms" → "Master at Arms"
+  ascName(slug) { const k = String(slug || '').toLowerCase().replace(/[^a-z]/g, ''); return [...new Set(this.data.nodes.map((n) => n.a).filter(Boolean))].find((a) => a.toLowerCase().replace(/[^a-z]/g, '') === k) || ''; },
+  visible(n) { return !n.a || n.a === this.asc; },
+  async show(key, ascSlug, alloc, fresh) {
+    const cv = $('#treeCv'); if (!cv) return;
+    if (!(await this.load())) { cv.parentElement.innerHTML = '<div class="muted small">Tree data missing (data/tree.json).</div>'; return; }
+    this.cv = cv; this.alloc = new Set(alloc); this.fresh = new Set(fresh); this.asc = this.ascName(ascSlug);
+    if (key !== this.key) { this.key = key; this.view = null; }
+    const ascNodes = alloc.map((id) => this.byId.get(id)).filter((n) => n && n.a);
+    $('#treeAsc').innerHTML = ascNodes.length ? `<span class="muted small">${esc(this.asc || 'Ascendancy')}:</span> ` + ascNodes.map((n) => `<span class="${this.fresh.has(n.id) ? 'nw' : ''}" title="${esc(n.s.join('\n'))}">${esc(n.n)}</span>`).join('') : '';
+    $('#treeFit').onclick = () => { this.view = null; this.draw(); };
+    $('#treeBig').onclick = () => { cv.parentElement.classList.toggle('big'); this.view = null; this.draw(); };
+    this.bind(); this.draw();
+  },
+  fit(w, h) {
+    const pts = [...this.alloc].map((id) => this.byId.get(id)).filter((n) => n && !n.a);
+    const use = pts.length ? pts : this.data.nodes.filter((n) => !n.a);
+    const xs = use.map((n) => n.x), ys = use.map((n) => n.y), pad = 600;
+    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+    const s = Math.min(w / (x1 - x0), h / (y1 - y0));
+    return { s, x: w / 2 - ((x0 + x1) / 2) * s, y: h / 2 - ((y0 + y1) / 2) * s };
+  },
+  draw() {
+    const cv = this.cv; if (!cv || !cv.isConnected) return;
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return; // tab hidden: the ResizeObserver draws once it is shown
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    if (!this.view) this.view = this.fit(w, h);
+    const { s, x: ox, y: oy } = this.view, c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const X = (n) => ox + n.x * s, Y = (n) => oy + n.y * s;
+    const col = (id) => (this.fresh.has(id) ? '#7fd18b' : this.alloc.has(id) ? '#d9a441' : null);
+    c.lineWidth = Math.max(1, 18 * s);
+    for (const pass of [0, 1]) { // dim links first, allocated on top
+      for (const [a, b] of this.data.edges) {
+        const A = this.byNum.get(a), B = this.byNum.get(b); if (!A || !B || !this.visible(A) || !this.visible(B)) continue;
+        const on = this.alloc.has(A.id) && this.alloc.has(B.id); if (on !== !!pass) continue;
+        c.strokeStyle = on ? (this.fresh.has(A.id) || this.fresh.has(B.id) ? '#7fd18b' : '#d9a441') : '#3a342a';
+        c.beginPath(); c.moveTo(X(A), Y(A)); c.lineTo(X(B), Y(B)); c.stroke();
+      }
+    }
+    for (const n of this.data.nodes) {
+      if (!this.visible(n)) continue;
+      const x = X(n), y = Y(n); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+      const r = Math.max(n.k === 'K' || n.k === 'N' ? 2.5 : 1.5, this.R[n.k] * s), on = col(n.id);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+      c.fillStyle = on || (n.k === 'K' || n.k === 'N' ? '#6b6150' : '#4a4436'); c.fill();
+      if (on && (n.k === 'K' || n.k === 'N')) { c.lineWidth = Math.max(1, r / 3); c.strokeStyle = '#f3cf7a'; c.stroke(); c.lineWidth = Math.max(1, 18 * s); }
+    }
+  },
+  nodeAt(px, py) {
+    const { s, x: ox, y: oy } = this.view; let best = null, bd = 12 * 12;
+    for (const n of this.data.nodes) {
+      if (!this.visible(n)) continue;
+      const dx = ox + n.x * s - px, dy = oy + n.y * s - py, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = n; }
+    }
+    return best;
+  },
+  bind() {
+    const cv = this.cv, tip = $('#treeTip'); let drag = null;
+    this.ro = this.ro || new ResizeObserver(() => { if (this.fitNext) this.view = null; this.draw(); });
+    this.ro.disconnect(); this.ro.observe(cv); this.fitNext = true;
+    cv.onwheel = (e) => {
+      e.preventDefault(); this.fitNext = false; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, v = this.view;
+      const k = Math.exp(-e.deltaY * 0.0015), s = Math.min(0.6, Math.max(0.004, v.s * k)), f = s / v.s;
+      this.view = { s, x: px - (px - v.x) * f, y: py - (py - v.y) * f }; this.draw();
+    };
+    cv.onpointerdown = (e) => { this.fitNext = false; drag = { x: e.clientX, y: e.clientY, v: { ...this.view } }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointerup = () => { drag = null; };
+    cv.onpointerleave = () => tip.classList.add('hidden');
+    cv.onpointermove = (e) => {
+      if (drag) { this.view = { ...drag.v, x: drag.v.x + e.clientX - drag.x, y: drag.v.y + e.clientY - drag.y }; this.draw(); tip.classList.add('hidden'); return; }
+      const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, n = this.nodeAt(px, py);
+      if (!n) { tip.classList.add('hidden'); return; }
+      tip.innerHTML = `<b>${esc(n.n)}</b>${this.fresh.has(n.id) ? ' <span class="nw">new</span>' : this.alloc.has(n.id) ? ' <span class="al">allocated</span>' : ''}${n.s.map((x) => `<div>${esc(x)}</div>`).join('')}`;
+      tip.classList.remove('hidden');
+      tip.style.left = Math.min(px + 12, cv.clientWidth - tip.offsetWidth - 4) + 'px'; tip.style.top = Math.min(py + 12, cv.clientHeight - tip.offsetHeight - 4) + 'px';
+    };
+  }
+};
+
+const Build = {
+  builds: [], dir: '', sel: store.get('build.sel', ''), stage: null,
+  SLOTS: { Weapon1: 'Weapon', Weapon2: 'Weapon swap', Offhand1: 'Off-hand', Offhand2: 'Off-hand swap', Helm1: 'Helmet', BodyArmour1: 'Body', Gloves1: 'Gloves', Boots1: 'Boots', Amulet1: 'Amulet', Belt1: 'Belt', Ring1: 'Ring', Ring2: 'Ring 2' },
+  async init() {
+    $('#buildSel').onchange = () => { this.sel = $('#buildSel').value; store.set('build.sel', this.sel); this.stage = null; this.render(); };
+    $('#buildPick').onclick = async () => { if (await window.api.buildsPick()) this.load(); };
+    $('#buildOpen').onclick = () => window.api.buildsFolder();
+    $('#buildTab').addEventListener('click', () => this.load()); // re-read the files each time the tab opens
+    await this.load();
+  },
+  async load() {
+    const r = await window.api.buildsList();
+    this.builds = r.builds; this.dir = r.dir;
+    if (!this.builds.some((b) => b.name === this.sel)) this.sel = this.builds[0]?.name || '';
+    $('#buildSel').innerHTML = this.builds.map((b) => `<option ${b.name === this.sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+    this.render();
+  },
+  // "Metadata/Items/Gems/SupportGemPersistenceTwo" → "Persistence II"
+  gem(id) {
+    const n = String(id).split('/').pop().replace(/^(Skill|Support)Gem/, ''), m = n.match(/^(.+?)(Two|Three)$/);
+    return (m ? m[1] : n).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ (Of|The|And|In|At|To) /g, (w) => w.toLowerCase()) + (m ? (m[2] === 'Two' ? ' II' : ' III') : '');
+  },
+  // the build and stage shown right now (used by the Regex tab)
+  current() {
+    const b = this.builds.find((x) => x.name === this.sel); if (!b) return null;
+    const si = Math.min(this.stage ?? this.autoStage(b), b.stages.length - 1);
+    return { build: b, stage: b.stages[si], label: this.label(b.stages[si]) };
+  },
+  label(s) { return String(s.name || s.file.replace(/\.build$/, '')).split(' - ')[0]; },
+  // highest level any gear or gem of a stage starts at
+  stageTop(s) { return Math.max(0, ...[...(s.inventory_slots || []), ...(s.skills || [])].map((x) => x.level_interval?.[0] || 0)); },
+  // the later of: the stage named after your campaign act, the first stage that still has gear/gems for your level
+  autoStage(b) {
+    const n = (Campaign.acts[Campaign.flat[Campaign.cur]?.act]?.id || '').match(/^act(\d+)$/)?.[1];
+    const byAct = n ? b.stages.findIndex((s) => new RegExp('^Act ' + n + '\\b', 'i').test(this.label(s))) : -1;
+    const lvl = Xp.char?.level || 0;
+    let byLvl = lvl ? b.stages.findIndex((s) => this.stageTop(s) >= lvl) : -1;
+    if (lvl && byLvl < 0) byLvl = b.stages.length - 1;
+    const i = Math.max(byAct, byLvl);
+    return i >= 0 ? i : b.stages.length - 1;
+  },
+  // sums of the common gear mods of a stage: what your gear should add up to
+  totals(s) {
+    const T = { Life: 0, Mana: 0, 'Energy Shield': 0, Fire: 0, Cold: 0, Lightning: 0, Chaos: 0, Str: 0, Dex: 0, Int: 0, 'Move speed': 0 };
+    const rules = [
+      [/^\+(\d+) to maximum Life$/i, ['Life']], [/^\+(\d+) to maximum Mana$/i, ['Mana']], [/^\+(\d+) to maximum Energy Shield$/i, ['Energy Shield']],
+      [/^\+(\d+)% to Fire Resistance$/i, ['Fire']], [/^\+(\d+)% to Cold Resistance$/i, ['Cold']], [/^\+(\d+)% to Lightning Resistance$/i, ['Lightning']],
+      [/^\+(\d+)% to Chaos Resistance$/i, ['Chaos']], [/^\+(\d+)% to all Elemental Resistances$/i, ['Fire', 'Cold', 'Lightning']],
+      [/^\+(\d+) to Strength$/i, ['Str']], [/^\+(\d+) to Dexterity$/i, ['Dex']], [/^\+(\d+) to Intelligence$/i, ['Int']],
+      [/^\+(\d+) to all Attributes$/i, ['Str', 'Dex', 'Int']], [/^\+(\d+) to Strength and Dexterity$/i, ['Str', 'Dex']],
+      [/^\+(\d+) to Strength and Intelligence$/i, ['Str', 'Int']], [/^\+(\d+) to Dexterity and Intelligence$/i, ['Dex', 'Int']],
+      [/^(\d+)% increased Movement Speed$/i, ['Move speed']]
+    ];
+    for (const it of s.inventory_slots || []) for (const raw of String(it.additional_text || '').split('\n').slice(1)) {
+      const l = raw.replace(/^\d+\.\s*/, '').trim();
+      for (const [re, keys] of rules) { const m = l.match(re); if (m) { keys.forEach((k) => (T[k] += +m[1])); break; } }
+    }
+    return Object.entries(T).filter(([, v]) => v);
+  },
+  // level-up toast: gems and gear of the current stage that start at a level you just reached
+  onLevel(prev, lvl) {
+    const cur = this.current(); if (!cur || !prev || lvl <= prev) return;
+    const hit = (li) => li && li[0] > prev && li[0] <= lvl;
+    const gems = (cur.stage.skills || []).filter((k) => hit(k.level_interval)).map((k) => this.gem(k.id) + ((k.support_skills || []).length ? ' (' + k.support_skills.map((g) => this.gem(g.id)).join(', ') + ')' : ''));
+    const gear = (cur.stage.inventory_slots || []).filter((it) => hit(it.level_interval)).map((it) => (this.SLOTS[it.inventory_id] || it.inventory_id) + ': ' + String(it.additional_text || '').split('\n')[0]);
+    if (gems.length || gear.length) toast(`Level ${lvl} (${cur.label}): ` + [...gems, ...gear].join(' · '), 12000);
+  },
+  render() {
+    if (!this.dir) return;
+    const b = this.builds.find((x) => x.name === this.sel);
+    if (!b) { $('#buildStages').innerHTML = ''; $('#buildBody').innerHTML = `<div class="muted small">No .build files in <code>${esc(this.dir)}</code>. Put each build in its own folder there (one .build file per act), or pick another folder with 📁.</div>`; return; }
+    const auto = this.autoStage(b), si = Math.min(this.stage ?? auto, b.stages.length - 1), s = b.stages[si], prev = b.stages[si - 1];
+    $('#buildStages').innerHTML = b.stages.map((x, i) => `<button data-i="${i}" class="${i === si ? 'on' : ''}" title="${i === auto ? 'Your current act' : ''}">${esc(this.label(x))}${i === auto ? ' ●' : ''}</button>`).join('');
+    $$('#buildStages button').forEach((x) => { x.onclick = () => { this.stage = +x.dataset.i; this.render(); }; });
+    const lvl = Xp.char?.level || 0;
+    const later = (li) => !!(lvl && li && lvl < li[0]);
+    const when = (li) => (li && li[0] > 1 ? `<span class="btg ${later(li) ? 'soon' : ''}">lvl ${li[0]}${li[1] && li[1] < 100 ? '–' + li[1] : '+'}</span>` : '');
+    const ids = (st) => [...new Set((st?.passives || []).map((p) => p.id))]; // attribute passives are listed twice
+    const passives = ids(s), prevIds = new Set(ids(prev)), fresh = prev ? passives.filter((p) => !prevIds.has(p)).length : passives.length;
+    const tot = this.totals(s);
+    const upcoming = [...(s.skills || []).map((k) => [k.level_interval?.[0], this.gem(k.id)]), ...(s.inventory_slots || []).map((it) => [it.level_interval?.[0], String(it.additional_text || '').split('\n')[0]])].filter(([l]) => lvl && l > lvl);
+    const nl = upcoming.length ? Math.min(...upcoming.map(([l]) => l)) : 0, next = nl ? { lvl: nl, what: upcoming.filter(([l]) => l === nl).map(([, w]) => w) } : null;
+    const asc = String(s.ascendancy || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const skills = (s.skills || []).map((k) => `<div class="bskill ${later(k.level_interval) ? 'later' : ''}"><b>${esc(this.gem(k.id))}</b> ${when(k.level_interval)}
+      <div class="sup">${(k.support_skills || []).map((g) => `<span>${esc(this.gem(g.id))}</span>`).join('')}</div></div>`).join('');
+    const gear = (s.inventory_slots || []).map((it) => {
+      const [base, ...mods] = String(it.additional_text || '').split('\n');
+      return `<details class="bitem ${later(it.level_interval) ? 'later' : ''}"><summary><span class="muted">${esc(this.SLOTS[it.inventory_id] || it.inventory_id)}</span> <b>${esc(base)}</b> ${when(it.level_interval)}</summary>
+        <ul>${mods.filter(Boolean).map((m) => `<li>${esc(m.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ul></details>`;
+    }).join('');
+    $('#buildBody').innerHTML = `<div class="row"><button id="buildRx" class="primary" title="Pick the vendor regex options that match this stage's gear">Vendor regex for ${esc(this.label(s))}</button></div><div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
+      ${tot.length ? `<h3>Gear totals</h3><div class="btot">${tot.map(([k, v]) => `<span><b>${/^(Fire|Cold|Lightning|Chaos|Move speed)$/.test(k) ? v + '%' : '+' + v}</b> ${esc(k)}</span>`).join('')}</div>` : ''}
+      ${next ? `<div class="bnext">Next at <b>level ${next.lvl}</b>: ${esc(next.what.join(' · '))}</div>` : ''}
+      <h3>Passive tree</h3><div class="btree"><canvas id="treeCv"></canvas><div id="treeTip" class="btip hidden"></div></div>
+      <div class="row small btreebar"><span><i class="dot al"></i>allocated <i class="dot nw"></i>new${prev ? ' since ' + esc(this.label(prev)) : ''}</span><span><button id="treeFit">Fit</button><button id="treeBig" title="Bigger view">⤢</button></span></div>
+      <div id="treeAsc" class="sup"></div>
+      <h3>Skills</h3>${skills || '<div class="muted small">None</div>'}<h3>Gear</h3>${gear || '<div class="muted small">None</div>'}`;
+    $('#buildRx').onclick = () => {
+      Regex.applyBuild('vendor');
+      $('#tabs [data-tab="regex"]').click(); if (Regex.mode !== 'vendor') $('#rxMode [data-m="vendor"]')?.click();
+      toast('Vendor regex set from ' + this.label(s));
+    };
+    if (Object.keys(Regex.lists).length) Regex.renderLists(); // keep the Regex tab's "My build" chips on this stage
+    Tree.show(b.name + '|' + si, s.ascendancy, passives, prev ? passives.filter((p) => !prevIds.has(p)) : []);
+  }
+};
+
 const Hub = {
   videos: [], seen: store.get('seenVideos', []),
   async init() {
@@ -962,7 +1194,8 @@ $('#btnQuit').onclick = () => window.api.quit();
   Xp.init();
   await Timer.init();
   Hub.init();
-  window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  await Build.init();
+  window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); Build.render(); });
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
@@ -972,7 +1205,7 @@ $('#btnQuit').onclick = () => window.api.quit();
     if (cu.area) Xp.onArea(cu.area);
     if (cu.zone) { Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
   }
-  window.api.onLevel((d) => { Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.onLevel((d) => { const prev = Xp.char?.level; Xp.onLevel(d); Build.onLevel(prev, d.level); Build.render(); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });

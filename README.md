@@ -23,6 +23,17 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 ## Regex builder
 **Vendor** and **Relics**: click a preset or pick what you want, press Copy, then paste into the game's search with Ctrl+F. Swords (new in 1.0) are under Vendor → Weapon / base types.
 
+## Build tab (local builds)
+Shows your own builds from `.build` files (JSON, one file per act), nothing online.
+- Default folder: `~/Documents/poe` (Windows: `Documents\poe`). One sub-folder per build. Change it with 📁.
+- Stage buttons per file; ● marks the stage picked for you: the later of your campaign act and the first stage that still has gear or gems for your level.
+- **Gear totals**: life, resistances, attributes and movement speed the stage's gear adds up to.
+- **Next at level N**: the next gems and gear the stage unlocks. On a level-up a message lists what just unlocked, with supports.
+- Skills with their supports, gear with mods (click to expand). Items and gems above your level are dimmed and show the level they start at.
+- The files are read again each time you open the tab, so edits show up right away.
+- **Passive tree**: the stage's passives in gold, the ones new since the previous stage in green. Hover a passive for its stats, scroll to zoom, drag to move, ⤢ for a bigger view. Ascendancy passives are listed under the tree. The tree data (`data/tree.json`) comes from Path of Building; after a patch, refresh it with `node tools/tree-from-pob.js <PathOfBuilding-PoE2>/src/TreeData/<version>/tree.lua`.
+- **Vendor regex for <stage>**: picks the Vendor regex options whose patterns match that stage's gear mods and bases. The same is the ★ My build chip next to the Act presets.
+
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)

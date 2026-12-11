@@ -289,3 +289,32 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 .updbox { position: absolute; top: 44px; left: 8px; right: 8px; z-index: 50; background: #1e1912; border: 1px solid var(--gold2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 6px; }
 .updbox .between { justify-content: space-between; } .updbox #updX { background: transparent; border: none; color: var(--muted); }
 .updnotes { max-height: 180px; overflow: auto; white-space: pre-wrap; background: #120f0b; border: 1px solid #3a2f20; border-radius: 6px; padding: 6px 8px; color: var(--txt); }
+
+/* Build tab */
+.bstages { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.bstages button.on { background: #5a4120; border-color: var(--gold); }
+.bskill { padding: 4px 8px; margin: 3px 0; border-left: 2px solid var(--gold); background: rgba(0,0,0,.2); border-radius: 0 4px 4px 0; }
+.bskill b, .bitem b { color: var(--gold2); }
+.bskill .sup span { display: inline-block; font-size: 11px; padding: 0 5px; margin: 3px 3px 0 0; border-radius: 3px; background: #23303a; color: #9fc6e0; }
+.bitem { margin: 3px 0; padding: 3px 8px; background: rgba(0,0,0,.2); border-radius: 4px; }
+.bitem summary { cursor: pointer; }
+.bitem ul { margin: 4px 0 2px 18px; padding: 0; font-size: 11.5px; }
+.btg { font-size: 10px; padding: 0 5px; border-radius: 3px; background: #3a2c16; color: var(--gold2); }
+.btg.soon { background: #2a2a2a; color: var(--muted); }
+.later { opacity: .5; }
+.btot { display: flex; flex-wrap: wrap; gap: 4px; }
+.btot span { font-size: 11.5px; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
+.btot b { color: var(--gold2); }
+.bnext { margin-top: 8px; padding: 5px 8px; border: 1px solid var(--gold); border-radius: 6px; background: #2a2012; font-size: 12px; }
+.btree { position: relative; height: 340px; border: 1px solid var(--line); border-radius: 6px; background: #0d0c0a; overflow: hidden; }
+.btree.big { height: 75vh; }
+.btree canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.btip { position: absolute; max-width: 260px; padding: 5px 8px; font-size: 11.5px; background: rgba(20,17,12,.96); border: 1px solid var(--gold); border-radius: 5px; pointer-events: none; }
+.btip b { color: var(--gold2); } .btip div { color: #c9d6e3; }
+.btreebar { justify-content: space-between; margin-top: 4px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 6px; } .dot.al { background: #d9a441; } .dot.nw { background: #7fd18b; }
+.nw { color: #7fd18b; } .al { color: #d9a441; }
+#treeAsc span.nw { color: #7fd18b; }
+#treeAsc { margin-top: 4px; }
+#treeAsc span:not(.muted) { display: inline-block; font-size: 11px; padding: 0 5px; margin: 3px 3px 0 0; border-radius: 3px; background: #23303a; color: #9fc6e0; }
+#treeAsc span.nw { color: #7fd18b; }
