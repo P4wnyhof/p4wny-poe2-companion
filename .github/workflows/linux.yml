@@ -1,0 +1,50 @@
+# Linux: syntax check on every push and pull request; on a published release,
+# build a self-contained Linux tarball (Electron included) and attach it.
+# The Windows zip is not touched.
+name: Linux
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: for f in *.js renderer/*.js; do node --check "$f"; done
+      - name: Shell check
+        run: shellcheck linux/*.sh
+
+  package:
+    needs: check
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      NAME: P4wny-PoE2-Companion-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build tarball
+        run: sh linux/package.sh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: dist/${{ env.NAME }}.tar.gz
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "dist/$NAME.tar.gz" --clobber

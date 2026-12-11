@@ -23,6 +23,31 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 ## Regex builder
 **Vendor** and **Relics**: click a preset or pick what you want, press Copy, then paste into the game's search with Ctrl+F. Swords (new in 1.0) are under Vendor → Weapon / base types.
 
+## Linux (CachyOS, Arch, any distro)
+
+Tested on CachyOS, KDE Plasma (Wayland), PoE2 through Steam Proton.
+
+**Release tarball:** download `P4wny-PoE2-Companion-linux-x64.tar.gz` from the latest release, extract it and run `./start.sh`.
+
+**From source, installed** (app menu entry + `p4wny-poe2-companion` command):
+1. Install Node.js: `sudo pacman -S nodejs npm` (Arch/CachyOS).
+2. `git clone https://github.com/P4wnyhof/p4wny-poe2-companion && cd p4wny-poe2-companion`
+3. `npm run install:linux` installs to `~/.local/share/p4wny-poe2-companion`. Run it again after `git pull` to update.
+4. `npm run uninstall:linux` removes it (settings are kept).
+
+Other scripts: `linux/run.sh` runs straight from the source folder, `npm run dist:linux` builds the release tarball into `dist/`. `pnpm run …` works too.
+
+**Price check** needs a key-press tool: `sudo pacman -S ydotool` then `systemctl --user enable --now ydotool` (on X11 `xdotool` is enough).
+
+Notes:
+- The overlay runs under XWayland (`--ozone-platform=x11`). PoE2 under Proton is an X11 window,
+  so global hotkeys, always-on-top and click-through work over the game.
+- Set PoE2 to Windowed Fullscreen.
+- Client.txt is found in every Steam library (native and Flatpak Steam).
+- Price check presses Ctrl+C with `ydotool` (needs `ydotoold` running), else `xdotool`.
+- Settings live in `~/.config/P4wny PoE2 Companion`.
+- Hardware acceleration is off on Linux: the Chromium GPU sandbox crashes on the NVIDIA gbm libs.
+
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)

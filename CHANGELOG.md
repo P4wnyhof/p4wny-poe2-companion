@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Linux support** (Steam / Proton): finds Client.txt in every Steam library (native and Flatpak), price check presses Ctrl+C with ydotool or xdotool, runs under XWayland so hotkeys, always-on-top and click-through work over the game. `linux/run.sh` runs from source; `linux/install.sh` adds a menu entry.
+- **Linux release build**: a GitHub Actions workflow checks the code on every push and attaches `P4wny-PoE2-Companion-linux-x64.tar.gz` to each published release. The update button on Linux opens that file (or the release page).
+
 ## 0.12.1
 - Swords moved into Vendor → Weapon / base types (Sword (any), One-hand sword, Two-hand sword); the separate Swords tab is gone.
 
