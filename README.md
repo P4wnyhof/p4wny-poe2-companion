@@ -29,6 +29,7 @@ Shows your own builds from `.build` files (JSON, one file per act), nothing onli
 - Stage buttons per file; ● marks the stage for your current act (from the Campaign tab).
 - Skills with their supports, gear with mods (click to expand). Items and gems above your level are dimmed and show the level they start at.
 - The files are read again each time you open the tab, so edits show up right away.
+- **Vendor regex for <stage>**: picks the Regex options (Vendor, and Swords when your gear has swords) whose patterns match that stage's gear mods and bases. The same is the ★ My build chip next to the presets.
 
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:

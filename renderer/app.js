@@ -474,6 +474,8 @@ const Regex = {
     const V = this.lists[m], sv = this.sel[m], c = RX_LISTS[m];
     const active = this.activePreset(m);
     let h = `<div class="grp"><h4>${esc(c.presets)} <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(m, k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
+    const bs = Build.current();
+    if (bs && this.fromBuild(m).length) h = h.replace('</div></div>', `<span class="chip preset rxFromBuild ${this.isFromBuild(m) ? 'on' : ''}" title="Options that match the gear of ${esc(bs.label)} in the Build tab">★ My build: ${esc(bs.label)}</span></div></div>`);
     const inPreset = new Set(active ? this.presetKeys(m, active) : []);
     V.groups.forEach((g, gi) => {
       h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` +
@@ -489,6 +491,7 @@ const Regex = {
       if (was !== name) this.presetKeys(m, name).forEach((k) => (sv[k] = true));
       this.renderList(m); this.update();
     }));
+    const fb = root.querySelector('.rxFromBuild'); if (fb) fb.onclick = () => this.applyBuild(m, !this.isFromBuild(m));
     root.querySelectorAll('.chip[data-k]').forEach((ch) => (ch.onclick = () => {
       const k = ch.dataset.k, single = ch.dataset.single;
       if (single !== '' && single != null) Object.keys(sv).forEach((x) => { if (x.startsWith(single + ':') && x !== k) delete sv[x]; });
@@ -511,6 +514,31 @@ const Regex = {
     $('#rxRelic').innerHTML = r;
     $$('#rxRelic .chip').forEach((c) => (c.onclick = () => { const i = c.dataset.r; sr[i] = !sr[i]; if (!sr[i]) delete sr[i]; c.classList.toggle('on', !!sr[i]); this.update(); }));
     $$('#rxRelic [data-j]').forEach((b) => (b.onclick = () => { sr._join = b.dataset.j; this.renderLists(); this.update(); }));
+  },
+  // options of list m whose regex matches the gear (mods and base names) of the build stage shown in the Build tab
+  fromBuild(m) {
+    const bs = Build.current(); if (!bs) return [];
+    const lines = (bs.stage.inventory_slots || []).flatMap((it) => String(it.additional_text || '').split('\n').map((l) => l.replace(/^\d+\.\s*/, '').trim()).filter(Boolean));
+    const out = [];
+    this.lists[m].groups.forEach((g, gi) => {
+      if (/^Named/.test(g.name)) return; // act-preset affix names, not item mods
+      const hit = g.options.map((o, oi) => { let re; try { re = new RegExp(o.re, 'i'); } catch { return -1; } return lines.some((l) => re.test(l)) ? oi : -1; }).filter((i) => i >= 0);
+      if (!hit.length) return;
+      if (g.type === 'single') { out.push(gi + ':' + hit[0]); return; } // first option = most lenient
+      const specific = hit.filter((oi) => !/^Any/.test(g.options[oi].label));
+      (specific.length ? specific : hit).forEach((oi) => out.push(gi + ':' + oi));
+    });
+    return out;
+  },
+  isFromBuild(m) {
+    const want = this.fromBuild(m).sort().join(','), cur = Object.keys(this.sel[m]).filter((k) => /^\d+:\d+$/.test(k) && this.sel[m][k]).sort().join(',');
+    return !!want && want === cur;
+  },
+  applyBuild(m, on = true) {
+    const sv = this.sel[m];
+    Object.keys(sv).forEach((x) => { if (/^\d+:\d+$/.test(x)) delete sv[x]; });
+    if (on) this.fromBuild(m).forEach((k) => (sv[k] = true));
+    this.renderList(m); this.update();
   },
   // "Group|Label" entries of a preset → button keys "groupIndex:optionIndex"
   presetKeys(m, name) {
@@ -757,6 +785,12 @@ const Build = {
     const n = String(id).split('/').pop().replace(/^(Skill|Support)Gem/, ''), m = n.match(/^(.+?)(Two|Three)$/);
     return (m ? m[1] : n).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ (Of|The|And|In|At|To) /g, (w) => w.toLowerCase()) + (m ? (m[2] === 'Two' ? ' II' : ' III') : '');
   },
+  // the build and stage shown right now (used by the Regex tab)
+  current() {
+    const b = this.builds.find((x) => x.name === this.sel); if (!b) return null;
+    const si = Math.min(this.stage ?? this.autoStage(b), b.stages.length - 1);
+    return { build: b, stage: b.stages[si], label: this.label(b.stages[si]) };
+  },
   label(s) { return String(s.name || s.file.replace(/\.build$/, '')).split(' - ')[0]; },
   // the stage named after the act you are in (Campaign tab), else the last one
   autoStage(b) {
@@ -783,8 +817,14 @@ const Build = {
       return `<details class="bitem ${later(it.level_interval) ? 'later' : ''}"><summary><span class="muted">${esc(this.SLOTS[it.inventory_id] || it.inventory_id)}</span> <b>${esc(base)}</b> ${when(it.level_interval)}</summary>
         <ul>${mods.filter(Boolean).map((m) => `<li>${esc(m.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ul></details>`;
     }).join('');
-    $('#buildBody').innerHTML = `<div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
+    $('#buildBody').innerHTML = `<div class="row"><button id="buildRx" class="primary" title="Pick the vendor (and sword) regex options that match this stage's gear">Vendor regex for ${esc(this.label(s))}</button></div><div class="muted small">${esc(asc)}${lvl ? ` · you are level ${lvl}` : ''} · ${passives.length} passive points${prev ? ` (+${fresh} since ${esc(this.label(prev))})` : ''}</div>
       <h3>Skills</h3>${skills || '<div class="muted small">None</div>'}<h3>Gear</h3>${gear || '<div class="muted small">None</div>'}`;
+    $('#buildRx').onclick = () => {
+      Regex.applyBuild('vendor'); if (Regex.fromBuild('sword').length) Regex.applyBuild('sword');
+      $('#tabs [data-tab="regex"]').click(); if (Regex.mode !== 'vendor') $('#rxMode [data-m="vendor"]')?.click();
+      toast('Regex set from ' + this.label(s) + (Regex.fromBuild('sword').length ? ' (Vendor and Swords)' : ''));
+    };
+    if (Object.keys(Regex.lists).length) Regex.renderLists(); // keep the Regex tab's "My build" chips on this stage
   }
 };
 
