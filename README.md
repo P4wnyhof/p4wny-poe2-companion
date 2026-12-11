@@ -4,7 +4,7 @@ A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and re
 
 ## ▶ How to use it (2-minute video)
 
-DROP-THE-VIDEO-HERE
+https://github.com/user-attachments/assets/e16b5ab6-d5bf-4e17-8912-371ebe55c24b
 
 **[⬇ Download the latest version](https://github.com/P4wnyhof/p4wny-poe2-companion/releases/latest)** · free, no ads
 
