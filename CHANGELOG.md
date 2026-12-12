@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.17
+
+### Campaign
+- **Red Vale**: after The Rust King, the last step now says to take the Waypoint to The Grelwood and free The Hooded One by interacting with the runes on the tree. It used to say "Teleport back to town".
+
+### Playing with friends
+- **Your friend's character no longer takes over yours.** In a party, their level-ups, deaths and rewards also show up in your game log, so the app switched to their character, showed their level and mixed up the progress. Anyone who joins or leaves your area is now recognised as another player and ignored; only your own character counts.
+- If you ever see this still happening, tell us the first time it did: a friend is only recognised once they have been in your area.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.16
 
 ### Compact mode

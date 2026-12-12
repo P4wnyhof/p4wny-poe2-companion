@@ -306,8 +306,10 @@
       ]
      },
      {
-      "id": "act1-the-red-vale-return-town",
-      "text": "Teleport back to town"
+      "id": "act1-the-red-vale-free-hooded-one",
+      "trip": "The Grelwood",
+      "text": "Take the Waypoint to {loc:The Grelwood} and free {npc:The Hooded One}: interact with the runes on the tree",
+      "required": true
      }
     ],
     "notes": []

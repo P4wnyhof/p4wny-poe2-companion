@@ -339,6 +339,12 @@ const REWARD_RE = /\[INFO Client \d+\] : (?:(.+?) has|You have) received (.+?)\.
 const NAME_RE = /\[INFO Client \d+\] : (.+?) (?:\([^)\r\n]+\) is now level \d+|has been slain|has received )[^\r\n]*/;
 // ": Collected a Gold Key" (Trial of the Sekhemas)
 const SLAIN_RE = /\[INFO Client \d+\] : (.+?) has been slain/;
+// ": JimFrost has joined the area." / "...has left the area.": somebody else is in your instance. You never see this for your
+// own character, so every name seen here is a friend you are playing with, not you. Their level-ups, deaths and rewards
+// show up in your log too, and must not be taken for yours.
+const OTHER_RE = /\[INFO Client \d+\] : (.+?) has (?:joined|left) the area\./g;
+const others = new Set();
+function noteOthers(text) { for (const m of text.matchAll(OTHER_RE)) others.add(m[1]); }
 const KEY_RE = /\[INFO Client \d+\] : Collected an? (\w+) Key\b/;
 // ": Requires a Silver Key to open": using a key logs nothing, but trying a chest without one does
 const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
@@ -383,6 +389,7 @@ function findLogs() {
 function autodetectLog() { return findLogs()[0]?.p || ''; }
 
 function parseLines(text, send) {
+  noteOthers(text);
   for (const line of text.split(/\r?\n/)) {
     let m = line.match(GEN_RE);
     if (m) { send('area', { level: +m[1], id: m[2], time: line.slice(0, 19) }); continue; }
@@ -397,10 +404,13 @@ function parseLines(text, send) {
     m = line.match(CRYSTAL_RE);
     if (m) { send('crystals', { left: +m[1] }); continue; }
     m = line.match(LEVEL_RE);
+    if (m && others.has(m[1])) continue;
     if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
     m = line.match(SLAIN_RE);
+    if (m && others.has(m[1])) continue;
     if (m) { send('named', { name: m[1], time: line.slice(0, 19) }); continue; }
     m = line.match(REWARD_RE);
+    if (m && m[1] && others.has(m[1])) continue;
     if (m) { send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
     m = line.match(REVEAL_RE);
     if (m) { send('say', { who: 'Map', text: m[1], time: line.slice(0, 19) }); continue; }
@@ -418,12 +428,13 @@ async function scanRun(p) {
   try {
     // 1. whose log is this? The current character is the last one named in the log; the window starts right
     // after the last line that names somebody else. No other name = same character, however many sessions.
+    learnOthers(p);
     let start = Math.max(0, st.size - MAX), cur = null;
     search: for (let end = st.size; end > 0 && st.size - end < MAX;) {
       const from = Math.max(0, end - CH), buf = Buffer.alloc(end - from);
       fs.readSync(fd, buf, 0, buf.length, from);
       const text = buf.toString('latin1'), found = [], re = new RegExp(NAME_RE.source, 'g'); // latin1 keeps string index = byte offset
-      let m; while ((m = re.exec(text))) found.push({ name: m[1], at: m.index + m[0].length });
+      let m; while ((m = re.exec(text))) if (!others.has(m[1])) found.push({ name: m[1], at: m.index + m[0].length });
       for (let k = found.length - 1; k >= 0; k--) {
         if (cur === null) cur = found[k].name;
         else if (found[k].name !== cur) {
@@ -453,12 +464,31 @@ async function scanRun(p) {
   } finally { fs.closeSync(fd); }
   return events;
 }
+// the friends seen in the newest part of the log (read before anything decides who is playing)
+let learnedFor = '';
+function learnOthers(p, force) {
+  if (!force && learnedFor === p) return;
+  learnedFor = p; others.clear();
+  try {
+    const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 128 * 1024 * 1024, fd = fs.openSync(p, 'r');
+    try {
+      for (let end = st.size; end > 0 && st.size - end < MAX; end -= CH) {
+        const from = Math.max(0, end - CH), buf = Buffer.alloc(end - from);
+        fs.readSync(fd, buf, 0, buf.length, from);
+        noteOthers(buf.toString('latin1'));
+        if (from === 0) break;
+        end += 512; // overlap, so a line cut by the step edge is still seen whole
+      }
+    } finally { fs.closeSync(fd); }
+  } catch (e) { console.error(e); }
+}
 function stopTail() { if (tail) { fs.unwatchFile(tail.path); tail = null; } }
 function startTail(p) {
   stopTail();
   if (!p) return { ok: false, error: 'No Client.txt path set' };
   let st; try { st = fs.statSync(p); } catch { return { ok: false, error: 'File not found: ' + p }; }
   tail = { path: p, pos: st.size };
+  learnOthers(p, true); // who is a friend in this log, before anything decides who is playing
   // catch-up: newest zone, area level and character level. Read the log backwards in 4 MB steps
   // (up to 256 MB) until a level-up line is found, so the level is known even after long sessions.
   try {
