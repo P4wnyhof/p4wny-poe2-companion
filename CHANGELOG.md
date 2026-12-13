@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.19
+
+### Campaign
+- **Kingsmarch**: after the hideout, there is now a step to talk to Makoru on the ship and sail to Shrike Island. It ticks itself when you arrive there. Before, the guide just said "head to Shrike Island" with nothing to do for it.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.18
 
 ### Characters

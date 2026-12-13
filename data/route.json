@@ -3198,6 +3198,11 @@
        "cap": "Ange",
        "page": "Ange"
       }
+     },
+     {
+      "id": "act4-kingsmarch-hideout-sail-shrike",
+      "log": [{ "reached": "shrike-island" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Shrike Island}"
      }
     ],
     "notes": []
