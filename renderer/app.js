@@ -1108,7 +1108,7 @@ const Campaign = {
       const id = card.dataset.id, st = this.stepMap[id];
       const zz = card.querySelector('.snz'); if (zz) zz.onclick = (e) => { e.stopPropagation(); this.snooze(id); };
       card.onclick = (e) => {
-        if (e.target.closest('.snz') || (e.target.closest('.more') && !e.target.closest('.pic'))) return; // the hover tips can be read without ticking, but a picture ticks like the rest of the card
+        if (e.target.closest('.snz')) return; // anywhere else on the card ticks it: text, tips, background and picture
         const scrolled = Compact.on && this.peek?.id === id ? this.peek : null, was = !!this.done[id]; // only the card of the step you scrolled to
         this.tap(id); this.drawBuffs();
         if (this.optPeek?.id === id && this.done[id]) this.optPeek = null; // ticked: the optional card goes on to the next one to do

@@ -202,7 +202,8 @@
       ["The small ones", "Small plaguelings burst out of its chest and chase you. Kill them or keep moving.", ["act4-shrike-kill-scourge"]]
     ],
     "abandoned-prison": [
-      ["To {loc:Solitary Confinement}", "Follow the outside wall on the side where your ship is, even when it curves back."]
+      ["To {loc:Solitary Confinement}", "Follow the outside wall on the side where your ship is, even when it curves back."],
+      ["The Chapel", "Its door can be anywhere in the prison, and the layout changes each time you enter. If you cannot find it, skip it: it is optional.", ["act4-prison-kill-forael"]]
     ],
     "solitary-confinement": [
       ["The way through", "Follow the outside wall where the waves crash in. You can skip the flooded cells."]

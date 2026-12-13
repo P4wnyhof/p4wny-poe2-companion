@@ -297,10 +297,11 @@ body.compact #trialCard:hover ul { display: block; }
 /* compact mode: hovering the step opens its picture and tips underneath (the window grows to fit) */
 #nextStep .more, #nextStep .nxi { display: none; }
 body.compact #nextStep .nxi { display: inline; }
-body.compact #nextStep .nx:hover .more { display: block; align-self: stretch; cursor: default; }
+body.compact #nextStep .nx:hover .more { display: block; align-self: stretch; cursor: pointer; }
 #nextStep .more .tn { display: block; margin-top: 5px; font-size: 12px; line-height: 1.35; white-space: pre-line; }
 #nextStep .more .pic { margin-top: 6px; cursor: pointer; }
 #nextStep .more .pic img { height: 190px; }
+#nextStep .more .pic:hover { border-color: var(--line); } /* the picture is just part of the card: no highlight of its own */
 .tn .b { font-weight: 700; color: var(--gold2); }
 .phead.fold { cursor: pointer; color: var(--green); user-select: none; }
 /* a step the game log cannot see */

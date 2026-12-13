@@ -3264,6 +3264,12 @@
       "id": "act4-shrike-return-town",
       "text": "Talk to {npc:Hooded One} and {npc:Doryani} (they appear once the Scourge is dead), teleport to town, then sail to the next island",
       "img": { "file": "local-shrike-hooded-one.webp", "cap": "The Hooded One waits by the loot after the fight", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-shrike-sail-prison",
+      "at": "kingsmarch",
+      "log": [{ "reached": "abandoned-prison" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Abandoned Prison}"
      }
     ],
     "notes": []
@@ -3278,25 +3284,41 @@
     "tasks": [
      {
       "id": "act4-prison-kill-mobs-key",
+      "worth": true,
+      "why": "The Chapel's Goddess of Justice gives +30% Life or Mana Recovery from Flasks",
+      "optional": true,
       "text": "Kill mobs until {item:Chapel Key} drops",
-      "required": true
+      "near": "It drops from the monsters as you explore the prison, not from one place. The Chapel is optional: you can move on to Solitary Confinement without it",
+      "img": { "file": "local-prison-chapel-key.webp", "cap": "The Chapel Key on the ground after a kill", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-prison-kill-forael",
       "needs": ["act4-prison-kill-mobs-key"],
       "text": "Open Chapel, kill {boss:Forael}, use {item:Goddess of Justice}",
-      "required": true,
+      "optional": true,
+      "worth": true,
+      "why": "A choice of +30% Life or Mana Recovery from Flasks",
+      "near": "The Chapel door is somewhere in the prison, and the layout changes each time you enter, so it can take some exploring",
+      "img": { "file": "local-prison-goddess-of-justice.webp", "cap": "The Goddess of Justice in the Chapel: pick 30% increased Mana Recovery from Flasks or 30% increased Life Recovery from Flasks", "credit": "in-game screenshot" },
       "boss": true,
       "rewards": [
        {
-        "text": "Flask choice",
+        "text": "+30% Life or Mana Recovery from Flasks (pick one)",
         "kind": "currency"
        }
       ]
      },
      {
+      "id": "act4-prison-kill-veron",
+      "worth": false,
+      "why": "An extra rare monster, not needed to progress",
+      "text": "Kill {boss:Veron, Eternal Vivisector} (rare monster)",
+      "optional": true
+     },
+     {
       "id": "act4-prison-enter-solitary",
-      "text": "Enter {loc:Solitary Confinement}"
+      "text": "Enter {loc:Solitary Confinement}",
+      "img": { "file": "local-prison-solitary-entrance.webp", "cap": "The way into Solitary Confinement, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3324,7 +3346,10 @@
      },
      {
       "id": "act4-solitary-return-town",
-      "text": "Talk to {npc:Hooded One}, sail to {loc:Isle of Kin}"
+      "log": [{ "reached": "isle-of-kin" }],
+      "text": "Go back to the ship, talk to {npc:Makoru} and sail to {loc:Isle of Kin}",
+      "near": "The Hooded One does not appear after The Prisoner, so there is no need to look for him",
+      "img": { "file": "local-prison-makoru-ship.webp", "cap": "Makoru, on the ship", "credit": "in-game screenshot" }
      }
     ],
     "notes": []

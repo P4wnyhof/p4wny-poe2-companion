@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.16.21
+
+### Campaign
+- **Abandoned Prison**: the "Kill mobs until Chapel Key drops" step now has a picture of the key.
+- **Abandoned Prison**: the Chapel (Chapel Key, Forael and the Goddess of Justice) is now optional, as nothing we found says you need it to go on to Solitary Confinement. The Goddess gives a choice of +30% Life or Mana Recovery from Flasks, which replaces "Flask choice". The Chapel door is somewhere in the prison and its place changes each time, so there is a hint saying so.
+- **Solitary Confinement**: after The Prisoner the last step now says to go back to the ship, talk to Makoru and sail to Isle of Kin (the Hooded One does not appear here), with a picture. It ticks itself when you arrive on Isle of Kin.
+- **Abandoned Prison**: new optional step for the rare monster Veron, Eternal Vivisector, a picture for entering Solitary Confinement, and a picture of the Goddess of Justice and her two choices.
+- **Shrike Island**: after the island, a new step in Kingsmarch says to talk to Makoru on the ship and sail to the Abandoned Prison. It ticks itself when you arrive there.
+
+### Compact mode
+- **The whole step card ticks the step.** In compact mode, the tips and text in the hover details did nothing when clicked. Now anywhere on the card ticks the step (text, tips, background and picture), and the picture no longer lights up its outline when you point at it.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.20
 
 ### Campaign
