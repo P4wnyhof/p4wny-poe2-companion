@@ -2644,8 +2644,21 @@
     ],
     "tasks": [
      {
+      "id": "act3-molten-vault-frost-core",
+      "text": "Pick up a {item:Frost Core} → use it on a {item:Stone Altar} to clear a Molten Flow blocking the path → open the Gold Chest behind it",
+      "optional": true,
+      "near": "You may find two Frost Cores while exploring; they show up as a green item with a green beam. Each one clears one Molten Flow. The chest holds extra loot, such as an Uncut Support Gem",
+      "img": [
+       { "file": "local-molten-vault-frost-core.webp", "cap": "A Frost Core on the ground (green name, green beam of light)", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-stone-altar.webp", "cap": "The Stone Altar at the edge of the lava: use the Frost Core on it to open the path", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-stone-altar-2.webp", "cap": "Another Stone Altar at the lava's edge, for another Molten Flow", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-gold-chest.webp", "cap": "A Gold Chest behind a cleared Molten Flow", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-chest-loot.webp", "cap": "Loot from a Gold Chest behind a Molten Flow", "credit": "in-game screenshot" }
+      ]
+     },
+     {
       "id": "act3-molten-vault-kill-mektul",
-      "text": "Kill {boss:Mektul, the Forgemaster} (skip if you already have the Reforging Bench)",
+      "text": "Pull the lever to open the {loc:Arena}, then kill {boss:Mektul, the Forgemaster} (skip if you already have the Reforging Bench)",
       "required": true,
       "boss": true,
       "rewards": [
@@ -2660,11 +2673,11 @@
         "text": "Return {item:Hammer of Kamasa} to {npc:Oswald} in town to unlock the bench. All your characters in a league share it, so you only need to do this once."
        }
       ],
-      "img": {
-       "file": "Mektul,_the_Forgemaster.jpg",
-       "cap": "Mektul, the Forgemaster",
-       "page": "Mektul, the Forgemaster"
-      }
+      "img": [
+       { "file": "local-molten-vault-lever.webp", "cap": "Pull this lever to open the way into the Arena", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-arena.webp", "cap": "The Arena where you fight Mektul", "credit": "in-game screenshot" },
+       { "file": "Mektul,_the_Forgemaster.jpg", "cap": "Mektul, the Forgemaster", "page": "Mektul, the Forgemaster" }
+      ]
      },
      {
       "id": "act3-molten-vault-tp-town",
@@ -2800,6 +2813,20 @@
       "text": "Follow paved road"
      },
      {
+      "id": "act3-utzaal-golden-idol",
+      "text": "Pick up the {item:Golden Idol} (found inside a house)",
+      "optional": true,
+      "near": "A quest item you can exchange with {npc:Oswald} in town. It sits in a room with a Chest",
+      "img": { "file": "local-utzaal-golden-idol.webp", "cap": "The Golden Idol on the floor of a house in Utzaal (green name)", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act3-utzaal-ultimatum-statue",
+      "text": "Press the pedestal in front of a statue to get an {item:Inscribed Ultimatum}",
+      "optional": true,
+      "near": "Look for a statue on a stone pedestal out in the open. Pressing it drops the item next to it",
+      "img": { "file": "local-utzaal-ultimatum-statue.webp", "cap": "The pedestal in front of a statue: press it and the Inscribed Ultimatum drops", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act3-utzaal-farm-heart",
       "worth": true,
       "why": "You need it later, in Aggorat, for 2 skill points",
@@ -2811,16 +2838,6 @@
         "text": "Can also drop in Aggorat — only specific monster type drops it"
        }
       ]
-     },
-     {
-      "id": "act3-utzaal-ancient-beacons",
-      "count": 6,
-      "text": "Find & energise 6 {item:Ancient Beacons} across {loc:Utzaal} & {loc:Aggorat} → loot {item:Energised Crystals}",
-      "required": true
-     },
-     {
-      "id": "act3-utzaal-open-portal",
-      "text": "Open portal to {loc:Vaal Ruins}"
      },
      {
       "id": "act3-utzaal-kill-viper-napuatzi",
@@ -2839,6 +2856,13 @@
      {
       "id": "act3-utzaal-enter-aggorat",
       "text": "Enter {loc:Aggorat}"
+     },
+     {
+      "id": "act3-utzaal-exchange-idol",
+      "at": "ziggurat-encampment-2",
+      "optional": true,
+      "text": "Exchange any idols you found ({item:Golden Idol}, {item:Exceptional Idol}, {item:Elegant Idol}) with {npc:Oswald} in town",
+      "near": "Oswald is in the Ziggurat Encampment"
      }
     ]
    },
@@ -2877,8 +2901,19 @@
       }
      },
      {
+      "id": "act3-aggorat-idols",
+      "text": "Pick up any idols you see (green names, like {item:Exceptional Idol} and {item:Elegant Idol})",
+      "optional": true,
+      "near": "Quest items you can exchange with {npc:Oswald} in town",
+      "img": [
+       { "file": "local-aggorat-exceptional-idol.webp", "cap": "An Exceptional Idol in Aggorat", "credit": "in-game screenshot" },
+       { "file": "local-aggorat-elegant-idol.webp", "cap": "An Elegant Idol in Aggorat", "credit": "in-game screenshot" }
+      ]
+     },
+     {
       "id": "act3-aggorat-enter-black-chambers",
-      "text": "Enter {loc:The Black Chambers} (top left of map)"
+      "text": "Enter {loc:The Black Chambers} (top left of map)",
+      "img": { "file": "local-aggorat-black-chambers-entrance.webp", "cap": "The way into The Black Chambers", "credit": "in-game screenshot" }
      }
     ]
    },
@@ -2920,11 +2955,21 @@
      {
       "id": "act3-black-chambers-talk-doryani",
       "at": "ziggurat-encampment-2",
-      "text": "Talk to {npc:Doryani} in Ziggurat Encampment"
+      "text": "Talk to {npc:Doryani} in Ziggurat Encampment, next to the portal gate",
+      "img": { "file": "local-ziggurat-doryani-gateway.webp", "cap": "Doryani stands next to the Gateway in the Ziggurat Encampment", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-black-chambers-talk-sequence",
-      "text": "Talk to {npc:Doryani} again → {npc:Alva} → {npc:Hooded One} → {npc:Alva}",
+      "at": "ziggurat-encampment-2",
+      "text": "After waking up in the Ziggurat Encampment, talk to {npc:Doryani} → {npc:Alva} → {npc:Hooded One}",
+      "img": { "file": "local-ziggurat-wake-npcs.webp", "cap": "Doryani, Alva and The Hooded One in the encampment (gold markers)", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act3-black-chambers-travel-kingsmarch",
+      "at": "ziggurat-encampment-2",
+      "log": [{ "reached": "kingsmarch" }],
+      "text": "Talk to {npc:Alva} and choose {click:Travel to Kingsmarch}",
+      "img": { "file": "local-ziggurat-alva-kingsmarch.webp", "cap": "Alva's menu: Travel to Kingsmarch", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "success",
@@ -2963,20 +3008,38 @@
     "tasks": [
      {
       "id": "act4-kingsmarch-talk-doryani",
-      "text": "Talk to {npc:Doryani}"
+      "text": "Talk to {npc:Doryani} at the start of Act IV",
+      "img": { "file": "local-kingsmarch-doryani.webp", "cap": "Doryani, next to you when you arrive in Kingsmarch", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-alva-rog",
-      "text": "Continue to town, talk to {npc:Alva} (with {npc:Rog})"
+      "text": "Talk to {npc:Alva}",
+      "img": { "file": "local-kingsmarch-alva-rog.webp", "cap": "Alva, with Rog standing next to her", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-rog",
-      "text": "Talk to {npc:Rog} in house — boat charter"
+      "text": "Follow {npc:Rog} into the house to receive the {item:boat charter}",
+      "img": { "file": "local-kingsmarch-rog-reward.webp", "cap": "Rog gives you the reward (the boat charter)", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-kingsmarch-talk-tujen",
+      "worth": true,
+      "why": "Its reward includes 2 Weapon Set Passive Skill Points",
+      "text": "Talk to {npc:Tujen} and accept his quest",
+      "optional": true,
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
+      "near": "He offers a quest whose reward is gold, a skill gem and a Book of Specialisation",
+      "img": { "file": "local-kingsmarch-tujen.webp", "cap": "Tujen's quest offer: the Book of Specialisation (2 Weapon Set Passive Skill Points) is among the rewards", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-makoru",
+      "log": [{ "reached": "whakapanu-island" }],
       "tip": {"title":"Visit Arastas and Ngakanu for gear","text":"In {loc:Arastas}, {npc:Servitor Marius} sells caster gear. In {loc:Ngakanu}, {npc:Ruhaki} sells melee weapons."},
-      "text": "Talk to {npc:Makoru} on ship, choose destination"
+      "text": "Talk to {npc:Makoru} and {npc:Kanu} on the ship, choose {loc:Whakapanu Island}",
+      "img": [
+       { "file": "local-kingsmarch-ship-makoru-kanu.webp", "cap": "Makoru and Kanu on the ship", "credit": "in-game screenshot" },
+       { "file": "local-kingsmarch-whakapanu-map.webp", "cap": "Whakapanu Island on the map", "credit": "in-game screenshot" }
+      ]
      }
     ]
    },
@@ -3038,7 +3101,8 @@
      },
      {
       "id": "act4-whakapanu-enter-singing-caverns",
-      "text": "Enter {loc:Singing Caverns}"
+      "text": "Enter {loc:Singing Caverns}",
+      "img": { "file": "local-whakapanu-singing-caverns.webp", "cap": "The Singing Caverns, as you step in", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3052,21 +3116,24 @@
     "tasks": [
      {
       "id": "act4-singing-caverns-humming-pearl",
-      "worth": false,
-      "why": "A side errand, not needed to progress",
-      "text": "{item:Beckoning Clam} → {item:Humming Pearl} (give to {npc:Rog})",
+      "worth": true,
+      "why": "An amulet with +7% to all Elemental Resistances",
+      "text": "{item:Beckoning Clam} → {item:Humming Pearl} (give to {npc:Rog} for an amulet)",
       "optional": true,
       "rewards": [
        {
-        "text": "Humming Pearl",
+        "text": "Pearlescent Amulet (+7% to all Elemental Resistances)",
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "Rog_portrait.jpg",
-       "cap": "Rog",
-       "page": "Rog"
-      }
+      "near": "Click the Beckoning Clam to wake it: a pack of monsters spawns. Kill them all and the clam opens. Click it again and it drops the Humming Pearl",
+      "img": [
+       { "file": "local-singing-clam.webp", "cap": "The Beckoning Clam", "credit": "in-game screenshot" },
+       { "file": "local-singing-clam-open.webp", "cap": "The Beckoning Clam, open once the monsters are dead", "credit": "in-game screenshot" },
+       { "file": "local-singing-humming-pearl.webp", "cap": "The Humming Pearl it drops", "credit": "in-game screenshot" },
+       { "file": "local-singing-rog-amulet.webp", "cap": "Rog's reward: a Pearlescent Amulet with +7% to all Elemental Resistances", "credit": "in-game screenshot" },
+       { "file": "Rog_portrait.jpg", "cap": "Rog", "page": "Rog" }
+      ]
      },
      {
       "id": "act4-singing-egg-cave",
@@ -3100,7 +3167,7 @@
      },
      {
       "id": "act4-singing-caverns-return-town",
-      "text": "Talk to {npc:Hooded One}, teleport to town"
+      "text": "Talk to {npc:Hooded One} (he appears once Diamora is dead), teleport to town"
      }
     ],
     "notes": []

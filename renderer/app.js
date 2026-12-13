@@ -27,7 +27,11 @@ document.addEventListener('error', (e) => {
   const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
 }, true);
-function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), ms); }
+function toast(msg, ms = 2200, act) { // act = { label, fn }: a button in the message, e.g. Undo
+  const t = $('#toast'); t.textContent = msg;
+  if (act) { const b = document.createElement('button'); b.className = 'tact'; b.textContent = act.label; b.onclick = () => { t.classList.add('hidden'); act.fn(); }; t.append(' ', b); }
+  t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), ms);
+}
 
 // ── tabs ──────────────────────────────────────────────────────────────────
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
@@ -862,7 +866,7 @@ const Campaign = {
       return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
     }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
   },
-  // compact mode's top line: how many of this act's permanent buffs you have, e.g. "★ 3/7" (the full window shows them under the map)
+  // compact mode's top line: how many of this act's permanent buffs you have, e.g. the up chevrons and "3/7" (the full window shows them under the map)
   buffPill(ai) {
     const all = this.permList(), ps = all.filter((p) => p.z.act === ai), got = (p) => !!this.done[p.t.id], n = ps.filter(got).length, el = $('#buffPill');
     // passed on the way (the guide has moved beyond that zone) and not ticked: the player may have missed it
@@ -871,14 +875,15 @@ const Campaign = {
     el.classList.toggle('hidden', !ps.length);
     el.classList.toggle('full', !!ps.length && n === ps.length);
     el.classList.toggle('warn', missed.length > 0);
-    el.textContent = `★ ${n}/${ps.length}`;
+    el.innerHTML = `${BUFF_ICON}<span>${n}/${ps.length}</span>`;
     const label = esc(this.acts[ai]?.label || 'this act');
-    $('#buffTip').innerHTML = `<b>★ Permanent buffs in ${label}</b>
+    $('#buffTip').innerHTML = `<b>${BUFF_ICON} Permanent buffs in ${label}</b>
       <p>Rewards you keep for good (passive points, Spirit, resistances). <b>${n} of ${ps.length}</b> collected in this act.</p>
       ${missed.length
         ? `<p class="warn">⚠ You may have missed:</p><ul>${missed.map((p) => `<li>${p.main.map((r) => this.markup(r.text)).join(', ')} <span class="zn">${esc(p.z.name)}</span></li>`).join('')}</ul>`
         : '<p class="good">✓ Nothing missed so far</p>'}
-      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ★ Buffs tab).</p>` : ''}`;
+      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ★ Buffs tab).</p>` : ''}
+      <p class="go">Click to open the ★ Buffs tab.</p>`;
   },
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
@@ -1103,7 +1108,7 @@ const Campaign = {
       const id = card.dataset.id, st = this.stepMap[id];
       const zz = card.querySelector('.snz'); if (zz) zz.onclick = (e) => { e.stopPropagation(); this.snooze(id); };
       card.onclick = (e) => {
-        if (e.target.closest('.more, .snz')) return;
+        if (e.target.closest('.snz') || (e.target.closest('.more') && !e.target.closest('.pic'))) return; // the hover tips can be read without ticking, but a picture ticks like the rest of the card
         const scrolled = Compact.on && this.peek?.id === id ? this.peek : null, was = !!this.done[id]; // only the card of the step you scrolled to
         this.tap(id); this.drawBuffs();
         if (this.optPeek?.id === id && this.done[id]) this.optPeek = null; // ticked: the optional card goes on to the next one to do
@@ -1157,15 +1162,15 @@ const Campaign = {
 // a different name asks "switch?", and entering The Riverbank after the campaign was under way means a new character.
 // ═════════════════════════════════════════════════════════════════════════
 const Chars = {
-  list: {}, active: null, latest: null, ignored: [], progress: {}, pending: null, open: false,
+  list: {}, active: null, latest: null, ignored: [], progress: {}, archive: {}, pending: null, open: false,
   init() {
     this.list = store.get('chars', {}); this.active = store.get('activeChar', null);
-    this.ignored = store.get('charIgnored', []); this.progress = store.get('charProgress', {});
+    this.ignored = store.get('charIgnored', []); this.progress = store.get('charProgress', {}); this.archive = store.get('charArchive', {});
     // click outside closes the list (composedPath, because the clicked element may already have been redrawn away)
     document.addEventListener('click', (e) => { if (this.open && !e.composedPath().some((el) => el.id === 'charBar')) { this.open = false; this.draw(); } });
     this.draw();
   },
-  persist() { store.set('chars', this.list); store.set('activeChar', this.active); store.set('charIgnored', this.ignored); store.set('charProgress', this.progress); },
+  persist() { store.set('chars', this.list); store.set('activeChar', this.active); store.set('charIgnored', this.ignored); store.set('charProgress', this.progress); store.set('charArchive', this.archive); },
   // should log events change the tracked progress right now? Not while the log shows a different character, or while we ask about a new one.
   live() { return !(this.pending && this.pending.type === 'new') && (!this.latest || !this.active || this.latest === this.active); },
   // a level-up line names a character (the catch-up at startup sends the newest one)
@@ -1213,7 +1218,38 @@ const Chars = {
   },
   newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); Xp.forgetLevel(); },
   stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
-  forget(name) { if (name === this.active) return; delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name); this.persist(); this.draw(); },
+  // Hiding a character keeps everything about it (its progress too) in the archive, so nothing is lost: Settings > Characters
+  // brings it back. A hidden name is also ignored by the log, so a friend's level-ups don't ask to switch again.
+  hide(name) {
+    if (name === this.active || !this.list[name]) return;
+    this.archive[name] = { info: this.list[name], progress: this.progress[name] || null };
+    delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name);
+    this.open = false; this.persist(); this.draw();
+    toast('Hid ' + name + '. You can bring it back in Settings › Characters.', 9000, { label: 'Undo', fn: () => this.restore(name) });
+  },
+  restore(name) {
+    const a = this.archive[name];
+    this.list[name] = a?.info || { seen: Date.now() };
+    if (a?.progress) this.progress[name] = a.progress;
+    delete this.archive[name]; this.ignored = this.ignored.filter((x) => x !== name);
+    this.persist(); this.draw();
+  },
+  // the saved progress goes for good; the name stays ignored by the log
+  erase(name) { delete this.archive[name]; this.persist(); this.draw(); },
+  // everything that is hidden: archived characters, and names that were told "stay" (no progress was ever saved for those)
+  hidden() { return [...new Set([...Object.keys(this.archive), ...this.ignored])].filter((n) => !this.list[n] && n !== this.active); },
+  manage() {
+    const box = $('#charManage'); if (!box) return;
+    const names = Object.keys(this.list).sort((a, b) => (this.list[b].seen || 0) - (this.list[a].seen || 0)), hid = this.hidden();
+    const row = (inner) => `<div class="mrow">${inner}</div>`;
+    box.innerHTML =
+      '<div class="muted small">Characters the app has seen in your game log. Hiding one removes it from the list at the top, but keeps its saved progress: you can bring it back any time.</div>' +
+      '<h4>Tracked</h4>' + (names.length ? names.map((n) => row(`<span class="mn">${n === this.active ? '✓ ' : ''}${this.label(n)}${n === this.active ? ' <span class="muted">· tracking now</span>' : ''}</span>${n === this.active ? '' : `<button data-hide="${esc(n)}">Hide</button>`}`)).join('') : '<div class="muted small">None yet. The game log names your character at its first level-up.</div>') +
+      '<h4>Hidden</h4>' + (hid.length ? hid.map((n) => { const a = this.archive[n], c = a?.info || {}; return row(`<span class="mn"><b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}${a?.progress ? '' : ' <span class="muted">· no saved progress</span>'}</span><button data-restore="${esc(n)}" class="primary">Restore</button>${a ? `<button data-erase="${esc(n)}" title="Delete its saved progress for good">Delete</button>` : ''}`); }).join('') : '<div class="muted small">Nothing hidden.</div>');
+    $$('#charManage [data-hide]').forEach((b) => (b.onclick = () => this.hide(b.dataset.hide)));
+    $$('#charManage [data-restore]').forEach((b) => (b.onclick = () => { this.restore(b.dataset.restore); toast('Restored ' + b.dataset.restore); }));
+    $$('#charManage [data-erase]').forEach((b) => (b.onclick = () => { if (confirm('Delete the saved progress of ' + b.dataset.erase + ' for good? This cannot be undone.')) this.erase(b.dataset.erase); }));
+  },
   label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
   // the character and the list to switch are in the title bar; the "is this a new one?" question is on the Campaign tab
   draw() {
@@ -1222,17 +1258,19 @@ const Chars = {
     let h = this.active
       ? `<button class="charbtn" id="charBtn" title="Which character the campaign progress belongs to. Click to switch."><span class="lbl">Tracking</span><span class="who">${this.label(this.active)}</span><span>▾</span></button>`
       : '<span class="nochar" title="No character seen yet: the game log names it at your first level-up.">No character yet</span>';
-    if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Forget this character (deletes its saved progress)">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div></div>`;
+    if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Hide this character. Its progress is kept, and you can bring it back in Settings › Characters">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div><div class="crow" id="charMgr"><span class="cm muted">⚙ Manage characters…</span></div></div>`;
     bar.innerHTML = h;
     Builds.draw(); // it marks your character's class
     const p = this.pending;
     ask.innerHTML = p?.type === 'name' ? `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`
       : p?.type === 'new' ? `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>` : '';
     const btn = $('#charBtn'); if (btn) btn.onclick = () => { this.open = !this.open; this.draw(); };
-    $$('#charBar .crow[data-n]').forEach((r) => (r.onclick = (e) => { if (e.target.closest('.cx')) { if (confirm('Forget ' + r.dataset.n + ' and its saved progress?')) this.forget(r.dataset.n); } else this.switchTo(r.dataset.n); }));
+    $$('#charBar .crow[data-n]').forEach((r) => (r.onclick = (e) => { if (e.target.closest('.cx')) this.hide(r.dataset.n); else this.switchTo(r.dataset.n); }));
     const nw = $('#charNew'); if (nw) nw.onclick = () => this.newCharacter();
+    const mg = $('#charMgr'); if (mg) mg.onclick = () => { this.open = false; this.draw(); $('#tabs [data-tab="settings"]').click(); $('#setChars').open = true; $('#setChars').scrollIntoView(); };
     const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
     const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
+    this.manage();
     Vendors.draw(); // a reminder belongs to the character that levelled up
   }
 };
@@ -1686,13 +1724,12 @@ const Xp = {
   init() {
     $('#xpLvlIn').oninput = (e) => { this.manual.char = +e.target.value || null; this.render(); };
     $('#xpAreaIn').oninput = (e) => { this.manual.area = +e.target.value || null; this.render(); };
-    $('#xpPill').onclick = () => {
-      if (Compact.on) return; // there are no tabs to open there
+    $('#xpPill').onclick = () => openInFull(() => {
       $('#tabs [data-tab="settings"]').click();
       $('#setAbout').open = true;
       $('#xpHow').open = true;
       $('#xpHow').scrollIntoView();
-    };
+    });
     this.render();
   },
   onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
@@ -1722,7 +1759,8 @@ const Xp = {
     $('#xpChar').textContent = L ? `${this.char?.name && !this.manual.char ? this.char.name + ' · ' : ''}Lv ${L}` : 'unknown — level up once or type it below';
     $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
     // your level, next to the XP badge in compact mode (the full window has it by your character's name)
-    $('#lvPill').textContent = 'Lv ' + this.char?.level;
+    $('#lvPill').innerHTML = `${LV_ICON}<span>${esc(this.char?.level)}</span>`;
+    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your characters.</p>`;
     $('#lvPill').classList.toggle('hidden', !this.char?.level);
     const pill = $('#xpPill');
     if (!L || !A) { $('#xpPct').textContent = '—'; $('#xpCard').className = 'xpcard'; $('#xpVerdict').textContent = ''; pill.classList.add('hidden'); this.renderTables(L); return; }
@@ -1732,7 +1770,7 @@ const Xp = {
     $('#xpVerdict').textContent = (L > 65 ? '(rough estimate above level 65) ' : '') + (m >= 0.999
       ? (diff > 0 ? `${diff} above you — full XP, good spot` : diff < 0 ? `${-diff} below you — still full XP (${s + diff >= 1 ? s + diff + ' more and it drops' : 'at the edge'})` : 'same level — full XP')
       : (diff > 0 ? `${diff - s} level${diff - s > 1 ? 's' : ''} too high — survive it or level a bit first` : `${-diff - s} level${-diff - s > 1 ? 's' : ''} too low — move on to a higher area`));
-    pill.textContent = 'XP ' + Math.round(m * 100) + '%'; pill.className = 'pill xp ' + c;
+    pill.innerHTML = `${XP_ICON}<span>${Math.round(m * 100)}%</span>`; pill.className = 'pill xp ' + c;
     this.renderTip(L, A, m);
     this.renderTables(L, A);
   },
@@ -1742,7 +1780,8 @@ const Xp = {
     $('#xpTip').innerHTML = `<b class="${this.color(m)}">${Math.round(m * 100)}% XP in this area</b>
       <dl><dt>Your level</dt><dd>${L}</dd><dt>Area level</dt><dd>${A}</dd><dt>Full XP</dt><dd>areas ${Math.max(1, L - s)}–${Math.min(100, L + s)}</dd></dl>
       <p>That’s your level ±${s}: 3, plus 1 for every 16 levels.</p>
-      ${out > 0 ? `<p class="${this.color(m)}">This area is ${out} level${out > 1 ? 's' : ''} too ${A > L ? 'high' : 'low'}.${L > 65 ? ' The % is a rough estimate above level 65.' : ''}</p>` : ''}`;
+      ${out > 0 ? `<p class="${this.color(m)}">This area is ${out} level${out > 1 ? 's' : ''} too ${A > L ? 'high' : 'low'}.${L > 65 ? ' The % is a rough estimate above level 65.' : ''}</p>` : ''}
+      <p class="go">Click to open the XP guide.</p>`;
   },
   renderRule(L) {
     const bands = [[1, 15], [16, 31], [32, 47], [48, 63], [64, 79], [80, 95], [96, 100]];
@@ -1772,6 +1811,13 @@ const Xp = {
 // ═════════════════════════════════════════════════════════════════════════
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
+// the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
+// the buff badge: two chevrons pointing up, the "rank up" / stat-up sign from games
+const BUFF_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
+// level: a medal; XP: the letters "XP" drawn as a small emblem
+const LV_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 7 2.2 11.4 6 9.7l3.8 1.7L8.5 7Z" fill="currentColor"/><circle cx="6" cy="4.5" r="3.4" fill="currentColor"/></svg>';
+const XP_ICON = '<svg class="hb" width="22" height="14" viewBox="0 0 18 12" aria-hidden="true"><text x="9" y="9.7" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing=".3" fill="currentColor">XP</text></svg>';
+const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
   async init() {
@@ -1783,7 +1829,16 @@ const Regex = {
       $('#rxVendor').classList.toggle('hidden', this.mode !== 'vendor'); $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
       this.update();
     }));
-    $('#rxCopy').onclick = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
+    const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
+    $('#rxCopy').onclick = copy;
+    $('#btnRx').innerHTML = RX_ICON;
+    $('#rxTip').onclick = (e) => { // "Custom regex": the Regex tab, in the full window
+      if (!e.target.closest('.rxgo')) return;
+      openInFull(() => $('#tabs [data-tab="regex"]').click());
+    };
+    $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
+      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.innerHTML = RX_ICON), 1200);
+    };
     $('#rxClear').onclick = () => { this.sel[this.mode] = {}; this.renderLists(); this.update(); };
     this.renderLists(); this.update();
   },
@@ -1866,6 +1921,15 @@ const Regex = {
     const s = this.build();
     $('#rxString').textContent = s || 'Pick options below…';
     const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
+    this.syncButton();
+  },
+  // compact mode: a copy button in the header, only while something is picked
+  syncButton() {
+    if (!this.vendor) return;
+    const s = this.build(), b = $('#btnRx');
+    b.classList.toggle('hidden', !(Compact.on && s));
+    sendHotRect();
+    $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
   }
 };
 
@@ -2177,8 +2241,9 @@ function showLog(st) {
 let ct = false;
 // Hot zone: tell the main process where the header buttons are, so they stay clickable in click-through mode.
 function sendHotRect() {
-  const r = $('#bar .ctrl').getBoundingClientRect(), pad = 6;
-  window.api.setHotRect({ x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 });
+  const pad = 6, rs = [$('#bar .ctrl'), $('#btnRx')].filter((e) => !e.classList.contains('hidden')).map((e) => e.getBoundingClientRect()); // the copy-regex button too, while it shows
+  const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
+  window.api.setHotRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 });
 }
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
@@ -2401,10 +2466,19 @@ const Builds = {
   },
 };
 
+// The badges in the title bar (level, XP, buffs, copy regex) take you to their place in the app. Compact mode has no tabs,
+// so that means the full window first.
+async function openInFull(go) {
+  if (Compact.on) { await window.api.compact(false); for (let i = 0; i < 20 && Compact.on; i++) await new Promise((r) => setTimeout(r, 50)); }
+  go();
+}
+
 // compact mode: only the zone, its level and the next step, in a window just tall enough for them
 const Compact = {
   on: false,
   init() {
+    $('#lvPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Chars.open = true; Chars.draw(); });
+    $('#buffPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Campaign.showBuffs = true; Campaign.render(); });
     $('#btnCompact').onclick = () => window.api.compact(!this.on);
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
     let turned = 0, last = 0;
@@ -2429,6 +2503,7 @@ const Compact = {
     Campaign.peek = null; this.floor = 0;
     if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
     Campaign.render();
+    Regex.syncButton();
     this.fit(); sendHotRect();
   },
   // tell the window how tall it needs to be

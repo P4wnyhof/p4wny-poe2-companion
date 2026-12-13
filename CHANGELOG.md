@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.16.18
+
+### Characters
+- **Hiding a character can be undone.** The ✕ next to a character in the list used to delete its saved progress after a pop-up. It now just hides it, with no pop-up, keeps all its progress, and shows an **Undo** button. A new **Settings › Characters** screen lists your tracked and hidden characters, with **Restore** (progress included) and **Delete** (for good, with a confirmation). The list at the top also has a **Manage characters…** shortcut.
+
+### Compact mode
+- **The badges in the top bar are now buttons that take you somewhere.** The level, XP, buffs and copy-regex badges share one framed look, follow the Background opacity setting, and open their place in the app (switching from compact to the full window if needed): level opens your characters, XP opens the XP guide, buffs opens the ★ Buffs view, and copy-regex has a "Custom regex" button that opens the Regex tab. Their hover cards say what a click does. Only the text colour shows the state (green, gold or red for XP; green or gold for buffs), and the buffs badge now shows two up chevrons instead of a star. The level badge shows a medal and the XP badge the letters "XP" drawn as an emblem, and the window buttons (click-through, compact, collapse, minimise, quit) use the same framed look.
+- **Clicking a picture ticks the step.** In compact mode, the pictures in the hover details of the next step did nothing when clicked. They now tick the step, like the rest of the card.
+- **One-click copy for your regex.** Once you've picked something in the Regex tab, a framed "copy" button (two sheets with an R on them) appears in the compact window's top bar, next to the level, XP and buff pills. Click it to copy the search text, then paste it into the in-game search. The icon shows a ✔ for a moment to confirm. Hovering it shows the regex in a code box, with a "Custom regex" button that opens the Regex tab (switching to the full window first).
+
+### Campaign
+- **The Molten Vault**: new optional step for the Frost Cores. Pick one up, use it on a Stone Altar to clear a Molten Flow that blocks the path, then open the Gold Chest behind it. Includes pictures and a "finding your way" hint.
+- **Utzaal**: removed the "Find & energise 6 Ancient Beacons" and "Open portal to Vaal Ruins" steps. The beacons are not in Utzaal or Aggorat, and nothing we found backs up the portal step.
+- **Utzaal and Aggorat**: new optional steps for the idols (Golden Idol in a house in Utzaal, Exceptional and Elegant Idols in Aggorat), and for exchanging them with Oswald in town afterwards, with pictures.
+- **Utzaal**: new optional step for the statue pedestal that drops an Inscribed Ultimatum when pressed, with a picture.
+- **The Black Chambers**: the last step in town now says that after waking up in the Ziggurat Encampment you talk to Doryani, then Alva, then The Hooded One, with a picture.
+- **The Black Chambers**: new last step, "Talk to Alva and choose Travel to Kingsmarch", with a picture. It ticks itself when you arrive in Kingsmarch.
+- **Kingsmarch**: the "Talk to Doryani" step now says it is at the start of Act IV, with a picture.
+- **Kingsmarch**: now two steps: "Talk to Alva" (with a picture), then "Follow Rog into the house to receive the boat charter" (with a picture).
+- **Kingsmarch**: new optional step to talk to Tujen and accept his quest. Its rewards include a Book of Specialisation (2 Weapon Set Passive Skill Points), with a picture.
+- **Kingsmarch**: the ship step now says to talk to both Makoru and Kanu and choose Whakapanu Island, with pictures. It ticks itself when you arrive on Whakapanu Island.
+- **Whakapanu Island**: the "Enter Singing Caverns" step now has a picture.
+- **Singing Caverns**: the Beckoning Clam step now explains how it works (it spawns monsters, then opens and drops the Humming Pearl) and shows what Rog pays for it: a Pearlescent Amulet with +7% to all Elemental Resistances. The step is now marked as worth doing, with pictures.
+- **Singing Caverns**: the boss hint now says to follow the singing to find Diamora. The fight has two tips: her attacks are mostly cold (cold resistance helps, a Thawing Charm is suggested for freezing, stand near the arena entrance for her leaps), and below 60% life her song is a beam that slowly turns you to stone, so step out of it.
+- **Singing Caverns**: the Hooded One step now says he appears once Diamora is dead.
+- **The Black Chambers**: the "Talk to Doryani" step in town now says he is next to the portal gate, with a picture.
+- **Aggorat**: the "Enter The Black Chambers" step now has a picture of the entrance.
+- **The Molten Vault**: the Mektul step now says to pull the lever to open the Arena first, with pictures of the lever and the Arena.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.17
 
 ### Campaign

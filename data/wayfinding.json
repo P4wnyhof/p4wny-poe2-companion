@@ -167,7 +167,8 @@
       ["The boss", "Always toward the top right."]
     ],
     "molten-vault": [
-      ["The way through", "Follow the flowing molten gold. Check the side rooms at dead ends."]
+      ["The way through", "Follow the flowing molten gold. Check the side rooms at dead ends."],
+      ["{item:Frost Core}", "Optional. Look for a Stone Altar near a Molten Flow that blocks the way. Use a Frost Core on it to open the path to a Gold Chest."]
     ],
     "apex-of-filth": [
       ["{boss:The Queen of Filth}", "Go through the narrow gap with a checkpoint, then check the far corners."]
@@ -190,7 +191,9 @@
       ["To {loc:Singing Caverns}", "Follow the coast and see which way it bends. It doesn't always lead straight across: some islands curve back round."]
     ],
     "singing-caverns": [
-      ["The boss", "The cave wraps around a lake. Follow either wall to the side across from the entrance."]
+      ["The boss", "Follow the singing to find her. The cave wraps around a lake. Follow either wall to the side across from the entrance."],
+      ["The fight", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
+      ["Her song", "Below 60% life she sings a wide beam that slowly turns you to stone. Step out of it, and watch for the small monsters it spawns.", ["act4-singing-caverns-kill-diamora"]]
     ],
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
