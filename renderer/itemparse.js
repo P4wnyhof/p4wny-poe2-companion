@@ -113,7 +113,10 @@
       const pick = hits.find((h) => h.local === wantLocal) || hits[0];
       const vals = nums.map((n) => n * sign);
       const value = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; // "Adds # to #" → average, like the site
-      return { id: pick.id, text: mod.line, tag: mod.tag, value, local: pick.local };
+      // Some stats share one text and the list does not say which is the local one (e.g. "#% increased Critical Hit Chance"
+      // on a weapon). Guessing the wrong one finds nothing at all, so every candidate is searched ("any of these").
+      const ambiguous = hits.length > 1 && !hits.some((h) => h.local) ? [...new Set(hits.map((h) => h.id))] : null;
+      return { id: pick.id, text: mod.line, tag: mod.tag, value, local: pick.local, alts: ambiguous && ambiguous.length > 1 ? ambiguous : null };
     }
     return null;
   }
@@ -148,7 +151,8 @@
       if (D.phys >= 1) dpsF.push({ equip: 'pdps', text: `Physical DPS ${D.phys}`, value: D.phys, on: false });
       if (D.ele >= 1) dpsF.push({ equip: 'edps', text: `Elemental DPS ${D.ele}`, value: D.ele, on: false });
       for (const f of dpsF) { f.tag = 'weapon'; f.min = Math.floor(f.value * 0.9); }
-      for (const f of out) if (f.local && /damage|attack speed/i.test(f.text)) f.on = false;
+      // the DPS covers added damage and attack speed (the list does not always mark added damage as local)
+      for (const f of out) if ((f.local || /^Adds [\d.]+ to [\d.]+ \w+ Damage$/i.test(f.text)) && /damage|attack speed/i.test(f.text)) f.on = false;
       out.unshift(...dpsF);
     }
     const pTotal = findP(/^\+?#% total Elemental Resistance$/i);
@@ -175,7 +179,12 @@
     const equip = {};
     for (const x of f) if (x.on && x.equip) equip[x.equip] = x.min != null && x.min !== '' ? { min: +x.min } : {};
     if (Object.keys(equip).length) q.query.filters.equipment_filters = { filters: equip };
-    for (const x of f) if (x.on && !x.equip) q.query.stats[0].filters.push({ id: x.id, value: x.min != null && x.min !== '' ? { min: +x.min } : {} });
+    for (const x of f) {
+      if (!x.on || x.equip) continue;
+      const value = x.min != null && x.min !== '' ? { min: +x.min } : {};
+      if (x.alts && x.alts.length > 1) q.query.stats.push({ type: 'count', value: { min: 1 }, filters: x.alts.map((id) => ({ id, value })) }); // any one of the candidate stats
+      else q.query.stats[0].filters.push({ id: x.id, value });
+    }
     return q;
   }
 

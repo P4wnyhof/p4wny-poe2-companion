@@ -174,21 +174,28 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     const r = await tradeData('leagues'); const ls = r.ok ? r.data.result.map((l) => l.id) : [];
     return ls.find((l) => l.toLowerCase().replace(/[^a-z0-9]/g, '') === want) || ls.find((l) => !/^(hc |hardcore|standard)/i.test(l)) || 'Standard';
   }
-  async function search(query, league) {
+  // one search (ids only), then the details of the first few ids: split so alerts can ask "anything new?" with one call
+  async function searchIds(query, league) {
     league = league || await tradeLeague();
     const s = await tradeCall('search', `${ORIGIN}/api/trade2/search/poe2/${encodeURIComponent(league)}`, query);
     if (!s.ok) return { ...s, league };
-    const ids = (s.data.result || []).slice(0, 10);
-    let listings = [];
-    if (ids.length) {
-      const f = await tradeCall('fetch', `${ORIGIN}/api/trade2/fetch/${ids.join(',')}?query=${s.data.id}`);
-      if (f.ok) listings = (f.data.result || []).filter(Boolean).map((x) => ({
-        price: x.listing?.price || null, indexed: x.listing?.indexed, account: x.listing?.account?.name, online: !!x.listing?.account?.online,
-        name: x.item?.name, base: x.item?.typeLine, ilvl: x.item?.ilvl, dps: x.item?.extended?.dps ? Math.round(x.item.extended.dps) : 0, level: (x.item?.properties || []).find((p) => p.name === 'Level')?.values?.[0]?.[0] || '', quality: (x.item?.properties || []).find((p) => /Quality/.test(p.name))?.values?.[0]?.[0] || '', icon: x.item?.icon, corrupted: !!x.item?.corrupted,
-        mods: [...(x.item?.implicitMods || []), ...(x.item?.runeMods || []), ...(x.item?.explicitMods || [])].map((m) => (typeof m === 'string' ? m : m.description || '').replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2')).filter(Boolean)
-      }));
-    }
-    return { ok: true, league, id: s.data.id, total: s.data.total, listings, url: `${ORIGIN}/trade2/search/poe2/${encodeURIComponent(league)}/${s.data.id}` };
+    return { ok: true, league, id: s.data.id, total: s.data.total, ids: (s.data.result || []).slice(0, 10), url: `${ORIGIN}/trade2/search/poe2/${encodeURIComponent(league)}/${s.data.id}` };
+  }
+  async function fetchListings(ids, queryId) {
+    if (!ids.length) return { ok: true, listings: [] };
+    const f = await tradeCall('fetch', `${ORIGIN}/api/trade2/fetch/${ids.join(',')}?query=${queryId}`);
+    if (!f.ok) return f;
+    return { ok: true, listings: (f.data.result || []).filter(Boolean).map((x) => ({
+      id: x.id, price: x.listing?.price || null, indexed: x.listing?.indexed, account: x.listing?.account?.name, online: !!x.listing?.account?.online,
+      name: x.item?.name, base: x.item?.typeLine, ilvl: x.item?.ilvl, dps: x.item?.extended?.dps ? Math.round(x.item.extended.dps) : 0, level: (x.item?.properties || []).find((p) => p.name === 'Level')?.values?.[0]?.[0] || '', quality: (x.item?.properties || []).find((p) => /Quality/.test(p.name))?.values?.[0]?.[0] || '', icon: x.item?.icon, corrupted: !!x.item?.corrupted,
+      mods: [...(x.item?.implicitMods || []), ...(x.item?.runeMods || []), ...(x.item?.explicitMods || [])].map((m) => (typeof m === 'string' ? m : m.description || '').replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2')).filter(Boolean)
+    })) };
+  }
+  async function search(query, league) {
+    const s = await searchIds(query, league);
+    if (!s.ok) return s;
+    const f = await fetchListings(s.ids, s.id);
+    return { ok: true, league: s.league, id: s.id, total: s.total, listings: f.ok ? f.listings : [], url: s.url };
   }
 
   // ── 3. popup window ──────────────────────────────────────────────────────────
@@ -313,6 +320,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in %APPDATA%\\PoE2 Trailguide\\pricecheck.log'); }
     finally { busy = false; }
   }
+
+  const alerts = require('./alerts.js')({ app, ipcMain, getSettings, saveSettings, toast, openSite, searchIds, fetchListings, tradeLeague, log });
 
   ipcMain.handle('price:pending', () => pending);
   ipcMain.handle('price:search', (_e, q, league) => search(q, league));

@@ -34,7 +34,12 @@
       <div id="opts" class="opts"></div>
       <div id="mods"></div>
       <div id="unmatched" class="muted small"></div>
-      <div class="row"><button id="go" class="primary">🔎 Search</button><button id="site" disabled>Open on trade site in your browser ↗</button></div>
+      <div class="row"><button id="go" class="primary">🔎 Search</button><button id="site" disabled>Open on trade site in your browser ↗</button><button id="bell" title="Get a notification when a new one is listed">🔔 Alert me</button></div>
+      <div id="alertBox" class="hidden">
+        <div class="small">Ping me when a <b>new</b> listing like this appears (checked in the background every few minutes).</div>
+        <div class="row"><label class="small">Only at or under</label><input id="alMax" type="number" min="0" step="any" placeholder="any price"><select id="alCur"><option value="">Exalted (any currency)</option><option value="divine">Divine Orb</option><option value="chaos">Chaos Orb</option></select></div>
+        <div class="row"><button id="alGo" class="primary">🔔 Start alert</button><button id="alNo">Cancel</button><span id="alMsg" class="small"></span></div>
+      </div>
     </section>
   </main>
   <footer class="muted small">Prices: official PoE2 trade site · poe.ninja · Esc to close</footer>

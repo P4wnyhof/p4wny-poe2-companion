@@ -3364,6 +3364,7 @@
       "worth": false,
       "why": "Only matters if you collect all 4 torn maps",
       "text": "{item:Flayed Sailor} near shore",
+      "img": { "file": "local-isle-of-kin-flayed-sailor.webp", "cap": "The Torn Map Piece, dropped by the boat on the shore", "credit": "in-game screenshot" },
       "optional": true,
       "rewards": [
        {
@@ -3428,7 +3429,8 @@
      },
      {
       "id": "act4-isle-of-kin-enter-warrens",
-      "text": "Enter {loc:Volcanic Warrens}"
+      "text": "Enter {loc:Volcanic Warrens}",
+      "img": { "file": "local-volcanic-warrens-entrance.webp", "cap": "The entrance to Volcanic Warrens", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3468,17 +3470,26 @@
      {
       "id": "act4-volcanic-warrens-kill-krutog",
       "text": "Kill {boss:Krutog, Lord of Kin}",
+      "img": { "file": "local-volcanic-warrens-krutog.webp", "cap": "Krutog, Lord of Kin", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
      {
       "id": "act4-volcanic-warrens-free-matiki",
       "needs": ["act4-volcanic-warrens-kill-krutog"],
-      "text": "Click cage, free {npc:Matiki}"
+      "text": "Click cage, free {npc:Matiki}",
+      "img": { "file": "local-volcanic-warrens-cage.webp", "cap": "The cage with Matiki in it, after Krutog is dead", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-volcanic-warrens-talk-matiki",
+      "needs": ["act4-volcanic-warrens-free-matiki"],
+      "text": "Go back to the ship and talk to {npc:Matiki}",
+      "img": { "file": "local-volcanic-warrens-matiki-ship.webp", "cap": "Matiki, on the ship next to Makoru and Kanu", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-volcanic-warrens-tp-kingsmarch",
-      "text": "Teleport to {loc:Kingsmarch}"
+      "log": [{ "reached": "eye-of-hinekora" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Eye of Hinekora}"
      }
     ],
     "notes": []
@@ -3499,8 +3510,8 @@
     "tasks": [
      {
       "id": "act4-eye-of-hinekora-talk-matiki",
-      "at": "kingsmarch",
-      "text": "Talk to {npc:Matiki} in town, click well"
+      "text": "Talk to {npc:Matiki} by the well, click well",
+      "img": { "file": "local-eye-of-hinekora-matiki.webp", "cap": "Matiki, next to the well, just inside the Eye of Hinekora", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-eye-of-hinekora-waterfall-chest",
@@ -3535,15 +3546,15 @@
         "kind": "perm"
        }
       ],
-      "img": {
-       "file": "Navali_portrait.jpg",
-       "cap": "Navali",
-       "page": "Navali"
-      }
+      "img": [
+       { "file": "local-eye-of-hinekora-navali.webp", "cap": "Navali, next to the altar", "credit": "in-game screenshot" },
+       { "file": "Navali_portrait.jpg", "cap": "Navali", "page": "Navali" }
+      ]
      },
      {
       "id": "act4-eye-of-hinekora-enter-halls",
-      "text": "Enter {loc:Halls of the Dead}"
+      "text": "Enter {loc:Halls of the Dead}",
+      "img": { "file": "local-eye-of-hinekora-halls-entrance.webp", "cap": "The entrance to the Halls of the Dead, seen with the map overlay open", "credit": "in-game screenshot" }
      }
     ]
    },
@@ -3556,6 +3567,11 @@
       "id": "act4-halls-trial-ngakanu",
       "count": 3,
       "text": "Trial of Ngakanu (3 tests in clover-leaf), loot {item:Blank Tattoos}",
+      "img": [
+       { "file": "local-halls-blank-tattoo-tawhoa.webp", "cap": "The first tattoo: a Blank Tattoo of Tawhoa on the ground by the pillar", "credit": "in-game screenshot" },
+       { "file": "local-halls-blank-tattoo-tasalio.webp", "cap": "The second tattoo: a Blank Tattoo of Tasalio at the foot of a Hinekora Totem", "credit": "in-game screenshot" },
+       { "file": "local-halls-blank-tattoo-ngamahu.webp", "cap": "The third tattoo: a Blank Tattoo of Ngamahu at the foot of a Hinekora Totem", "credit": "in-game screenshot" }
+      ],
       "required": true,
       "rewards": [
        {
@@ -3567,12 +3583,14 @@
      {
       "id": "act4-halls-kill-yama",
       "text": "Fight {boss:Yama the White} (low life pool — easy stun)",
+      "img": { "file": "local-halls-yama-the-white.webp", "cap": "Yama the White, in the fog of his arena", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
      {
       "id": "act4-halls-enter-trial-ancestors",
-      "text": "Enter {loc:Trial of Ancestors}"
+      "text": "Enter {loc:Trial of Ancestors}",
+      "img": { "file": "local-halls-trial-ancestors-entrance.webp", "cap": "The entrance to the Trial of the Ancestors, seen with the map overlay open", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3584,25 +3602,14 @@
     "tasks": [
      {
       "id": "act4-trial-ancestors-talk-hinekora",
-      "text": "Talk to {npc:Hinekora}",
+      "text": "Talk to {npc:Hinekora} and {npc:Navali}, then {b:click Navali a second time} to claim the permanent buff",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Trial of the Ancestors" }],
       "required": true,
       "rewards": [
        {
         "text": "+2 Skill Points",
         "kind": "perm"
-       }
-      ],
-      "img": {
-       "file": "Hinekora_portrait.jpg",
-       "cap": "Hinekora",
-       "page": "Hinekora"
-      }
-     },
-     {
-      "id": "act4-trial-ancestors-choose-tattoo",
-      "text": "Choose tattoo",
-      "required": true,
-      "rewards": [
+       },
        {
         "text": "+5% Fire/Cold/Lightning Res (recommended)",
         "kind": "perm"
@@ -3611,11 +3618,17 @@
         "text": "+5 Str/Dex/Int (alt)",
         "kind": "perm"
        }
+      ],
+      "img": [
+       { "file": "local-trial-ancestors-navali.webp", "cap": "Navali, in front of the statue at the Trial of the Ancestors", "credit": "in-game screenshot" },
+       { "file": "Hinekora_portrait.jpg", "cap": "Hinekora", "page": "Hinekora" }
       ]
      },
      {
       "id": "act4-trial-ancestors-sail-kedge",
-      "text": "Teleport, sail to {loc:Kedge Bay}"
+      "at": "kingsmarch",
+      "log": [{ "reached": "kedge-bay" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Kedge Bay}"
      }
     ],
     "notes": []

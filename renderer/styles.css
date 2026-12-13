@@ -730,3 +730,15 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #charManage h4 { margin: 10px 0 4px; font-size: 12px; color: var(--gold2); }
 #charManage .mrow { display: flex; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
 #charManage .mrow .mn { flex: 1; min-width: 0; overflow-wrap: anywhere; } #charManage .mrow button { padding: 1px 9px; font-size: 12px; }
+
+/* item alerts */
+.alhead { margin: 8px 0 4px; font-size: 12.5px; color: var(--muted); }
+.alert { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, #1e1912 var(--solid), transparent); }
+.alert.paused { opacity: .6; }
+.alert .ic { width: 36px; height: 36px; display: grid; place-items: center; font-size: 20px; }
+.alert .ic img { max-width: 36px; max-height: 36px; }
+.alert .aln { font-weight: 700; color: var(--gold2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert .alok { color: #7fd07f; }
+.alert .alb { display: flex; gap: 4px; } .alert .alb button { padding: 3px 8px; }
+.alempty { padding: 14px 4px; }
+.alsnd { display: flex; align-items: center; gap: 4px; margin-left: 8px; } .alsnd input { margin: 0; } #alMin { flex: none; width: auto; }

@@ -641,9 +641,13 @@ const Campaign = {
     // Running ahead for a waypoint can leave stops behind that still come first: a zone you have never been in, or a
     // return to town (the log cannot tell it from your first visit, so only its ticks count).
     const again = (z, i) => this.flat.slice(0, i).some((x) => this.norm(x.name) === this.norm(z.name));
-    const skipped = this.flat.findIndex((z, i) => i > gi && i < far && !z.unlogged && (!this.visited['z:' + z.id] || again(z, i)) && z.tasks.some((t) => !t.optional && !t.at && !this.done[t.id]));
+    // "Teleport back to town" is only ever suggested from the log, never proven: being in town already means you left, so it
+    // must not keep sending you back to the zone you finished
+    const leave = new Set(this.enterIdx.filter((h) => h.after).map((h) => h.id));
+    const left = (t) => !t.optional && !t.at && !this.done[t.id] && !leave.has(t.id);
+    const skipped = this.flat.findIndex((z, i) => i > gi && i < far && !z.unlogged && (!this.visited['z:' + z.id] || again(z, i)) && z.tasks.some(left));
     if (skipped >= 0) return skipped;
-    const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some((t) => !t.optional && !t.at && !this.done[t.id]);
+    const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some(left);
     return unfinished ? far : far + 1;
   },
   // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
@@ -2038,7 +2042,12 @@ const Prices = {
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
+    const al = this.view === 'alerts';
+    $('#palerts').classList.toggle('hidden', !al); $('#psearch').classList.toggle('hidden', al); $('#pstatus').classList.toggle('hidden', al);
+    if (al) { $('#pcompare').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
+    $('#pstatus').classList.remove('hidden');
     this.drawCompare();
+
     if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
     if (this.view === 'heat') return this.drawHeat();
     if (this.view === 'flip') return this.drawFlip();
@@ -2056,6 +2065,35 @@ const Prices = {
     const i = this.picks.findIndex((p) => p === r);
     if (i >= 0) this.picks.splice(i, 1); else { this.picks.push(r); if (this.picks.length > 2) this.picks.shift(); }
     this.draw();
+  },
+  // 🔔 item alerts: searches saved from the price check popup, checked in the background by the app
+  async drawAlerts() {
+    clearTimeout(this.alT);
+    if (this.view !== 'alerts') return;
+    const box = $('#palerts'), r = await window.api.alertList();
+    const ago = (t) => { if (!t) return 'not checked yet'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'checked just now' : m < 60 ? `checked ${m} min ago` : `checked ${Math.round(m / 60)} h ago`; };
+    const cur = { divine: 'Divine Orb', chaos: 'Chaos Orb' };
+    const head = `<div class="alhead">Get a notification when a <b>new</b> listing of an item appears on the trade site. Set one up from the price check window with <b>🔔 Alert me</b>.</div>
+      <div class="row"><label class="small">Check every</label><select id="alMin">${[1, 2, 3, 5, 10, 15].map((n) => `<option value="${n}" ${n === r.minutes ? 'selected' : ''}>${n} min</option>`).join('')}</select>
+      <label class="small alsnd"><input type="checkbox" id="alSnd" ${r.sound ? 'checked' : ''}> beep</label></div>`;
+    box.innerHTML = head + (r.alerts.length ? r.alerts.map((x) => `<div class="alert${x.paused ? ' paused' : ''}" data-id="${esc(x.id)}">
+        <div class="ic">${x.icon ? iconHtml(x.icon, x.name) : '🔔'}</div>
+        <div class="alm"><div class="aln">${esc(x.name)}</div>
+          <div class="muted small">${x.max ? `at or under ${x.max} ${esc(cur[x.option] || 'Exalted')} · ` : ''}${x.paused ? 'paused' : x.watching ? `watching · ${x.total ?? '?'} listed · ${ago(x.lastCheck)}` : 'looking…'}${x.hits ? ` · ${x.hits} new so far` : ''}</div>
+          ${x.last ? `<div class="small alok">Last: ${esc(x.last.text)} (${ago(x.last.at).replace('checked ', '')})</div>` : ''}
+          ${x.error ? `<div class="small err">${esc(x.error)}</div>` : ''}</div>
+        <div class="alb"><button data-a="open" title="Open the search on the trade site">↗</button><button data-a="pause" title="${x.paused ? 'Resume' : 'Pause'}">${x.paused ? '▶' : '⏸'}</button><button data-a="del" title="Remove this alert">✕</button></div>
+      </div>`).join('') : '<div class="muted alempty">No alerts yet. Price check an item, then press <b>🔔 Alert me</b>.</div>');
+    $('#alMin').onchange = () => window.api.alertConfig({ minutes: +$('#alMin').value });
+    $('#alSnd').onchange = () => window.api.alertConfig({ sound: $('#alSnd').checked });
+    box.querySelectorAll('.alert').forEach((row) => row.querySelectorAll('button').forEach((b) => (b.onclick = async () => {
+      const id = row.dataset.id, k = b.dataset.a;
+      if (k === 'open') window.api.alertOpen(id);
+      else if (k === 'pause') await window.api.alertPause(id, !row.classList.contains('paused'));
+      else if (k === 'del') await window.api.alertRemove(id);
+      this.drawAlerts();
+    })));
+    this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
   },
   drawCompare() {
     const el = $('#pcompare'), [a, b] = this.picks;

@@ -45,3 +45,7 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 .gemcard { border-color: #6b5530; background: linear-gradient(#2a2117, #1e1912); }
 .gemcard #gemTxt { margin: 4px 0 8px; color: var(--txt); }
 .gemcard button { width: 100%; }
+
+#alertBox { margin-top: 8px; padding: 8px; border: 1px solid var(--gold); border-radius: 6px; background: #241c10; }
+#alertBox input, #alertBox select { background: #120f0b; color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; font: inherit; }
+#alMax { width: 90px; }

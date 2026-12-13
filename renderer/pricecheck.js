@@ -23,6 +23,9 @@ const PC = {
     });
     $('#go').onclick = () => this.search();
     $('#site').onclick = () => this.last?.url && window.api.priceSite(this.last.url);
+    $('#bell').onclick = () => { $('#alertBox').classList.toggle('hidden'); $('#alMsg').textContent = ''; $('#alMsg').classList.remove('err'); };
+    $('#alNo').onclick = () => $('#alertBox').classList.add('hidden');
+    $('#alGo').onclick = () => this.addAlert();
     window.api.onPriceItem((p) => this.load(p));
     const p = await window.api.pricePending(); if (p) this.load(p);
     this.loadCurrency(); // in the background
@@ -100,6 +103,18 @@ const PC = {
       if (num) num.oninput = () => { f.min = num.value === '' ? null : +num.value; if (!f.on) set(true); };
     });
     $('#unmatched').textContent = this.unmatched.length ? `Not searchable: ${this.unmatched.join(' · ')}` : '';
+  },
+
+  // 🔔: save this search (item + the ticked mods) as an alert; the main app checks it in the background
+  async addAlert() {
+    if (!this.item) return;
+    const msg = $('#alMsg'), set = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+    $('#alGo').disabled = true; set('Saving…');
+    const q = ItemParse.query(this.item, this.filters, this.opts), icon = this.last?.listings?.find((l) => l.icon)?.icon || '';
+    const r = await window.api.alertAdd({ name: this.item.name || this.item.base || 'Item', icon, query: q, league: this.last?.league || '', max: parseFloat($('#alMax').value) || 0, option: $('#alCur').value });
+    $('#alGo').disabled = false;
+    if (!r.ok) return set(r.error, true);
+    set('Alert started — you will get a notification when a new one is listed. Manage alerts in the app: Prices → Alerts.');
   },
 
   async search() {

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.16.22
+
+### Campaign
+- **No more being sent back to a zone you already finished.** After you finished a zone and went back to town, the card could keep saying "head to" that zone, because the last "Teleport back to town" step was never ticked (the game log cannot prove it). It happened in Act 2 (for example Mawdun Mine) and in Acts 1 and 3; the app now points you on to the next zone instead
+- **Eye of Hinekora:** the first step, talking to Matiki, now says he is by the well inside the Eye of Hinekora (not in Kingsmarch), with a picture, the Navali step at the altar has a picture of where she stands, and the way into the Halls of the Dead has a picture
+- **Halls of the Dead:** pictures of the three Blank Tattoos (Tawhoa, Tasalio and Ngamahu) on the Trial of Ngakanu step, and a picture of Yama the White, and a hint and a picture for the way on to Trial of Ancestors (keep going forward, behind Yama's arena)
+- **Trial of the Ancestors:** the first step is now "Talk to Hinekora and Navali, then click Navali a second time to claim the permanent buff", with a picture. The separate "Choose tattoo" step is gone, since the choice is made there; its rewards moved onto this step, and it now ticks itself when the log shows the 2 skill points. The last step there, sailing to Kedge Bay, is now a town errand, so once you have finished the Trial the app points you on to Kedge Bay instead of back into the Trial (which you cannot re-enter)
+- **Isle of Kin:** pictures for the Flayed Sailor step (the Torn Map Piece that drops by the boat) and for the way into Volcanic Warrens
+- **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, steps to go back to the ship, talk to Matiki and then to Makoru to sail to Eye of Hinekora (instead of teleporting to Kingsmarch), plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
+
+### Prices
+- **Item pictures show up again** in the Prices tab and the price check. poe.ninja moved its pictures to a new address (assets.poe.ninja), which the app did not allow, so every item showed two letters instead of its picture.
+- **Weapon price checks no longer find nothing by default.** A weapon with "increased Critical Hit Chance" searched the wrong version of that stat, so the trade site found no listings at all, and the added damage lines were searched on top of the weapon's DPS (which already counts them). Now when the trade list has two stats with the same name, both are searched ("any of these"), and the DPS covers the added damage. A test sword that used to find 0 listings now finds 266.
+- **Item alerts: get a notification when something you want is listed.** In the price check window press **🔔 Alert me**, optionally set a top price (in Exalted, Divine or Chaos), and the app re-runs that search in the background. When a new listing appears you get a Windows notification, a message over the game and a beep. Manage them in **Prices → 🔔 Alerts**: see what each one last found, pause, remove, open the search on the trade site, and pick how often it checks (1 to 15 minutes). It watches the cheapest listings, so a newly listed item only pings you if it lands among them
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.21
 
 ### Campaign

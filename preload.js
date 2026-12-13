@@ -67,5 +67,12 @@ contextBridge.exposeInMainWorld('api', {
   priceHide: () => ipcRenderer.invoke('price:hide'),
   priceText: (t) => ipcRenderer.invoke('price:text', t),
   priceClip: () => ipcRenderer.invoke('price:clip'),
+  alertList: () => ipcRenderer.invoke('alerts:list'),
+  alertAdd: (d) => ipcRenderer.invoke('alerts:add', d),
+  alertRemove: (id) => ipcRenderer.invoke('alerts:remove', id),
+  alertPause: (id, on) => ipcRenderer.invoke('alerts:pause', id, on),
+  alertOpen: (id) => ipcRenderer.invoke('alerts:open', id),
+  alertNow: (id) => ipcRenderer.invoke('alerts:now', id),
+  alertConfig: (c) => ipcRenderer.invoke('alerts:config', c),
   hotkeyStatus: () => ipcRenderer.invoke('hotkeys:status')
 });

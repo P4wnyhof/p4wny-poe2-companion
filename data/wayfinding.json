@@ -212,14 +212,16 @@
       ["To {loc:Volcanic Warrens}", "Cross the quarry from the dock. At the first far wall, follow it away from where you started. The entrance is on the far side."]
     ],
     "volcanic-warrens": [
-      ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."]
+      ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."],
+      ["The fight", "He hits with Physical and Lightning damage, so Lightning Resistance helps. Step sideways when he raises his club overhead, leave the spot when a thrown corpse flashes red, and move aside after the first of his three ground slams. When he stomps toward you, stay out of his path. At 80% life he eats sulphite: the stomps leave eruptions, he spits a cone of it (sidestep) and leaves puddles (move off them). Fighting near the edge of the room keeps the puddles out of your way.", ["act4-volcanic-warrens-kill-krutog"]]
     ],
     "eye-of-hinekora": [
       ["Hidden chest", "Behind the waterfall.", ["act4-eye-of-hinekora-waterfall-chest"]],
       ["After the third test", "The path splits. Check the side path before you leave.", ["act4-eye-of-hinekora-three-tests"]]
     ],
     "halls-of-the-dead": [
-      ["The three tests", "The area is a long rectangle. Follow the left wall all the way round and you'll pass them, then the boss.", ["act4-halls-trial-ngakanu"]]
+      ["The three tests", "The area is a long rectangle. Follow the left wall all the way round and you'll pass them, then the boss.", ["act4-halls-trial-ngakanu"]],
+      ["To {loc:Trial of Ancestors}", "Keep going forward, behind Yama's arena.", ["act4-halls-enter-trial-ancestors"]]
     ],
     "kedge-bay": [
       ["To {loc:Journey's End}", "Follow the main coast path away from the ship. Side inlets are optional fights."]
