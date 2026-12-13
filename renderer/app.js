@@ -748,7 +748,7 @@ const Campaign = {
     const acts = this.acts;
     const here = this.flat[this.cur]?.act; // pulses, so you can find your way back after looking at another act
     $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view && !this.showBuffs ? 'on' : ''}${i === here ? ' here' : ''}"${i === here ? ' title="Your character is in this act"' : ''}>${esc(a.label)}</button>`).join('')
-      + `<button id="buffsBtn" class="${this.showBuffs ? 'on' : ''}" title="All permanent buffs of the campaign">★ Buffs</button>`;
+      + `<button id="buffsBtn" class="${this.showBuffs ? 'on' : ''}" title="All permanent buffs of the campaign">${BUFF_ICON} Buffs</button>`;
     $$('#actPills button[data-a]').forEach((b) => (b.onclick = () => { this.showBuffs = false; this.view = +b.dataset.a; this.sel = null; this.render(); }));
     $('#buffsBtn').onclick = () => { this.showBuffs = !this.showBuffs; this.render(); };
     $('#tab-campaign').classList.toggle('buffs-on', this.showBuffs);
@@ -827,7 +827,7 @@ const Campaign = {
         ${st === 'missed' ? `<g class="miss"><circle cx="${x - 13}" cy="${y + 13}" r="6.5"/><text x="${x - 13}" y="${y + 13.5}">!</text></g>` : ''}
         ${tags.includes('waypoint') ? `<text class="wp" x="${x + 15}" y="${y - 13}">WP</text>` : ''}
         ${Guide.get(z.name)?.great ? `<text class="bolt" x="${x + 16}" y="${y + 9}">⚡</text>` : ''}
-        ${pw === 'perm' ? `<text class="star" x="${x - 16}" y="${y - 12}">★</text>` : pw === 'loot' ? `<text class="loot" x="${x - 15}" y="${y - 12}">◆</text>` : ''}
+        ${pw === 'perm' ? `<path class="star" transform="translate(${x - 22} ${y - 24})" d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z"/>` : pw === 'loot' ? `<text class="loot" x="${x - 15}" y="${y - 12}">◆</text>` : ''}
         <text class="label" x="${x}" y="${y + 29}">${lines}</text>
         <title>${esc(z.name)}${z.level ? ' — lvl ' + esc(z.level) : ''}</title>
       </g>`;
@@ -882,8 +882,8 @@ const Campaign = {
       ${missed.length
         ? `<p class="warn">⚠ You may have missed:</p><ul>${missed.map((p) => `<li>${p.main.map((r) => this.markup(r.text)).join(', ')} <span class="zn">${esc(p.z.name)}</span></li>`).join('')}</ul>`
         : '<p class="good">✓ Nothing missed so far</p>'}
-      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ★ Buffs tab).</p>` : ''}
-      <p class="go">Click to open the ★ Buffs tab.</p>`;
+      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ${BUFF_ICON} Buffs tab).</p>` : ''}
+      <p class="go">Click to open the ${BUFF_ICON} Buffs tab.</p>`;
   },
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
@@ -912,7 +912,7 @@ const Campaign = {
     }));
     return out;
   },
-  // "★ Buffs" view: every permanent buff of the whole campaign, one card per act; tick them off as you get them.
+  // "Buffs" view (chevron icon): every permanent buff of the whole campaign, one card per act; tick them off as you get them.
   // A collected buff shrinks to one green line. An act with everything collected folds away.
   drawBuffs() {
     const list = this.permList(), isGot = (p) => !!this.done[p.t.id];
@@ -1462,8 +1462,13 @@ const Vendors = {
     this.timer = setTimeout(() => { this.undo = null; this.draw(); }, 8000);
     this.set(null);
   },
+  // Each level is only ever announced once per character. The game log says "is now level 45" again every time the app
+  // starts (it reads the last level line to catch up), and that used to bring the card back after "Got it".
   onLevel(d) {
     if (!this.enabled() || d.level % 5 || d.name !== Chars.active || !Chars.live()) return;
+    const seen = store.get('vendorSeen', {});
+    if (seen[d.name] >= d.level) return;
+    seen[d.name] = d.level; store.set('vendorSeen', seen);
     this.set({ level: d.level, name: d.name, inTown: false });
   },
   // reaching town makes it "now"; leaving town again means it has done its job
@@ -1848,7 +1853,7 @@ const Regex = {
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` +
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
         g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
@@ -1900,14 +1905,26 @@ const Regex = {
   },
   build() {
     if (this.mode === 'vendor') {
-      const V = this.vendor, sv = this.sel.vendor, parts = [];
+      // Mods are "any of". The item types group ("types": true) works on top of that: with mods picked, picking some weapon
+      // types hides the weapons you did not pick (a "!" term), while armour and jewellery with the mods still show.
+      // With no mods picked, the types are simply highlighted.
+      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [];
       Object.keys(sv).forEach((k) => {
-        if (!sv[k] || k === 'custom' || k === 'excl') return;
-        const [gi, oi] = k.split(':').map(Number); const o = V.groups[gi]?.options[oi]; if (o) parts.push(o.re);
+        if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
+        const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
+        if (o) (g.types ? types : parts).push(o);
       });
-      if (sv.custom) parts.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
-      const uniq = [...new Set(parts)];
-      let s = uniq.length ? `"${uniq.join('|')}"` : '';
+      const mods = parts.map((o) => o.re);
+      if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
+      const pickedWeapons = types.filter((o) => o.weapon);
+      let hide = [];
+      if (mods.length && pickedWeapons.length) {
+        const tg = V.groups.find((g) => g.types);
+        hide = tg.options.filter((o) => o.weapon && !types.includes(o)).map((o) => o.re);
+        mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
+      } else mods.push(...types.map((o) => o.re));
+      const uniq = [...new Set(mods)];
+      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : ''].filter(Boolean).join(' ');
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
       if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
       return s;

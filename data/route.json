@@ -3200,6 +3200,15 @@
       }
      },
      {
+      "id": "act4-kingsmarch-hideout-dannig-map",
+      "worth": false,
+      "why": "Only matters if you collect all 4 torn maps",
+      "optional": true,
+      "text": "If you found a {item:Torn Map Piece}, talk to {npc:Dannig}",
+      "near": "He has something to say about it. There are 4 pieces, one on each of Isle of Kin, Kedge Bay, Whakapanu Island and Shrike Island. All four together unlock the optional Plunderer's Point (Expedition)",
+      "img": { "file": "local-kingsmarch-dannig.webp", "cap": "Dannig, by the Salvage Bench", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-kingsmarch-hideout-sail-shrike",
       "log": [{ "reached": "shrike-island" }],
       "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Shrike Island}"
@@ -3253,7 +3262,8 @@
      },
      {
       "id": "act4-shrike-return-town",
-      "text": "Talk to {npc:Hooded One}, teleport, sail next"
+      "text": "Talk to {npc:Hooded One} and {npc:Doryani} (they appear once the Scourge is dead), teleport to town, then sail to the next island",
+      "img": { "file": "local-shrike-hooded-one.webp", "cap": "The Hooded One waits by the loot after the fight", "credit": "in-game screenshot" }
      }
     ],
     "notes": []

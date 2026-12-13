@@ -98,7 +98,7 @@ body.compact #actEmpty { display: none; }
 #map .node { cursor: pointer; }
 #map .node circle.body, #map .node path.body { fill: #2b2318; stroke: #7d6537; stroke-width: 2; stroke-linejoin: round; }
 /* towns are told apart by their house shape only; they use the same colours as every other zone */
-#map .star { fill: var(--gold2); font: 700 13px sans-serif; text-anchor: middle; pointer-events: none; filter: drop-shadow(0 0 3px rgba(243,207,122,.7)); }
+#map .star { fill: var(--gold2); pointer-events: none; filter: drop-shadow(0 0 3px rgba(243,207,122,.7)); }
 #map .loot { fill: var(--item); font: 700 10px sans-serif; text-anchor: middle; pointer-events: none; }
 #map .node.done circle.body, #map .node.done path.body { fill: #1d261b; stroke: #4e7a4c; }
 /* zones you passed look like any other; one with a permanent buff not ticked gets an amber "!" */
@@ -694,6 +694,8 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 #bar #xpPill.good, #bar #buffPill.full { color: #9fe29c; }
 #bar .ctrl #btnCT.on { background: linear-gradient(color-mix(in srgb, #8a6420 var(--chosen), transparent), color-mix(in srgb, #5a4120 var(--chosen), transparent)); border-color: var(--gold); color: #ffe7a6; } /* click-through is on */
 #bar .hb { display: block; flex: none; pointer-events: none; }
+.hb { flex: none; vertical-align: -1px; }
+#bar .hb { vertical-align: baseline; }
 #bar .ctrl { align-items: center; gap: 4px; } #bar .ctrl :is(#btnCT, #btnCompact, #btnMin, #btnHide, #btnQuit) { margin-left: 0; min-width: 30px; justify-content: center; font-size: 13px; }
 #bar #xpPill.warn, #bar #buffPill.warn { color: #ffd27a; }
 #bar #xpPill.bad { color: #ffb3a6; }

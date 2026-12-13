@@ -197,7 +197,9 @@
     ],
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
-      ["The Corpse Nest", "There's a checkpoint next to it.", ["act4-shrike-impaled-karui"]]
+      ["The Corpse Nest", "There's a checkpoint next to it.", ["act4-shrike-impaled-karui"]],
+      ["The fight", "Its hits are physical (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
+      ["The small ones", "Small plaguelings burst out of its chest and chase you. Kill them or keep moving.", ["act4-shrike-kill-scourge"]]
     ],
     "abandoned-prison": [
       ["To {loc:Solitary Confinement}", "Follow the outside wall on the side where your ship is, even when it curves back."]

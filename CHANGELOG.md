@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.16.20
+
+### Campaign
+- **Kingsmarch**: new optional step to talk to Dannig if you found a Torn Map Piece, with a picture.
+- **Shrike Island**: the last step now says to talk to both the Hooded One and Doryani, who appear once the Scourge is dead, with a picture.
+- **Shrike Island**: tips for the fight with Scourge of the Skies: its hits are physical, listen for the slam warning sound, the rain of blood follows you, and small plaguelings chase you.
+
+### Buffs
+- **One icon for permanent buffs everywhere.** The two up chevrons from the compact-mode buff badge now replace the star on the Buffs button, the map markers, the map legend and the "Warn me about missed buffs" setting, and in the hover texts that mention the Buffs tab.
+
+### Regex
+- **Weapon types now keep only the weapons you pick.** Picking, for example, Wand and Staff together with the Spell skill levels used to highlight every wand and staff, with or without the mod. Now the mods are searched on every item (so armour and jewellery with them still show), and the weapons you did not pick are hidden. Picking weapon types without any mods still just highlights them. The same goes when you also pick things like resistances: those show on armour and jewellery as before. The Act presets are unchanged. Also fixed two overlaps: "Staff" no longer matches quarterstaves, and "Shield / Buckler" no longer matches every item with an Energy Shield mod.
+
+### Vendor reminder
+- **"Check vendors" no longer comes back.** After you pressed "Got it" (or "Don't remind me again"), the card for a level like 45 showed up again every time the app was started, because the game log repeats your last level-up. Each level is now announced once per character.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.19
 
 ### Campaign

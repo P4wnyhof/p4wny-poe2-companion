@@ -218,22 +218,28 @@
     {
       "name": "Weapon / base types",
       "type": "multi",
+      "types": true,
+      "note": "Weapons you do not pick are hidden. Armour and jewellery with your picked mods still show.",
       "options": [
         {
           "label": "Wand",
-          "re": "wand"
+          "re": "wand",
+          "weapon": true
         },
         {
           "label": "Staff",
-          "re": "staff"
+          "re": "[^r]staff",
+          "weapon": true
         },
         {
           "label": "Quarterstaff",
-          "re": "quarterst"
+          "re": "quarterst",
+          "weapon": true
         },
         {
           "label": "Sceptre",
-          "re": "sceptre"
+          "re": "sceptre",
+          "weapon": true
         },
         {
           "label": "Focus",
@@ -241,39 +247,48 @@
         },
         {
           "label": "Bow",
-          "re": "[^s]bow"
+          "re": "[^s]bow",
+          "weapon": true
         },
         {
           "label": "Crossbow",
-          "re": "crossbow"
+          "re": "crossbow",
+          "weapon": true
         },
         {
           "label": "Spear",
-          "re": "spear"
+          "re": "spear",
+          "weapon": true
         },
         {
           "label": "Sword",
-          "re": "sword"
+          "re": "sword",
+          "weapon": true
         },
         {
           "label": "Axe",
-          "re": "axe"
+          "re": "axe",
+          "weapon": true
         },
         {
           "label": "Dagger",
-          "re": "dagger"
+          "re": "dagger",
+          "weapon": true
         },
         {
           "label": "Claw",
-          "re": "claw"
+          "re": "claw",
+          "weapon": true
         },
         {
           "label": "Flail",
-          "re": "flail"
+          "re": "flail",
+          "weapon": true
         },
         {
           "label": "Mace",
-          "re": "mace"
+          "re": "mace",
+          "weapon": true
         },
         {
           "label": "Quiver",
@@ -281,7 +296,7 @@
         },
         {
           "label": "Shield / Buckler",
-          "re": "shield$|buckler"
+          "re": "[^y] shield$|buckler"
         },
         {
           "label": "Talisman",
