@@ -65,6 +65,7 @@ contextBridge.exposeInMainWorld('api', {
   priceSite: (url) => ipcRenderer.invoke('price:site', url),
   priceNinjaBuilds: (skill) => ipcRenderer.invoke('price:ninjaBuilds', skill),
   priceHide: () => ipcRenderer.invoke('price:hide'),
+  pricePin: (on) => ipcRenderer.invoke('price:pin', !!on),
   priceText: (t) => ipcRenderer.invoke('price:text', t),
   priceClip: () => ipcRenderer.invoke('price:clip'),
   alertList: () => ipcRenderer.invoke('alerts:list'),

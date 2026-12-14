@@ -55,6 +55,25 @@ const ICONS = {
 const icon = (name) => `<svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 // the timer redraws twice a second: leave a button alone unless what it shows has changed
 const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.shows !== name + label) { b.dataset.shows = name + label; b.innerHTML = icon(name) + label; } };
+// The four resistance badges, drawn from scratch in the style of the game's character screen: a bronze-grey rim round a dark
+// coloured disc, with a pale glyph (flame, snowflake, bolt, swirl). Not the game's own artwork.
+const RES_ICONS = (() => {
+  const P = (n) => n.toFixed(2);
+  const flake = [0, 1, 2, 3, 4, 5].map((i) => { // six arms, each with a small V branch
+    const a = (-90 + i * 60) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), tip = [12 + 8.4 * c, 12 + 8.4 * s], bx = 12 + 5.2 * c, by = 12 + 5.2 * s;
+    const br = [-1, 1].map((k) => { const t = a + k * 0.9; return `M${P(bx)} ${P(by)}L${P(bx + 2.6 * Math.cos(t))} ${P(by + 2.6 * Math.sin(t))}`; }).join('');
+    return `M12 12L${P(tip[0])} ${P(tip[1])}${br}`;
+  }).join('');
+  let swirl = '';
+  for (let i = 0; i <= 64; i++) { const t = i / 64, a = t * 5.4 * Math.PI, r = 0.8 + 6.6 * t; swirl += (i ? 'L' : 'M') + P(12 + r * Math.cos(a)) + ' ' + P(12 + r * Math.sin(a)); }
+  const badge = (bg, rim, glyph, body) => `<svg class="resi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}" stroke="#6b5e4c" stroke-width="1.8"/><circle cx="12" cy="12" r="9.4" fill="none" stroke="${rim}" stroke-width=".7" opacity=".7"/><g fill="none" stroke="${glyph}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  return {
+    fire: badge('#3d1d14', '#b0583c', '#f6c9a8', '<path d="M12 3.6c.7 2.8 4.8 4.8 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-2 .9-3.4 1.8-4.4.2 1.3.8 2.1 1.6 2.4C10.4 8.6 10.6 5.8 12 3.6z"/><path d="M12 19.2c-1.5 0-2.5-1-2.5-2.5 0-1.7 1.5-2.3 2.5-3.8 1 1.5 2.5 2.1 2.5 3.8 0 1.5-1 2.5-2.5 2.5z"/>'),
+    cold: badge('#222b36', '#7a90ac', '#e4edf8', `<path d="${flake}"/>`),
+    lightning: badge('#3a3014', '#b09a3e', '#fbf0b8', '<path d="M13.8 3.4L6.8 13.2h4.6l-1.2 7.4 7-10h-4.6z" fill="#fbf0b8"/>'),
+    chaos: badge('#33202f', '#9a6e98', '#ecd6ea', `<path d="${swirl}"/>`),
+  };
+})();
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
@@ -104,7 +123,7 @@ const Campaign = {
     this.flat.forEach((z) => z.tasks.forEach((t) => {
       const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
       if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
-      const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
+      const tk = t.text.match(/^(?:teleport back to \{loc:[^}]+\} and )?talk to \{npc:([^}]+)\}/i); // "Talk to X", or "Teleport back to Y and talk to X"
       if (tk) {
         // a talk done back in town ("at") is listened for there, and only after the steps that lead up to it
         const town = t.at && this.flat.find((x) => x.id === t.at);
@@ -633,9 +652,33 @@ const Campaign = {
     if (next) this.showStep(list, next);
     else this.look(this.cur);
   },
+  // How to get to the zone "nx" from where you stand ("z"), in words: the route's own step for it ("Talk to Makoru on the ship and
+  // sail to X", "Use the Desert Map → travel to X", "Teleport to X"), or a Waypoint for a zone you have been to. null: just walk on.
+  howTo(nx, z) {
+    if (!nx || !z) return null;
+    const town = (z.tags || []).includes('town'), ni = this.flat.indexOf(nx);
+    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|go back to)\s+\{loc:([^}]+)\}/i;
+    const starts = /^(Use|Talk|Take|Teleport|Sail|Travel|Go back to the ship)/i;
+    const found = [];
+    this.flat.forEach((x, xi) => { if (xi !== ni) x.tasks.forEach((t) => {
+      const m = !t.optional && starts.test(t.text) && dest.exec(t.text);
+      if (m && this.norm(m[1]) === this.norm(nx.name)) found.push({ xi, at: t.at && this.flat.find((y) => y.id === t.at), text: t.text.slice(0, m.index + m[0].length) });
+    }); });
+    // in town, the step for it; anywhere else, only a trip made from a town (the Desert Map, the ship): go back there first
+    const hit = found.filter((f) => f.xi < ni && (town || f.at)).pop() || found.find((f) => town || f.at);
+    if (hit) { const how = hit.text.charAt(0).toLowerCase() + hit.text.slice(1); return town || !hit.at ? how : `go back to {loc:${hit.at.name}}, then ${how}`; }
+    if ((nx.tags || []).includes('waypoint') && this.visited['z:' + nx.id] && (town || this.flat[ni - 1] !== z)) return `take the Waypoint to {loc:${nx.name}}`;
+    return null;
+  },
   // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
   // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
   onwardFrom(gi) {
+    let to = this.onwardRaw(gi);
+    // a side area (tagged "optional", with nothing but optional steps, like Plunderer's Point) is never the way on
+    while (this.flat[to + 1] && (this.flat[to].tags || []).includes('optional') && this.flat[to].tasks.every((t) => t.optional)) to++;
+    return to;
+  },
+  onwardRaw(gi) {
     const far = this.maxReach();
     if (gi >= far) return gi + 1;
     // Running ahead for a waypoint can leave stops behind that still come first: a zone you have never been in, or a
@@ -653,9 +696,10 @@ const Campaign = {
   // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
   // the Flame Ruby after the Titan Grotto. The town lists one once the steps before it in its own zone are done.
   errands(gi) {
-    const town = this.flat[gi]?.id;
+    // a town the route lists twice (Kingsmarch, then Kingsmarch — Hideout) is one place: an errand for either shows in both
+    const here = this.norm(this.flat[gi]?.name), towns = new Set(this.flat.filter((z) => this.norm(z.name) === here).map((z) => z.id));
     return this.flat.slice(gi + 1, this.maxReach() + 1)
-      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
+      .flatMap((z) => z.tasks.filter((t, i) => towns.has(t.at) && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
         || /^Teleport back to town$/i.test(x.text)))); // and in town, you are back in town
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
@@ -743,7 +787,13 @@ const Campaign = {
   },
   markup(s, act = this.view) {
     s = this.named(s, act);
-    return esc(s).replace(/\{(npc|boss|loc|item|click|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained; click: easy to miss, must be clicked
+    // b: a term being explained; click: easy to miss, must be clicked; res: a resistance, "{res:fire 40–50%}", with its icon
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res):([^}]+)\}/g, (_m, k, v) => {
+      if (k !== 'res') return `<span class="${k}">${v}</span>`;
+      const [name, ...rest] = v.trim().split(' '), icon = RES_ICONS[name.toLowerCase()] || '';
+      // the icon says which element, so only the number is written (the name shows when you hover)
+      return `<span class="res" title="${name.charAt(0).toUpperCase() + name.slice(1)} resistance">${icon}${rest.join(' ')}</span>`;
+    }).replace(/(Recommended|Boss) Resistances:/g, '<b>$1 Resistances:</b>'); // the labels of those lines are in bold
   },
   render() {
     // the step you scrolled to has been ticked since, by the log for instance: move on (moveOn renders again)
@@ -971,8 +1021,7 @@ const Campaign = {
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
     $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     // one list, in the order to do things: the zone's steps and a town's errands (those first, if you have come back)
-    const errands = this.errands(gi), cameBack = (z.tags || []).includes('town') && this.maxReach() > gi;
-    const route = cameBack ? errands.concat(z.tasks) : z.tasks.concat(errands);
+    const route = z.tasks.concat(this.errands(gi)); // everything done in this town, in the order it came up: its own steps, then each later trip back
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${t.optional && this.snoozed[t.id] && !this.done[t.id] ? 'snoozed' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${t.optional && !this.done[t.id] ? (this.snoozed[t.id] ? '<button class="snz wake" title="Offer this step again">Snoozed · Wake</button>' : '<button class="snz" title="Not now: stop offering this optional step. It stays here, and you can wake it.">💤 Snooze</button>') : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
@@ -981,18 +1030,18 @@ const Campaign = {
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
-        ${Wayfinding.ways(t, z).map((w) => `<span class="tn">🧭 ${w}</span>`).join('')}
-        ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
+        ${Wayfinding.ways(t, z).map((w) => `<span class="tn">${w}</span>`).join('')}
+        ${this.afterTips(t, z).map((x) => `<span class="tn">${x}</span>`).join('')}
       </li>`;
     // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
     const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
     const later = this.acts[z.act + 1];
     const onward = z.found ? '' // nobody knows the way through these yet
-      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 🗺')
+      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 📍')
       : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
-    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: '🧭 ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
+    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: 'Pathing: ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.noteHtml(n.text, z.act)}</div>`).join('');
     const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
     $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
@@ -1054,7 +1103,7 @@ const Campaign = {
   steps(gi) {
     const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
     if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
-    const leaving = /^(enter|exit to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const leaving = /^(enter|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Marks, in the list of steps, the one you are on and how far you have got
@@ -1068,15 +1117,27 @@ const Campaign = {
     $('#routeN').textContent = !items.length ? '' : finished ? '✓ all done' : `${items.filter((el) => this.done[el.dataset.id]).length} of ${items.length} done`;
     $('#routeBox').classList.toggle('finished', finished);
   },
+  // The tips that come after a step. A boss step gets them as one block, "Fighting X:" in bold with a bullet per tip, the same
+  // as the fight tips in wayfinding.json; any other step keeps its light bulb.
+  afterTips(t, z) {
+    const list = t.notesAfter || [];
+    const boss = t.boss && /\{boss:([^}]+)\}/.exec(t.text);
+    if (!list.length || !boss) return list.map((n) => `💡 ${this.markup(n.text, z.act)}`);
+    return [`<b>Fighting ${esc(boss[1].split(',')[0].trim())}:</b>\n${list.map((n) => '• ' + this.markup(n.text, z.act)).join('\n')}`];
+  },
+  // A zone's tip: a leading "Pathing:" or "Fighting X:" is in bold
+  noteHtml(text, act) {
+    return this.markup(text, act).replace(/^((?:Pathing|Fighting [^:]+):)/, '<b>$1</b>');
+  },
   // Compact mode, on hovering the step: its picture, how to spot it, and tips (a boss also gets the zone's warnings)
   moreHtml(t, z) {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
     const tips = [
-      ...(z.travel && z.tasks[0]?.id === t.id ? [`🧭 ${this.markup(z.travel)}`] : []),
-      ...(t.near ? [`👀 ${this.markup(t.near)}`] : []),
-      ...Wayfinding.ways(t, z).map((w) => `🧭 ${w}`),
-      ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text)}`),
-      ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text)}`) : []),
+      ...(z.travel && z.tasks[0]?.id === t.id ? [`<b>Pathing:</b> ${this.markup(z.travel, z.act)}`] : []),
+      ...(t.near ? [`👀 ${this.markup(t.near, z.act)}`] : []),
+      ...Wayfinding.ways(t, z),
+      ...this.afterTips(t, z),
+      ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text, z.act)}`) : []),
     ].map((x) => `<span class="tn">${x}</span>`).join('');
     return pics || tips ? { hint: pics ? '📷 hover to see it' : '💡 hover for tips', html: `<span class="more">${tips}${pics}</span>` } : null;
   },
@@ -1091,10 +1152,13 @@ const Campaign = {
     Setup.draw();
     Wayfinding.draw();
     if (!t) {
-      const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
+      const way = nx?.travel ? `<span class="nxi"> · hover for the way</span><span class="more"><span class="tn"><b>Pathing:</b> ${this.markup(nx.travel, nx.act)}</span></span>` : '';
       const sleeping = this.steps(gi).filter((s) => this.snoozed[s.id] && !this.done[s.id]);
       const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
-      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}${zzz}</div>` : '';
+      // say how to get there (sail, Desert Map, Waypoint), not just where
+      const how = this.howTo(nx, z);
+      const go = how ? this.markup(how, z.act) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
+      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${go ? ` · ${go}` : ''}${way}${zzz}</div>` : '';
       const wk = el.querySelector('.nxwake'); if (wk) wk.onclick = (e) => { e.preventDefault(); sleeping.forEach((x) => delete this.snoozed[x.id]); this.save(); this.render(); };
       return;
     }
@@ -1140,8 +1204,8 @@ const Campaign = {
     const more = this.moreHtml(t, z);
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
       <span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
-      <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
-      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+      <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
+      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
       <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
       ${more ? more.html : ''}
@@ -1353,7 +1417,12 @@ const Wayfinding = {
       const keys = names(what);
       if (keys.length) return keys.some((k) => mine.includes(k));
       return /^the boss$/i.test(what) && bosses.length ? bosses.includes(t) : lead === t;
-    }).map(([what, how]) => Campaign.markup(what) + ': ' + Campaign.markup(how));
+    }).map(([what, how]) => {
+      // the label is in bold: "Pathing:" for the way to a place or boss, "Fighting X:" for a fight, other landmarks keep their name
+      const label = /^(the way through|the way up|the way on|the boss|finding\b.*|which way|where to look|getting across)$/i.test(what) ? 'Pathing'
+        : /^(to )?\{(loc|boss):[^}]+\}(,.*)?$/i.test(what) ? 'Pathing to ' + what.replace(/^to /i, '') : what;
+      return `<b>${Campaign.markup(label)}:</b>${how.startsWith('•') ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
+    });
   },
   // redrawn only when you change area, so the ones you opened stay open
   draw(force) {

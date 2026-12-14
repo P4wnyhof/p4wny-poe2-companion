@@ -516,7 +516,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Trail of locusts leads to Freythorn entrance. Crowbells leave blood trails that lead to boss. Signpost on road indicates way to Ogham Village."
+      "text": "Pathing: Trail of locusts leads to Freythorn entrance. Crowbells leave blood trails that lead to boss. Signpost on road indicates way to Ogham Village."
      }
     ],
     "tasks": [
@@ -607,7 +607,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Big altar's smoke tendrils point to the small altars — follow them"
+      "text": "Pathing: Big altar's smoke tendrils point to the small altars — follow them"
      }
     ],
     "tasks": [
@@ -1053,7 +1053,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Interact with the {item:Ancient Seal} door to open a shortcut — follow torches through to {loc:Halani Gates} faster."
+      "text": "Pathing: Interact with the {item:Ancient Seal} door to open a shortcut — follow torches through to {loc:Halani Gates} faster."
      }
     ],
     "tasks": [
@@ -1180,7 +1180,7 @@
      },
      {
       "type": "tip",
-      "text": "Follow ground cracks on the floor — they lead to the {loc:Lightless Passage} and the entrance to {loc:The Bone Pits}."
+      "text": "Pathing: Follow ground cracks on the floor — they lead to the {loc:Lightless Passage} and the entrance to {loc:The Bone Pits}."
      }
     ],
     "tasks": [
@@ -1794,7 +1794,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "~55k phys damage stuns before lightning fence phase"
+      "text": "Fighting Jamanra: ~55k phys damage stuns before lightning fence phase"
      }
     ],
     "tasks": [
@@ -1982,7 +1982,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Explorer camps now point you toward the next area, and the destination is revealed on your minimap"
+      "text": "Pathing: Explorer camps now point you toward the next area, and the destination is revealed on your minimap"
      }
     ],
     "tasks": [
@@ -2295,7 +2295,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Layout = squared U-shape, generators at opposite tips"
+      "text": "Pathing: Layout = squared U-shape, generators at opposite tips"
      }
     ],
     "tasks": [
@@ -2701,7 +2701,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Pass through bottleneck-with-checkpoint, then check the back corners"
+      "text": "Pathing: Pass through bottleneck-with-checkpoint, then check the back corners"
      }
     ],
     "tasks": [
@@ -2765,7 +2765,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Each floor is a triangle — far corner has 50% chance of being correct. Always check it first."
+      "text": "Pathing: Each floor is a triangle — far corner has 50% chance of being correct. Always check it first."
      }
     ],
     "tasks": [
@@ -2804,7 +2804,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Same layout as Drowned City. Follow the paved road — it leads to Viper"
+      "text": "Pathing: Same layout as Drowned City. Follow the paved road — it leads to Viper"
      }
     ],
     "tasks": [
@@ -2873,7 +2873,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Town crier chanting tells you the right direction. Edge of pyramid = boss."
+      "text": "Pathing: Town crier chanting tells you the right direction. Edge of pyramid = boss."
      }
     ],
     "tasks": [
@@ -3653,15 +3653,21 @@
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "Dead_Man's_Chest_screenshot.jpg",
-       "cap": "The Dead Man's Chest",
-       "page": "Kedge Bay"
-      }
+      "img": { "file": "local-kedge-bay-dead-mans-chest.webp", "cap": "The Dead Man's Chest, next to a checkpoint", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-kedge-bay-tidal-cay-rare",
+      "worth": false,
+      "why": "No guaranteed drops",
+      "optional": true,
+      "text": "Kill the rare {boss:Bloated Anchorman} in {loc:Tidal Cay}",
+      "near": "An arena on a small peninsula at the outer shoreline, marked on the map. It comes with Searot Ensnarers and Searot Skeletons",
+      "img": { "file": "local-kedge-bay-tidal-cay-rare.webp", "cap": "The rare Bloated Anchorman at Tidal Cay", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kedge-bay-enter-journeys-end",
-      "text": "Enter {loc:Journey's End}"
+      "text": "Enter {loc:Journey's End}",
+      "img": { "file": "local-kedge-bay-journeys-end-entrance.webp", "cap": "The entrance to Journey's End", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3676,46 +3682,69 @@
     "tasks": [
      {
       "id": "act4-journeys-end-talk-tujen",
-      "text": "Talk to {npc:Tujen}"
+      "text": "Talk to {npc:Tujen}",
+      "img": { "file": "local-journeys-end-tujen.webp", "cap": "Tujen, at the stone pillars in Journey's End", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-journeys-end-kill-harlin",
       "text": "Kill {boss:Captain Harlin}, loot {item:Verisium}",
+      "img": { "file": "local-journeys-end-harlin.webp", "cap": "Captain Harlin, on his throne", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
      {
       "id": "act4-journeys-end-talk-freya",
-      "text": "Teleport to start, talk to {npc:Freya Hartlin}"
+      "text": "Teleport to start, talk to {npc:Freya Hartlin}",
+      "img": [
+       { "file": "local-journeys-end-portal.webp", "cap": "The Portal that takes you back to the start", "credit": "in-game screenshot" },
+       { "file": "local-journeys-end-freya.webp", "cap": "Freya Hartlin, between the stone pillars at the start", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-journeys-end-dannig-spikes",
       "at": "kingsmarch",
       "needs": ["act4-journeys-end-kill-harlin"],
-      "text": "Town → {npc:Dannig} → {item:Verisium Spikes}"
+      "text": "Town → {npc:Dannig} → {item:Verisium Spikes}",
+      "img": [
+       { "file": "local-journeys-end-dannig.webp", "cap": "Dannig, at the Salvage Bench", "credit": "in-game screenshot" },
+       { "file": "local-journeys-end-verisium-spikes.webp", "cap": "The Verisium Spikes, the quest reward", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-journeys-end-return-freya",
-      "text": "Back to {loc:Journey's End} → {npc:Freya}"
+      "text": "Back to {loc:Journey's End} → Talk to {npc:Freya} → Use the {item:Verisium Spikes} on the statues",
+      "img": { "file": "local-journeys-end-freya-return.webp", "cap": "Freya Hartlin and Tujen at the stone pillars", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-journeys-end-kill-omniphobia",
       "needs": ["act4-journeys-end-dannig-spikes"],
-      "log": [{ "recv": "2 Passive Skill Points", "zone": "Journey's End" }],
-      "text": "Totem → kill {boss:Omniphobia}",
+      "text": "Defeat {boss:Omniphobia}",
+      "img": { "file": "local-journeys-end-omniphobia.webp", "cap": "Omniphobia, appearing in a burst of shards", "credit": "in-game screenshot" },
       "required": true,
-      "boss": true,
-      "rewards": [
-       {
-        "text": "+2 Skill Points",
-        "kind": "perm"
-       }
-      ]
+      "boss": true
      },
      {
       "id": "act4-journeys-end-tujen-reward",
       "at": "kingsmarch",
-      "text": "Talk to {npc:Tujen} in town for reward"
+      "log": [
+       { "recv": "2 Passive Skill Points", "zone": "Kingsmarch" },
+       { "recv": "2 Weapon Set Passive Skill Points", "zone": "Kingsmarch" }
+      ],
+      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Tujen} to receive rewards, including the {item:Mist-shrouded Tome} (right-click it for +2 Weapon Set skill points)",
+      "rewards": [
+       { "text": "+2 Skill Points", "kind": "perm" },
+       { "text": "+2 Weapon Set Skill Points (Mist-shrouded Tome)", "kind": "perm" }
+      ],
+      "img": [
+       { "file": "local-journeys-end-tujen-reward.webp", "cap": "Tujen, in Kingsmarch", "credit": "in-game screenshot" },
+       { "file": "local-journeys-end-mist-shrouded-tome.webp", "cap": "The Mist-shrouded Tome: right-click it for 2 Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
+      ]     },
+     {
+      "id": "act4-journeys-end-sail-arastas",
+      "at": "kingsmarch",
+      "log": [{ "reached": "arastas" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Arastas}",
+      "img": { "file": "local-arastas-sailing-map.webp", "cap": "Arastas on the sailing map: \"Travel to Arastas\" (monster level 52)", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3752,25 +3781,28 @@
     "tasks": [
      {
       "id": "act4-arastas-lorandis",
-      "text": "{npc:Missionari Lorandis} → follow → destroy shield",
-      "required": true
+      "text": "Talk to {npc:Missionary Lorandis} → Follow him → On the way out destroy the shield by hitting it",
+      "required": true,
+      "img": [
+       { "file": "local-arastas-lorandis.webp", "cap": "Missionary Lorandis, by the door at the start of Arastas", "credit": "in-game screenshot" },
+       { "file": "local-arastas-outside-chapel.webp", "cap": "On the chapel steps, after talking to Lorandis", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-arastas-bells",
       "worth": true,
-      "why": "Regal Orbs, a valuable currency",
+      "why": "Exalted and Regal Orbs, valuable currency",
       "text": "{item:Evening/Morning Bells}",
       "optional": true,
       "rewards": [
-       {
-        "text": "3 Regals each",
-        "kind": "currency"
-       }
-      ]
+       { "text": "Evening Bell: 3 Exalted", "kind": "currency" },
+       { "text": "Morning Bell: 3 Regals", "kind": "currency" }
+      ],
+      "img": { "file": "local-arastas-evening-bell.webp", "cap": "The Evening Bell, with a checkpoint on the steps below", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-arastas-kill-torvian",
-      "text": "Kill {boss:Torvian} → enter {loc:Excavation}",
+      "text": "Fight your way through the city → Kill {boss:Torvian} → Enter {loc:Excavation}",
       "required": true,
       "boss": true,
       "rewards": [
@@ -3779,15 +3811,15 @@
         "kind": "gem"
        }
       ],
-      "img": {
-       "file": "Torvian,_Hand_of_the_Saviour.jpg",
-       "cap": "Torvian, Hand of the Saviour",
-       "page": "Torvian, Hand of the Saviour"
-      }
+      "img": [
+       { "file": "Torvian,_Hand_of_the_Saviour.jpg", "cap": "Torvian, Hand of the Saviour", "page": "Torvian, Hand of the Saviour" },
+       { "file": "local-arastas-excavation-gate.webp", "cap": "The gate into The Excavation", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-arastas-enter-excavation",
-      "text": "Enter {loc:The Excavation}"
+      "text": "Enter {loc:The Excavation}",
+      "img": { "file": "local-arastas-excavation-gate.webp", "cap": "The gate into The Excavation", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3799,17 +3831,36 @@
     "tasks": [
      {
       "id": "act4-excavation-kill-benedictus",
-      "text": "Kill {boss:Benedictus}",
+      "text": "Find and kill {boss:Benedictus}",
+      "img": { "file": "local-excavation-benedictus.webp", "cap": "Benedictus", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
      {
+      "id": "act4-excavation-stone-gateway",
+      "text": "Continue past the arena through the stone gateway",
+      "img": { "file": "local-excavation-past-arena.webp", "cap": "The way on, past the arena", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-excavation-talk-hooded-one",
-      "text": "Talk to {npc:Hooded One}"
+      "text": "Talk to {npc:Hooded One}",
+      "img": { "file": "local-excavation-hooded-one.webp", "cap": "The Hooded One", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-excavation-hooded-one-kingsmarch",
+      "at": "kingsmarch",
+      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Hooded One}",
+      "img": { "file": "local-kingsmarch-hooded-one.webp", "cap": "The Hooded One, in Kingsmarch", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-excavation-sail-ngakanu",
-      "text": "Sail to {loc:Ngakanu}"
+      "at": "kingsmarch",
+      "log": [{ "reached": "ngakanu" }],
+      "text": "Talk to {npc:Rhodri} on the ship and sail to {loc:Ngakanu}",
+      "img": [
+       { "file": "local-kingsmarch-rhodri-ship.webp", "cap": "Rhodri, on the ship", "credit": "in-game screenshot" },
+       { "file": "local-ngakanu-sailing-map.webp", "cap": "Ngakanu on the sailing map: \"Pursue Tavakai to Ngakanu\" (monster level 53)", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": []

@@ -192,13 +192,13 @@
     ],
     "singing-caverns": [
       ["The boss", "Follow the singing to find her. The cave wraps around a lake. Follow either wall to the side across from the entrance."],
-      ["The fight", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
+      ["Fighting Diamora", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
       ["Her song", "Below 60% life she sings a wide beam that slowly turns you to stone. Step out of it, and watch for the small monsters it spawns.", ["act4-singing-caverns-kill-diamora"]]
     ],
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
       ["The Corpse Nest", "There's a checkpoint next to it.", ["act4-shrike-impaled-karui"]],
-      ["The fight", "Its hits are physical (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
+      ["Fighting the Scourge of the Skies", "Its hits are physical (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
       ["The small ones", "Small plaguelings burst out of its chest and chase you. Kill them or keep moving.", ["act4-shrike-kill-scourge"]]
     ],
     "abandoned-prison": [
@@ -213,7 +213,7 @@
     ],
     "volcanic-warrens": [
       ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."],
-      ["The fight", "He hits with Physical and Lightning damage, so Lightning Resistance helps. Step sideways when he raises his club overhead, leave the spot when a thrown corpse flashes red, and move aside after the first of his three ground slams. When he stomps toward you, stay out of his path. At 80% life he eats sulphite: the stomps leave eruptions, he spits a cone of it (sidestep) and leaves puddles (move off them). Fighting near the edge of the room keeps the puddles out of your way.", ["act4-volcanic-warrens-kill-krutog"]]
+      ["Fighting Krutog", "• Club raised overhead, or a thrown corpse flashing red: step aside or leave the spot.\n• Three ground slams: move aside after the first.\nAt 80% life his stomps leave eruptions and puddles: move off them, sidestep the spit cone, and fight near the room's edge.\nRecommended Resistances: {res:lightning ~40–50%}", ["act4-volcanic-warrens-kill-krutog"]]
     ],
     "eye-of-hinekora": [
       ["Hidden chest", "Behind the waterfall.", ["act4-eye-of-hinekora-waterfall-chest"]],
@@ -227,14 +227,20 @@
       ["To {loc:Journey's End}", "Follow the main coast path away from the ship. Side inlets are optional fights."]
     ],
     "journeys-end": [
-      ["The way through", "Keep heading to the far end. The side shipwrecks are only for loot."]
+      ["The way through", "Keep heading to the far end. The side shipwrecks are only for loot."],
+      ["Finding him", "He waits at the Captain's Chair, a wooden throne in an isolated spot. The layout is random, so explore each side until you find it.", ["act4-journeys-end-kill-harlin"]],
+      ["Fighting Captain Harlin", "• Roll or sidestep his anchor slams and tidal wave. After a close-range slam he pauses: free hit.\n• The undead crew is a distraction: use an area attack.\n• At 80% life, dodge the cannons when the ship's wheel spins, and stay out of the circle where the huge anchor falls.\nRecommended Resistances: {res:cold ~40–50%}", ["act4-journeys-end-kill-harlin"]],
+      ["Fighting Omniphobia", "• Waves of monsters come first. Defeat them and the boss appears.\n• Touching the Fracturing Mirrors spawns more monsters.\n• It is a large boss with an axe.", ["act4-journeys-end-kill-omniphobia"]]
     ],
     "arastas": [
       ["Evening Bell", "From the start, follow the upper wall along the ridge to a checkpoint. The bell is near it.", ["act4-arastas-bells"]],
-      ["Morning Bell", "Roughly straight across the ridge from the Evening Bell.", ["act4-arastas-bells"]]
+      ["Morning Bell", "Roughly straight across the ridge from the Evening Bell.", ["act4-arastas-bells"]],
+      ["Finding Torvian", "Fight through the streets until you reach the cliff where insect-type monsters start spawning.\nFrom there, follow the outer edge. The rest of the zone is a long path.", ["act4-arastas-kill-torvian"]],
+      ["Fighting Torvian", "• Up close his axe combo ends in a ground slam: get behind him, roll out of the slam.\n• He leaps when you are far: leave the landing spot, hit him as he gets up.\n• Priests buff him: bait his rock throw onto a priest's platform to break the buff.\n• At 25% life a Holy Tornado burns: wait for him to come out.\nRecommended Resistances: {res:fire ~40–50%}\nBoss Resistances: none", ["act4-arastas-kill-torvian"]]
     ],
     "the-excavation": [
-      ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."]
+      ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."],
+      ["Fighting Benedictus", "• Earth pillars: stay away. If they are destroyed next to you, they explode.\n• Boulders fly in straight lines: sidestep or roll. Hit him while he channels a spell.\n• At 75% life he builds a maze of rock: go to the centre, then leave through the gaps before it blows up.\nRecommended Resistances: {res:lightning ~40–50%}\nBoss Resistances: {res:lightning 90%} (use another damage type)", ["act4-excavation-kill-benedictus"]]
     ],
     "ngakanu": [
       ["To the village", "Go through the first big building and out through a gap in the fence."],
