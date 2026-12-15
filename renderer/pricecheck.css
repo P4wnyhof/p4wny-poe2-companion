@@ -87,3 +87,4 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #tip .tk i { display: inline-block; width: 12px; height: 9px; vertical-align: -1px; background: #4a37148c; box-shadow: inset 3px 0 0 var(--gold2); }
 #pin { -webkit-app-region: no-drag; padding: 3px 8px; }
 #pin.on { background: #5a4220; border-color: var(--gold); }
+.opts select { background: #120f0b; color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; font: inherit; }

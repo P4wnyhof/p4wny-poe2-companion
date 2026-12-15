@@ -11,7 +11,7 @@ const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageS
 const UNIQUE_TYPES = { weapon: 'UniqueWeapons', armour: 'UniqueArmours', accessory: 'UniqueAccessories', flask: 'UniqueFlasks', jewel: 'UniqueJewels', sanctum: 'UniqueSanctumRelics', map: 'UniqueTablets' };
 
 const PC = {
-  S: {}, idx: null, stats: null, item: null, filters: [], unmatched: [], opts: {}, last: null, seq: 0,
+  S: {}, idx: null, stats: null, item: null, filters: [], unmatched: [], opts: {}, last: null, seq: 0, cache: new Map(), soonT: null,
   cur: null, // { byName: Map(name → value in primary unit), primary, secondary, rate2, icons: Map(tradeId → {text, img}) }
 
   async init() {
@@ -20,9 +20,9 @@ const PC = {
     $('#pin').onclick = () => this.pin(!$('#pin').classList.contains('on'));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.close();
-      if (e.key === 'Enter' && !e.target.closest('button')) this.search();
+      if (e.key === 'Enter' && !e.target.closest('button')) this.search(true);
     });
-    $('#go').onclick = () => this.search();
+    $('#go').onclick = () => this.search(true);
     $('#site').onclick = () => this.last?.url && window.api.priceSite(this.last.url);
     $('#bell').onclick = () => { $('#alertBox').classList.toggle('hidden'); $('#alMsg').textContent = ''; $('#alMsg').classList.remove('err'); };
     $('#alNo').onclick = () => $('#alertBox').classList.add('hidden');
@@ -39,6 +39,23 @@ const PC = {
     window.api.pricePin(on);
   },
   close() { this.pin(false); window.api.priceHide(); },
+
+  // A magic item is copied as "Lazuli Ring of the Goliath": the trade site only knows the base, "Lazuli Ring". Find the
+  // longest known base inside the name (the trade site's own item list)
+  async fixMagicBase(it) {
+    if (it.rarity !== 'Magic' || !it.base) return;
+    if (!this.baseNames) {
+      const r = await window.api.priceData('items');
+      if (!r.ok) return;
+      this.baseNames = new Set();
+      for (const g of r.data.result || []) if (['accessory', 'armour', 'weapon', 'flask', 'jewel'].includes(g.id)) for (const e of g.entries || []) if (e.type) this.baseNames.add(e.type);
+    }
+    if (this.baseNames.has(it.base)) return;
+    const padded = ' ' + it.base + ' ';
+    let best = '';
+    for (const b of this.baseNames) if (b.length > best.length && padded.includes(' ' + b + ' ')) best = b;
+    if (best) { it.magicName = it.base; it.base = best; }
+  },
 
   async ensureStats() {
     if (this.idx) return true;
@@ -60,6 +77,7 @@ const PC = {
     this.gemCard(it);
     this.status('Reading the item…');
     if (!(await this.ensureStats()) || seq !== this.seq) return;
+    await this.fixMagicBase(it); if (seq !== this.seq) return;
     const f = ItemParse.filters(it, this.idx, this.stats);
     this.filters = f.filters; this.unmatched = f.unmatched;
     const gear = /^(armour|accessory|weapon|jewel|flask)/.test(it.category);
@@ -69,7 +87,7 @@ const PC = {
     this.ninjaPrice(it);
     if (it.cls === 'Skill Gems' || it.cls === 'Meta Gems') { this.status('Skill gems are rarely traded — press Search to check prices anyway.'); return; }
     if (it.unidentified && it.rarity !== 'Unique') { this.status('Unidentified rare/magic items can only be priced by base. Searching the base…'); }
-    this.search();
+    this.searchSoon();
   },
 
   // skill / support gems: one click to what players link with them on poe.ninja
@@ -92,12 +110,16 @@ const PC = {
     $('#opts').innerHTML = [
       gear && it.base && it.rarity !== 'Unique' ? opt('useBase', 'Base: ' + it.base, o.useBase) : '',
       gear && it.ilvl && it.rarity !== 'Unique' ? opt('useIlvl', 'Item level ≥ ' + it.ilvl, o.useIlvl) : '',
-      it.rarity === 'Unique' ? opt('corrupted', it.corrupted ? 'Only corrupted' : 'Only not corrupted', o.corrupted != null) : ''
+      it.rarity === 'Unique' ? opt('corrupted', it.corrupted ? 'Only corrupted' : 'Only not corrupted', o.corrupted != null) : '',
+      // the rarity to search for; by default the item's own
+      gear ? `<label>Rarity <select data-r="1">${[['', 'Same as item' + (it.rarity ? ' (' + it.rarity + ')' : '')], ['any', 'Any'], ['normal', 'Normal'], ['magic', 'Magic'], ['rare', 'Rare'], ['unique', 'Unique'], ['nonunique', 'Not unique']]
+        .map(([v, t]) => `<option value="${v}" ${(o.rarity || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''
     ].join('');
     $('#opts').querySelectorAll('input').forEach((c) => (c.onchange = () => {
       const k = c.dataset.o;
       if (k === 'corrupted') o.corrupted = c.checked ? it.corrupted : null; else o[k] = c.checked;
     }));
+    $('#opts').querySelectorAll('select[data-r]').forEach((s) => (s.onchange = () => { o.rarity = s.value; }));
     $('#mods').innerHTML = this.filters.length ? this.filters.map((f, i) => `
       <div class="mod ${f.on ? '' : 'off'}" data-i="${i}">
         <input type="checkbox" ${f.on ? 'checked' : ''}>
@@ -126,12 +148,21 @@ const PC = {
     set('Alert started — you will get a notification when a new one is listed. Manage alerts in the app: Prices → Alerts.');
   },
 
-  async search() {
+  // A search when an item arrives starts a moment later, so checking several items quickly sends one search, for the last.
+  // The same search again within 3 minutes shows the earlier answer. Pressing Search always asks again.
+  searchSoon() {
+    clearTimeout(this.soonT); const seq = this.seq;
+    this.status('Reading the item…');
+    this.soonT = setTimeout(() => { if (seq === this.seq) this.search(false); }, 700);
+  },
+  async search(force) {
     if (!this.item) return;
     const seq = this.seq, q = ItemParse.query(this.item, this.filters, this.opts);
     this.looked = this.filters.filter((f) => f.on).map((f) => ({ text: f.text, tag: f.tag, equip: f.equip })); // what this search asked for, to mark in the hover cards
     $('#go').disabled = true; this.status('Asking the trade site…');
-    const r = await window.api.priceSearch(q);
+    const key = JSON.stringify(q), hit = this.cache.get(key);
+    const r = !force && hit && Date.now() - hit.at < 180e3 ? hit.r : await window.api.priceSearch(q);
+    if (r.ok && r !== hit?.r) { this.cache.set(key, { r, at: Date.now() }); if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value); }
     $('#go').disabled = false;
     if (seq !== this.seq) return;
     if (!r.ok) { this.status(r.error + (r.limited ? '' : ''), true); if (r.limited) this.retryIn(r.limited); return; }
@@ -191,7 +222,7 @@ const PC = {
     const mine = () => {
       if (!me) return null;
       const by = (t) => me.mods.filter((m) => (t === 'explicit' ? m.tag === 'explicit' || m.tag === 'crafted' : m.tag === t)).map((m) => m.line), D = ItemParse.dps(me);
-      return { who: 'mine', label: 'Your item', name: me.name, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
+      return { who: 'mine', label: 'Your item', name: me.name || me.magicName, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
         props: [me.quality ? { name: 'Quality', value: '+' + me.quality + '%' } : null, me.gemLevel ? { name: 'Level', value: String(me.gemLevel) } : null].filter(Boolean),
         enchant: by('enchant'), implicit: by('implicit'), rune: by('rune'), fractured: by('fractured'), explicit: by('explicit'), desecrated: by('desecrated'),
         extra: [me.ilvl ? 'Item level ' + me.ilvl : '', D ? D.total + ' total DPS' : ''].filter(Boolean).join(' · '), corrupted: me.corrupted, unidentified: me.unidentified };

@@ -244,7 +244,19 @@
     ],
     "ngakanu": [
       ["To the village", "Go through the first big building and out through a gap in the fence."],
-      ["To the Heart of the Tribe", "Follow the village's outside wall. The huts in the middle are mostly optional.", ["act4-ngakanu-navigate-maze"]]
+      ["To the Heart of the Tribe", "Follow the village's outside wall. The huts in the middle are mostly optional.", ["act4-ngakanu-navigate-maze"]],
+      ["Finding Tavakai", "He waits inside the Heart of the Tribe, the area you enter at the end of the maze.", ["act4-ngakanu-kill-tavaki"]],
+      ["Fighting Tavakai", "• At 50% life he heals and runs to a round arena of statues.\n• His axe flashes red before a grappling hook pulls you in: roll as it flashes.\n• Most of his attacks come out in front: fight at his side or behind him.\n• In the later phases, stay out of the ground effects and dash away from the blood spikes.\nRecommended Resistances: {res:fire ~75%} {res:cold ~75%} {res:lightning ~75%}", ["act4-ngakanu-kill-tavaki"]]
+    ],
+    "the-cisterns": [
+      ["Pathing", "Keep going through the Cisterns. Once you see rats, you are on the right path.", ["act5-cisterns-find-blockage"]],
+      ["Fighting The Vermin Lord", "• Stay close to it. If you stay away, the rat swarm deals high damage over time.", ["act5-cisterns-find-blockage"]]
+    ],
+    "estate-of-the-high-templar": [
+      ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.\n• He also powers up and stomps the ground, causing a big blast under him: stay far away when he does.", ["act5-estate-siro"]]
+    ],
+    "the-square-of-the-saviour": [
+      ["Fighting Lumerius", "• Big physical area damage.\n• Second phase: he refills his health, transforming, and uses many different pattern-based area attacks: look at the floor and where he points his arms for cues.", ["act5-square-lumerius"]]
     ]
   }
 }

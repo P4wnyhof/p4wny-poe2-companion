@@ -3869,6 +3869,7 @@
     "id": "ngakanu",
     "name": "Ngakanu",
     "level": "51",
+    "also": ["Heart of the Tribe"],
     "tasks": [
      {
       "id": "act4-ngakanu-mad-butcher",
@@ -3885,17 +3886,56 @@
      },
      {
       "id": "act4-ngakanu-navigate-maze",
-      "text": "Navigate maze → {loc:Heart of the Tribe}"
+      "text": "Navigate maze → {loc:Heart of the Tribe}",
+      "img": { "file": "local-ngakanu-heart-of-tribe.webp", "cap": "The entrance to the Heart of the Tribe", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-ngakanu-save-kaimana",
+      "text": "Save {npc:Kaimana}",
+      "near": "Optional. We found her in Ngakanu and could save her. We think she may belong to the Conquerors of Wraeclast league (troops you can hire), but we have not confirmed that",
+      "optional": true,
+      "img": { "file": "local-ngakanu-kaimana.webp", "cap": "Kaimana", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-ngakanu-kill-tavaki",
-      "text": "Kill {boss:Tavaki}",
+      "text": "Defeat {boss:Tavakai} (3 phases)",
+      "img": [
+       { "file": "local-ngakanu-tavakai.webp", "cap": "Tavakai", "credit": "in-game screenshot" },
+       { "file": "local-ngakanu-tavakai-phase2.webp", "cap": "Tavakai in the second phase", "credit": "in-game screenshot" },
+       { "file": "local-ngakanu-tavakai-phase3.webp", "cap": "Tavakai in the third phase", "credit": "in-game screenshot" }
+      ],
       "required": true,
       "boss": true
      },
      {
+      "id": "act4-ngakanu-talk-tavakai",
+      "text": "Talk to {npc:Tavakai}",
+      "img": { "file": "local-ngakanu-talk-tavakai.webp", "cap": "Tavakai, after the fight", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-ngakanu-hooded-one-kingsmarch",
+      "at": "kingsmarch",
+      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Hooded One}",
+      "img": { "file": "local-ngakanu-hooded-one-kingsmarch.webp", "cap": "The Hooded One, in Kingsmarch", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-ngakanu-talk-asala-kingsmarch",
+      "at": "kingsmarch",
+      "text": "Talk to {npc:Sekhema Asala}",
+      "img": { "file": "local-ngakanu-asala-kingsmarch.webp", "cap": "Sekhema Asala, in Kingsmarch", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-ngakanu-tp-rhodri",
-      "text": "Teleport to town → {npc:Rhodri} → sail to final"
+      "at": "kingsmarch",
+      "text": "Talk to {npc:Kaimana} and {npc:Tavakai} on the ship",
+      "img": { "file": "local-ngakanu-ship-kaimana-tavakai.webp", "cap": "Kaimana and Tavakai, on the ship", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-ngakanu-sail-oriath",
+      "at": "kingsmarch",
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Oriath}",
+      "near": "Oriath leads on to the next act. The quest list also shows \"Tribal Medicine: Travel to Whakapanu Island\", a side quest we think is optional",
+      "img": { "file": "local-ngakanu-makoru-oriath.webp", "cap": "Makoru on the ship. The quest list: \"Speak to Makoru to set sail to Oriath\"", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3943,7 +3983,589 @@
    "{b:Bosses shown so far:} a giant Rat King in the sewers, priests of the Twilight Order, the Blight, Armando the Showman",
    "{b:Goal:} stop the Twilight Order and the Beast"
   ],
-  "zones": []
+  "zones": [
+   {
+    "id": "oriath-harbour",
+    "name": "Oriath Harbour",
+    "level": "54",
+    "tasks": [
+     {
+      "id": "act5-oriath-harbour-talk-makoru",
+      "text": "Talk to {npc:Makoru}",
+      "img": { "file": "local-oriath-makoru.webp", "cap": "Makoru, on the ship in Oriath Harbour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-oriath-harbour-talk-hooded-one",
+      "text": "Talk to {npc:Hooded One}",
+      "img": { "file": "local-oriath-hooded-one.webp", "cap": "The Hooded One, in Oriath Harbour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-oriath-harbour-talk-stranded-man",
+      "text": "Talk to the {npc:Stranded Man} ({npc:Cedrus})",
+      "img": { "file": "local-oriath-stranded-man.webp", "cap": "The Stranded Man (Cedrus), in Oriath Harbour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-oriath-harbour-locked-trunk",
+      "text": "Look at the {b:Locked Trunk} on the ship",
+      "optional": true,
+      "near": "On the ship, on your way to The Hideaway with Cedrus. It is locked and we don't know yet how to open it",
+      "img": { "file": "local-oriath-locked-trunk.webp", "cap": "The Locked Trunk on the ship", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-oriath-harbour-odyg",
+      "text": "Defeat {boss:Odyg, the Watch Sergeant}",
+      "near": "He stops you and Cedrus on the way to The Hideaway (\"Neither leave here alive!\"). We think you have to kill him to continue, but we are not sure",
+      "img": { "file": "local-oriath-odyg.webp", "cap": "Odyg, the Watch Sergeant, with his guards", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-oriath-harbour-hideaway",
+      "log": [{ "reached": "the-hideaway" }],
+      "text": "Find {loc:The Hideaway} with {npc:Cedrus}",
+      "near": "Just past where you fight Odyg. Cedrus says: \"The hideaway's just up ahead. Let's get inside.\"",
+      "img": { "file": "local-oriath-hideaway.webp", "cap": "The door to The Hideaway", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-hideaway",
+    "name": "The Hideaway",
+    "level": "60",
+    "tags": ["town"],
+    "tasks": [
+     {
+      "id": "act5-hideaway-talk-cedrus",
+      "log": [{ "who": "Cedrus", "say": "El! It's me" }],
+      "text": "Talk to {npc:Cedrus}",
+      "img": { "file": "local-hideaway-cedrus.webp", "cap": "Cedrus, inside The Hideaway", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-talk-hooded-one",
+      "text": "Talk to {npc:Hooded One}"
+     },
+     {
+      "id": "act5-hideaway-talk-elwynian",
+      "text": "Talk to {npc:Elwynian}",
+      "img": { "file": "local-hideaway-elwynian.webp", "cap": "Elwynian, inside The Hideaway", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-enter-slums",
+      "text": "Enter {loc:Slums of Theopolis}",
+      "near": "Go through The Hideaway to the exit at the back. Cedrus says: \"You can reach the Slums from out the back.\"",
+      "img": { "file": "local-hideaway-slums-exit.webp", "cap": "The way out of The Hideaway to the Slums of Theopolis", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "slums-of-theopolis",
+    "name": "Slums of Theopolis",
+    "level": "54",
+    "tasks": [
+     {
+      "id": "act5-slums-constance",
+      "text": "Defeat {boss:Constance, Disgraced Nun} (rare)",
+      "optional": true,
+      "near": "A rare monster found in the Slums. Her health bar shows: Cold Resistant, Explodes Nearby Corpses, Resonating Relic",
+      "img": [
+       { "file": "local-slums-constance-bar.webp", "cap": "Constance, Disgraced Nun: her health bar and modifiers", "credit": "in-game screenshot" },
+       { "file": "local-slums-constance.webp", "cap": "Fighting Constance in the Slums", "credit": "in-game screenshot" }
+      ],
+      "boss": true
+     },
+     {
+      "id": "act5-slums-ursea",
+      "text": "Defeat {boss:Ursea, Matron of the Slumborn}",
+      "near": "{b:Location:} Orphanage\n{b:Drops:} Gear, Uncut Support Gem, Greater Jeweller's Orb (unverified)\n{b:Abilities:} Seems mostly physical damage, can spawn \"children\"",
+      "img": { "file": "local-slums-ursea.webp", "cap": "Ursea, Matron of the Slumborn, in the orphanage", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-slums-find-cisterns",
+      "log": [{ "reached": "the-cisterns" }],
+      "text": "Find the entrance to the {loc:Cisterns}",
+      "near": "Soon after defeating Ursea. A Checkpoint stands next to it",
+      "img": { "file": "local-slums-cisterns.webp", "cap": "The entrance to the Cisterns, with a Checkpoint beside it", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-cisterns",
+    "name": "The Cisterns",
+    "level": "55",
+    "tasks": [
+     {
+      "id": "act5-cisterns-mimic",
+      "text": "Defeat the {boss:Ravenous Mimic} (rare)",
+      "optional": true,
+      "near": "{b:Location:} Obscure Filth, in the Cisterns",
+      "img": { "file": "local-cisterns-mimic.webp", "cap": "The Ravenous Mimic, at Obscure Filth", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-cisterns-find-blockage",
+      "text": "Search the {loc:Cisterns} for the cause of the blockage and defeat {boss:The Vermin Lord}",
+      "img": { "file": "local-cisterns-vermin-lord.webp", "cap": "The Vermin Lord", "credit": "in-game screenshot" },
+      "required": true,
+      "boss": true
+     },
+     {
+      "id": "act5-cisterns-exit-plaza",
+      "log": [{ "reached": "plaza-of-patrons" }],
+      "text": "Exit through the ladder to the {loc:Plaza of Patrons}",
+      "img": { "file": "local-cisterns-ladder.webp", "cap": "The ladder up to the Plaza of Patrons", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "plaza-of-patrons",
+    "name": "Plaza of Patrons",
+    "level": "55",
+    "tasks": [
+     {
+      "id": "act5-plaza-waypoint",
+      "text": "Take the {item:Waypoint} as you come out of the ladder"
+     },
+     {
+      "id": "act5-hideaway-talk-elwynian-again",
+      "at": "the-hideaway",
+      "log": [{ "who": "Elwynian", "say": "You have my thanks", "maybe": true }, { "recv": "5% increased Maximum Life", "zone": "The Hideaway" }],
+      "text": "Teleport back to {loc:The Hideaway} and talk to {npc:Elwynian}",
+      "near": "He gives you the {item:Mysterious Vial}: right-click it to drink it",
+      "rewards": [
+       {
+        "text": "+5% Max Life",
+        "kind": "perm"
+       }
+      ],
+      "img": [
+       { "file": "local-hideaway-elwynian-again.webp", "cap": "Elwynian, back in The Hideaway", "credit": "in-game screenshot" },
+       { "file": "local-hideaway-mysterious-vial.webp", "cap": "The Mysterious Vial: grants 5% increased Maximum Life", "credit": "in-game screenshot" }
+      ]
+     },
+     {
+      "id": "act5-plaza-tp-back",
+      "at": "the-hideaway",
+      "text": "Teleport back to {loc:Plaza of Patrons}"
+     },
+     {
+      "id": "act5-plaza-summon-cedrus",
+      "log": [{ "who": "Cedrus", "say": "Ahh... the Grand Arena", "maybe": true }],
+      "text": "Summon and talk to {npc:Cedrus} near the entrance to {loc:The Grand Arena}",
+      "img": { "file": "local-plaza-summon-cedrus.webp", "cap": "Summon Cedrus, by the gate to The Grand Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-plaza-enter-grand-arena",
+      "text": "Enter {loc:The Grand Arena}"
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-grand-arena",
+    "name": "The Grand Arena",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-arena-cassius",
+      "text": "Talk to {npc:Cassius, the Wounded} and take items off him",
+      "optional": true,
+      "img": { "file": "local-arena-cassius.webp", "cap": "Cassius, the Wounded, in The Grand Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-arena-find-arena",
+      "text": "Find and enter the {loc:Arena}",
+      "img": { "file": "local-arena-entrance.webp", "cap": "The way into the Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-arena-kill-thrax",
+      "text": "Defeat {boss:Thrax, Cyclops of Trarthus}",
+      "img": { "file": "local-arena-thrax.webp", "cap": "Thrax, Cyclops of Trarthus, in the Arena", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-arena-loot-veronica",
+      "text": "Loot {item:Veronica}, {npc:Cedrus}'s blade, and return to {loc:The Hideaway}",
+      "img": { "file": "local-arena-veronica.webp", "cap": "Veronica, on the ground in the Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-talk-cedrus-blade",
+      "at": "the-hideaway",
+      "log": [{ "who": "Cedrus", "say": "Oh, how I've missed you, Veronica" }],
+      "text": "Talk to {npc:Cedrus}",
+      "img": { "file": "local-hideaway-cedrus-veronica.webp", "cap": "Cedrus, in The Hideaway", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-cedrus-book",
+      "at": "the-hideaway",
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "The Hideaway" }],
+      "text": "Talk again to {npc:Cedrus} to receive the {item:Book of Specialisation}",
+      "near": "Right-click the book to gain the points",
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
+      "img": { "file": "local-hideaway-book-specialisation.webp", "cap": "The Book of Specialisation: grants two Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-arena-tp-plaza",
+      "at": "the-hideaway",
+      "text": "Teleport back to {loc:Plaza of Patrons}"
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "plaza-of-patrons-2",
+    "name": "Plaza of Patrons",
+    "level": "55",
+    "tasks": [
+     {
+      "id": "act5-plaza2-find-pantheon",
+      "log": [{ "reached": "eternal-pantheon" }],
+      "text": "Find the entrance to the {loc:Eternal Pantheon}",
+      "img": { "file": "local-plaza-pantheon-entrance.webp", "cap": "The entrance to the Eternal Pantheon, next to a Checkpoint", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "eternal-pantheon",
+    "name": "Eternal Pantheon",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-pantheon-summon-follow",
+      "log": [{ "who": "The Hooded One", "say": "I can feel his presence within", "maybe": true }],
+      "text": "Find the {loc:Temple of Innocence}: summon and follow {npc:Cedrus} and {npc:Hooded One} near the entrance",
+      "img": { "file": "local-pantheon-summon.webp", "cap": "Summon Cedrus and Hooded One, near the entrance to the Eternal Pantheon", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-pantheon-speak-innocence",
+      "log": [{ "who": "Innocence", "say": "You came... You heard me" }],
+      "text": "Speak with {npc:Innocence}",
+      "img": { "file": "local-pantheon-innocence.webp", "cap": "Innocence, in the Temple of Innocence", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-pantheon-find-tombs",
+      "log": [{ "reached": "the-hallowed-tombs" }],
+      "text": "Fight your way to the entrance of the {loc:Hallowed Tombs}",
+      "img": { "file": "local-pantheon-tombs-entrance.webp", "cap": "The entrance to the Hallowed Tombs", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-hallowed-tombs",
+    "name": "The Hallowed Tombs",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-tombs-summon-varric",
+      "league": "conquerors",
+      "optional": true,
+      "text": "Summon {npc:Varric}",
+      "near": "Only in the Conquerors of Wraeclast league",
+      "img": { "file": "local-tombs-summon-varric.webp", "cap": "Summon Varric, in The Hallowed Tombs", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-tombs-find-sanguar-tomb",
+      "optional": true,
+      "text": "Find the {loc:Sanguar Tomb}",
+      "img": { "file": "local-tombs-sanguar-stairs.webp", "cap": "Stairs next to a Checkpoint, in The Hallowed Tombs", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-tombs-blood-basin",
+      "optional": true,
+      "log": [{ "who": "Sanguar Acolyte", "say": "The crimson rapture calls", "maybe": true }],
+      "text": "Activate the {click:Blood Basin} and defeat the {boss:Sanguar Acolyte}",
+      "img": [
+       { "file": "local-tombs-blood-basin.webp", "cap": "The Blood Basin in the Sanguar Tomb", "credit": "in-game screenshot" },
+       { "file": "local-tombs-sanguar-acolyte.webp", "cap": "The Sanguar Acolyte", "credit": "in-game screenshot" }
+      ],
+      "boss": true
+     },
+     {
+      "id": "act5-tombs-gardens",
+      "log": [{ "reached": "gardens-of-cecilia" }],
+      "text": "Find and enter the {loc:Gardens of Cecilia}",
+      "img": { "file": "local-tombs-gardens-entrance.webp", "cap": "The gate to the Gardens of Cecilia, next to a Checkpoint", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "gardens-of-cecilia",
+    "name": "Gardens of Cecilia",
+    "level": "57",
+    "tasks": [
+     {
+      "id": "act5-gardens-fallen-estates",
+      "log": [{ "reached": "fallen-estates" }],
+      "text": "Fight your way to the entrance of the {loc:Fallen Estates}",
+      "img": { "file": "local-gardens-fallen-estates.webp", "cap": "The entrance to the Fallen Estates", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "fallen-estates",
+    "name": "Fallen Estates",
+    "level": "57",
+    "tasks": [
+     {
+      "id": "act5-estates-stairs",
+      "optional": true,
+      "text": "Take the stairs next to the Checkpoint",
+      "near": "{b:Location:} Stairs, next to a Checkpoint\n{b:Find:} A lore book, a rare monster and a rare chest",
+      "img": { "file": "local-estates-stairs.webp", "cap": "The stairs next to a Checkpoint, in the Fallen Estates", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estates-valora-diary",
+      "optional": true,
+      "text": "Click {click:Valora's Diary}",
+      "near": "Starts another optional quest: Locate the Den of Pleasure",
+      "img": { "file": "local-estates-valora-diary.webp", "cap": "Valora's Diary, in the Fallen Estates", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estates-den-of-pleasure",
+      "optional": true,
+      "text": "Locate the {loc:Den of Pleasure}"
+     },
+     {
+      "id": "act5-estates-gate",
+      "log": [{ "who": "Elwynian", "say": "We're headed to the High Templar's estate", "maybe": true }],
+      "text": "Fight your way to the gate, summon and talk to {npc:Cedrus} and {npc:Elwynian}",
+      "img": { "file": "local-estates-summon.webp", "cap": "Summon Cedrus and Elwynian, at the gate", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estates-high-templar",
+      "log": [{ "reached": "estate-of-the-high-templar" }],
+      "text": "Find and enter the {loc:Estate of the High Templar}",
+      "img": { "file": "local-estates-high-templar.webp", "cap": "The entrance to the Estate of the High Templar", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "estate-of-the-high-templar",
+    "name": "Estate of the High Templar",
+    "level": "58",
+    "tasks": [
+     {
+      "id": "act5-estate-talk-elwynian",
+      "text": "Talk to {npc:Elwynian}",
+      "img": { "file": "local-estate-elwynian.webp", "cap": "Elwynian, inside the Estate of the High Templar", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estate-busts",
+      "text": "Search the estate for 4 busts",
+      "near": "The 4 busts: {item:Bust of Speratus}, {item:Bust of Gallio}, {item:Bust of Maxarius} and {item:Bust of Voll}",
+      "img": [
+       { "file": "local-estate-bust-speratus.webp", "cap": "The Bust of Speratus", "credit": "in-game screenshot" },
+       { "file": "local-estate-bust-gallio.webp", "cap": "The Bust of Gallio", "credit": "in-game screenshot" },
+       { "file": "local-estate-bust-maxarius.webp", "cap": "The Bust of Maxarius", "credit": "in-game screenshot" },
+       { "file": "local-estate-bust-voll.webp", "cap": "The Bust of Voll", "credit": "in-game screenshot" }
+      ]
+     },
+     {
+      "id": "act5-estate-mantle",
+      "optional": true,
+      "text": "A mantle that drops a {item:Gemcutter's Prism}",
+      "img": { "file": "local-estate-mantle-prism.webp", "cap": "The Gemcutter's Prism dropped by the mantle", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estate-plinths",
+      "text": "Place each bust on its matching {click:Plinth}",
+      "near": "Each plinth has a name, like Speratus' Plinth and Gallio's Plinth",
+      "img": { "file": "local-estate-plinths.webp", "cap": "Speratus' Plinth and Gallio's Plinth", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estate-siro",
+      "text": "Once all the busts are placed, fight and defeat {boss:Siro, The Tortured Beast}",
+      "img": { "file": "local-estate-siro.webp", "cap": "Siro, The Tortured Beast", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-estate-undercroft",
+      "log": [{ "reached": "the-undercroft" }],
+      "needs": ["act5-estate-siro"],
+      "text": "Once Siro is defeated, go through the opening it created to {loc:The Undercroft}",
+      "img": { "file": "local-estate-undercroft.webp", "cap": "The opening to The Undercroft", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-undercroft",
+    "name": "The Undercroft",
+    "needs": ["act5-estate-siro"],
+    "tasks": [
+     {
+      "id": "act5-undercroft-summon-varric",
+      "league": "conquerors",
+      "optional": true,
+      "text": "Summon {npc:Varric}",
+      "near": "Only in the Conquerors of Wraeclast league. Next to the Waypoint",
+      "img": { "file": "local-undercroft-summon-varric.webp", "cap": "Summon Varric, next to the Waypoint in The Undercroft", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-undercroft-find-exit",
+      "log": [{ "reached": "cradle-of-the-nine" }],
+      "text": "Look for the exit to the {loc:Cradle of the Nine}",
+      "img": { "file": "local-undercroft-cradle-exit.webp", "cap": "The exit to the Cradle of the Nine", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-undercroft-rare-spider",
+      "text": "Defeat the rare spider monster",
+      "near": "We think her pit blocks the way forward, so you have to defeat her",
+      "img": { "file": "local-undercroft-rare-spider.webp", "cap": "A rare spider monster in The Undercroft", "credit": "in-game screenshot" },
+      "boss": true
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "cradle-of-the-nine",
+    "name": "Cradle of the Nine",
+    "level": "59",
+    "tasks": [
+     {
+      "id": "act5-cradle-summon-cedrus",
+      "log": [{ "who": "Cedrus", "say": "Ah, the Cradle", "maybe": true }],
+      "text": "Summon {npc:Cedrus}",
+      "img": { "file": "local-cradle-summon-cedrus.webp", "cap": "Summon Cedrus, in the Cradle of the Nine", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-cradle-austerus",
+      "optional": true,
+      "text": "Defeat {boss:Rector Austerus}",
+      "img": { "file": "local-cradle-austerus.webp", "cap": "The fight with Rector Austerus", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-cradle-find-arena",
+      "text": "Find your way to the {loc:Arena}, through the temple",
+      "img": { "file": "local-cradle-arena.webp", "cap": "The way to the Arena, in the Cradle of the Nine", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-cradle-talk-essie",
+      "text": "Talk to {npc:Essie, the Missing Child}",
+      "img": { "file": "local-cradle-essie.webp", "cap": "Essie, the Missing Child", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-cradle-defeat-essie",
+      "text": "Defeat {boss:Essie, the Missing Child} and her helper",
+      "boss": true
+     },
+     {
+      "id": "act5-cradle-speak-innocence",
+      "log": [{ "who": "Innocence", "say": "We are too late", "maybe": true }],
+      "text": "Speak with {npc:Innocence} and {npc:The Hooded One}",
+      "img": [{ "file": "local-cradle-innocence.webp", "cap": "Innocence, in the Cradle of the Nine", "credit": "in-game screenshot" }, { "file": "local-cradle-hooded-one.webp", "cap": "The Hooded One, in the Cradle of the Nine", "credit": "in-game screenshot" }]
+     },
+     {
+      "id": "act5-cradle-procession-hall",
+      "log": [{ "reached": "the-procession-hall" }],
+      "text": "Proceed to {loc:The Procession Hall}",
+      "img": { "file": "local-cradle-procession.webp", "cap": "The way on to The Procession Hall", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-procession-hall",
+    "name": "The Procession Hall",
+    "level": "59",
+    "tasks": [
+     {
+      "id": "act5-procession-nero",
+      "text": "Fight your way through the castle, defeat {boss:Nero, Pontifex of Utopia}",
+      "img": { "file": "local-procession-nero.webp", "cap": "Nero, Pontifex of Utopia, in The Procession Hall", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act5-procession-noble-terraces",
+      "log": [{ "reached": "the-noble-terraces" }],
+      "text": "Enter {loc:Noble Terraces}",
+      "img": { "file": "local-procession-noble-terraces.webp", "cap": "The way up to Noble Terraces", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-noble-terraces",
+    "name": "Noble Terraces",
+    "level": "60",
+    "tasks": [
+     {
+      "id": "act5-noble-bells",
+      "optional": true,
+      "text": "Activate the bells for various currency drops",
+      "img": [{ "file": "local-noble-bells.webp", "cap": "A bell drops a Greater Regal Orb", "credit": "in-game screenshot" }, { "file": "local-noble-bells-2.webp", "cap": "and another one an Orb of Chance", "credit": "in-game screenshot" }]
+     },
+     {
+      "id": "act5-noble-kill-zealot",
+      "text": "Fight your way through {loc:Noble Terraces}, find and defeat the {boss:Zealot}",
+      "img": [{ "file": "local-noble-sea-gate.webp", "cap": "Looking out over the sea, in Noble Terraces", "credit": "in-game screenshot" }, { "file": "local-noble-zealot.webp", "cap": "The Zealot, beaten, by the bell", "credit": "in-game screenshot" }],
+      "boss": true
+     },
+     {
+      "id": "act5-noble-lever",
+      "text": "Pull the {click:Lever}",
+      "img": { "file": "local-noble-lever.webp", "cap": "The Lever, in Noble Terraces", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-noble-square-saviour",
+      "log": [{ "reached": "the-square-of-the-saviour" }],
+      "text": "Go down the stairs and enter {loc:Square of the Saviour}",
+      "img": { "file": "local-noble-square.webp", "cap": "The stairs down to Square of the Saviour", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-square-of-the-saviour",
+    "name": "Square of the Saviour",
+    "level": "60",
+    "tasks": [
+     {
+      "id": "act5-square-talk-elwynian",
+      "text": "Talk to {npc:Elwynian}",
+      "img": { "file": "local-square-elwynian.webp", "cap": "Elwynian, in Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-talk-hooded-one",
+      "text": "Talk to {npc:The Hooded One}",
+      "img": { "file": "local-square-hooded-one.webp", "cap": "The Hooded One, in Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-talk-doryani",
+      "text": "Talk to {npc:Doryani, Royal Thaumaturge}",
+      "img": { "file": "local-square-doryani.webp", "cap": "Doryani, in Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-fight-through",
+      "text": "Fight your way through {loc:Square of the Saviour}",
+      "img": { "file": "local-square-fight.webp", "cap": "Fighting through the Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-tiberius",
+      "text": "Find and kill {boss:Tiberius, the Fervent Martyr}",
+      "img": [{ "file": "local-square-tiberius.webp", "cap": "Tiberius, the Fervent Martyr", "credit": "in-game screenshot" }, { "file": "local-square-tiberius-2.webp", "cap": "Tiberius in the square, in his purple cloak", "credit": "in-game screenshot" }],
+      "boss": true
+     },
+     {
+      "id": "act5-square-lumerius",
+      "log": [{ "reached": "all-that-remains" }],
+      "text": "Defeat {boss:Lumerius, the Saviour}",
+      "img": [{ "file": "local-square-lumerius.webp", "cap": "The Precipice of Tomorrow, where Lumerius waits", "credit": "in-game screenshot" }, { "file": "local-square-lumerius-2.webp", "cap": "Lumerius, second phase", "credit": "in-game screenshot" }],
+      "boss": true
+     }
+    ],
+    "notes": []
+   }
+  ]
  },
  {
   "id": "act6",
@@ -3954,6 +4576,65 @@
    "This act fills itself in as you play: every area you enter is added here, in order.",
    "Little has been revealed. The developers say it is shorter and rushes towards the ending."
   ],
-  "zones": []
+  "zones": [
+   {
+    "id": "all-that-remains",
+    "name": "All That Remains",
+    "level": "64",
+    "tags": ["town"],
+    "tasks": [
+     {
+      "id": "act6-atr-talk-hooded-one",
+      "text": "Talk to {npc:The Hooded One}",
+      "img": { "file": "local-atr-hooded-one.webp", "cap": "The Hooded One, in All That Remains", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-atr-lumerius-loot",
+      "text": "Take {click:Lumerius's Loot}",
+      "img": { "file": "local-atr-loot.webp", "cap": "Lumerius's Loot, in All That Remains", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-atr-enter-corrupted-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Enter {loc:Corrupted Expanse}",
+      "img": { "file": "local-atr-corrupted-expanse.webp", "cap": "The way to the Corrupted Expanse", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "corrupted-expanse",
+    "name": "Corrupted Expanse",
+    "level": "61",
+    "tasks": [
+     {
+      "id": "act6-ce-talk-hooded-one",
+      "log": [{ "who": "The Hooded One", "say": "Oriana... you fool" }],
+      "text": "Talk to {npc:The Hooded One}",
+      "img": { "file": "local-ce-hooded-one.webp", "cap": "The Hooded One, in the Corrupted Expanse", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-ce-enter-doryanis-dream",
+      "log": [{ "reached": "doryanis-dream" }],
+      "text": "Enter {loc:Doryani's Dream}",
+      "img": { "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "doryanis-dream",
+    "name": "Doryani's Dream",
+    "level": "61",
+    "tasks": [
+     {
+      "id": "act6-dd-talk-hooded-one",
+      "text": "Talk to {npc:The Hooded One}",
+      "img": { "file": "local-dd-hooded-one.webp", "cap": "The Hooded One, in Doryani's Dream", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   }
+  ]
  }
 ]

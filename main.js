@@ -744,7 +744,7 @@ function watchSource() {
       clearTimeout(timer); timer = setTimeout(apply, 500); // several files saved together = one reload
     });
   };
-  watch(__dirname, /^(main|preload|pricecheck|alerts|updater)\.js$/, true);
+  watch(__dirname, /^(main|preload|pricecheck|ratelimit|alerts|updater)\.js$/, true);
   watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false);
   watch(path.join(__dirname, 'data'), /\.json$/, false);
 }

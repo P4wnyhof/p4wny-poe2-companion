@@ -171,6 +171,13 @@
     else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
     if (item.category) type.category = { option: item.category };
     if (GEAR.test(item.category || '') && item.rarity !== 'Unique') type.rarity = { option: 'nonunique' };
+    // a rarity picked by hand replaces the item's own: "any" searches every rarity, and a unique item searched as another
+    // rarity is searched by its base, not its name
+    if (opts.rarity) {
+      delete type.rarity;
+      if (opts.rarity !== 'any') type.rarity = { option: opts.rarity };
+      if (item.rarity === 'Unique' && opts.rarity !== 'unique') { delete q.query.name; if (item.base) q.query.type = opts.baseType || item.base; }
+    }
     if (opts.useIlvl && item.ilvl) type.ilvl = { min: item.ilvl };
     if (item.gemLevel && /^gem/.test(item.category)) misc.gem_level = { min: item.gemLevel };
     if (opts.corrupted != null) misc.corrupted = { option: opts.corrupted ? 'true' : 'false' };

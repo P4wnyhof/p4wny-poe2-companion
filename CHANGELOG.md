@@ -1,5 +1,65 @@
 # Changelog
 
+## 0.16.23
+
+### Campaign
+- **Ngakanu:** a picture of the entrance to the Heart of the Tribe on the "Navigate maze" step, and a new optional step to save Kaimana (with a picture). The boss is now spelled "Tavakai", as the game does. "Defeat Tavakai (3 phases)" (it said "Kill") has pictures of all three phases, a hint on finding him and a short fight tip with the three resistances. After it, the way on from Ngakanu: talk to Tavakai (with a picture), go back to Kingsmarch to talk to the Hooded One and Sekhema Asala (with pictures), talk to Kaimana and Tavakai on the ship, then talk to Makoru on the ship to sail to Oriath, the next act (with a picture; the quest list also offers a Tribal Medicine side quest, "Travel to Whakapanu Island", which we think is optional). These are Kingsmarch errands like the other sailing steps
+- **Act V starts:** Oriath Harbour now has steps: talk to Makoru, talk to the Hooded One and the Stranded Man, Cedrus (all with pictures), then find The Hideaway with Cedrus. The rest of the act still fills itself in from your game log
+- **Heart of the Tribe is part of Ngakanu.** The game logs the arena where you fight Tavakai as its own zone, "Heart of the Tribe", which the guide did not know, so after going there from Kingsmarch the card still thought you were in Kingsmarch and offered the wrong next step. It now counts as Ngakanu, and the next step is Defeat Tavakai
+- **Act V, Plaza of Patrons and The Hideaway:** in the Plaza of Patrons, take the Waypoint as you come out of the ladder; then teleport back to The Hideaway and talk to Elwynian, who gives you the Mysterious Vial (+5% Maximum Life, with pictures); then teleport back to the Plaza of Patrons. Drinking the vial ticks the Elwynian step (his thanks only suggests it), and going back to the Plaza ticks the last one.
+- **Act V, Cradle of the Nine:** an optional fight: Rector Austerus (with a picture), then find your way through the temple to the Arena and talk to Essie, the Missing Child (the guide suggests that step when she speaks), then defeat her and her helper, then speak with Innocence and the Hooded One, then proceed to The Procession Hall (ticks when you enter it); in The Procession Hall: fight your way through the castle and defeat Nero, Pontifex of Utopia, then enter Noble Terraces (ticks when you enter it), then, with an optional step to activate the bells for various currency drops, fight through the terraces and defeat the Zealot, then pull the Lever, then go down the stairs and enter Square of the Saviour (ticks when you enter it), where you talk to Elwynian, the Hooded One and Doryani, then fight your way through the square, then find and kill Tiberius, the Fervent Martyr, then defeat Lumerius, the Saviour (with a tip: big physical area damage; in the second phase he refills his health, transforming, and uses many pattern-based area attacks: watch the floor and where he points his arms). Entering All That Remains (the Act VI town) ticks the Lumerius step, since you only get there by defeating him. In All That Remains, the steps are to talk to the Hooded One, then take Lumerius's Loot, then enter Corrupted Expanse (ticks when you enter it), where you talk to the Hooded One (ticks when he says "Oriana... you fool") and then enter Doryani's Dream (ticks when you enter it), where you talk to the Hooded One again.
+- **Act V, Cradle of the Nine:** the first step: summon Cedrus (with a picture). Cedrus speaking there suggests the step as done.
+- **Act V, The Undercroft:** the first main step is now to look for the exit to the Cradle of the Nine (with a picture). It ticks itself when you go in, and the Cradle of the Nine is now a stop of its own.
+- **Act V, The Undercroft:** a rare monster fight, a big spider (with a picture). We think her pit blocks the way forward. Its name is not known yet.
+- **Act V, The Undercroft:** a Conquerors of Wraeclast league step: summon Varric next to the Waypoint (optional, with a picture), then the main step: look for the exit.
+- **Fixed:** the "Before you move on: anything missed?" box no longer lists a step the log ticks a moment later (for example, a boss the next area proves you defeated). It now drops it, and closes itself if nothing is left.
+- **Act V, Estate of the High Templar:** once Siro is defeated, go through the opening to The Undercroft (with a picture). Going in ticks the step and counts the Siro fight as done; The Undercroft is now a stop of its own.
+- **Act V, Estate of the High Templar:** once all the busts are placed, defeat Siro, The Tortured Beast (with a picture and a tip: once his life is low enough, he shoots out dangerous, growing bloody circular saws; he also powers up and stomps for a big blast under him, so stay far away).
+- **Act V, Estate of the High Templar:** an optional mantle that drops a Gemcutter's Prism (with a picture).
+- **Act V, Estate of the High Templar:** place each bust on its matching plinth (with a picture of Speratus' and Gallio's plinths).
+- **Act V, Estate of the High Templar:** search the estate for 4 busts; the four are the Bust of Speratus, the Bust of Gallio, the Bust of Maxarius and the Bust of Voll (with pictures).
+- **Act V, Estate of the High Templar:** a first step there: talk to Elwynian (with a picture). Elwynian speaking there suggests the step as done.
+- **Act V, Fallen Estates:** the main step: find and enter the Estate of the High Templar (with a picture). It ticks itself when you go in, and the Estate of the High Templar is now a stop of its own.
+- **Act V, Fallen Estates:** an optional quest: click Valora's Diary (with a picture), which starts "Locate the Den of Pleasure".
+- **Act V, Fallen Estates:** an optional set of stairs next to a Checkpoint, with a lore book, a rare monster and a rare chest (with a picture).
+- **Act V, Fallen Estates:** a first step there: fight your way to the gate, then summon and talk to Cedrus and Elwynian (with a picture). Elwynian speaking there suggests the step as done.
+- **Act V, Gardens of Cecilia:** fight your way to the entrance of the Fallen Estates (with a picture). It ticks itself when you go in, and the Fallen Estates is now a stop of its own.
+- **Act V, The Hallowed Tombs:** the main step: find and enter the Gardens of Cecilia (with a picture). It ticks itself when you go in, and the Gardens of Cecilia is now a stop of its own.
+- **Act V, The Hallowed Tombs:** an optional side trip: find the Sanguar Tomb, then activate the Blood Basin and defeat the Sanguar Acolyte (with pictures). The Acolyte speaking suggests the second step as done.
+- **Act V, The Hallowed Tombs:** a Conquerors of Wraeclast league step: summon Varric (with a picture). It is optional and hidden when the league steps switch is off.
+- **Act V, Eternal Pantheon:** fight your way to the entrance of the Hallowed Tombs (with a picture). It ticks itself when you go in, and The Hallowed Tombs is now a stop of its own.
+- **Act V, Eternal Pantheon:** speak with Innocence (with a picture). It ticks itself when she answers you.
+- **Act V, Eternal Pantheon:** the Eternal Pantheon is now a stop of its own (going in ticks the Plaza step). First step: find the Temple of Innocence by summoning and following Cedrus and the Hooded One near the entrance (with a picture). Their talk suggests the step as done.
+- **Act V, Plaza of Patrons (second visit):** teleport back to the Plaza of Patrons after the Book of Specialisation (ticks itself), then find the entrance to the Eternal Pantheon (with a picture). The guide now tells the two visits to the Plaza apart.
+- **Act V, The Hideaway:** talk again to Cedrus to receive the Book of Specialisation (two Weapon Set Passive Skill Points, with a picture). Using the book ticks the step.
+- **Act V, The Hideaway:** talk to Cedrus after returning with Veronica (with a picture). Cedrus speaking there suggests the step as done.
+- **Act V, The Grand Arena:** loot Veronica, Cedrus's blade, and return to The Hideaway (with a picture). Going back to The Hideaway ticks the step.
+- **Act V, The Grand Arena:** defeat Thrax, Cyclops of Trarthus (with a picture).
+- **Act V, The Grand Arena:** find and enter the Arena (with a picture).
+- **Act V, The Grand Arena:** an optional event: Cassius, the Wounded, from whom you can take items (with a picture).
+- **Act V, Plaza of Patrons:** summon and talk to Cedrus near the entrance to The Grand Arena (with a picture; Cedrus speaking there suggests the step as done), then enter The Grand Arena. Entering ticks the step, and The Grand Arena is now a stop of its own.
+- **Fixed:** a "talk to" step you do back in a town (like this one) is no longer suggested on your first visit there, before you have been to the zone it follows from.
+- **Act V, The Cisterns:** a last step: exit through the ladder to the Plaza of Patrons (with a picture). It ticks itself when you get there, and the Plaza of Patrons is now a stop of its own.
+- **Act V, The Cisterns:** one step to search the Cisterns for the cause of the blockage and defeat the Vermin Lord, a fight you cannot skip (with a picture). Tips: keep going until you see rats, then you are on the right path; stay close to the Vermin Lord, or the rat swarm hurts you a lot over time.
+- **Act V, The Cisterns:** an optional rare fight, the Ravenous Mimic, at a spot called Obscure Filth (with a picture).
+- **Act V, Slums of Theopolis:** a fight in the orphanage on the way, Ursea, Matron of the Slumborn (with a picture): where she is, what she dropped for us (unverified) and what she does. The entrance to the Cisterns is soon after her (with a picture); going in ticks the step, and The Cisterns is now a stop of its own.
+- **Act V, Slums of Theopolis:** an optional rare fight, Constance, Disgraced Nun (two pictures), with the modifiers shown on her health bar.
+- **Act V, Slums of Theopolis:** a first step there: find the entrance to the Cisterns.
+- **Act V, The Hideaway:** after the three talks, a step to go out the back and enter the Slums of Theopolis (with a picture). It ticks itself when you get there.
+- **Act V, The Hideaway:** The Hideaway is now its own stop (the Act V town). Going in ticks the step for it, then talk to Cedrus, the Hooded One and Elwynian (with pictures).
+- **Act V, Oriath Harbour:** a step to find The Hideaway with Cedrus after the fight with Odyg (with a picture).
+- **Act V, Oriath Harbour:** a step to defeat Odyg, the Watch Sergeant (with a picture). He blocks the way to The Hideaway; we think you have to kill him to continue, but we are not sure.
+- **Act V, Oriath Harbour:** a new optional step for the Locked Trunk on the ship (with a picture). It is locked, and we do not know yet how to open it.
+- **Fixed: the overlay stopped working after an update.** If your saved progress pointed past the end of the zone list, the window showed up empty and the compact, full and circle buttons did nothing. It now fixes itself on start.
+
+### Prices
+- **Choose the rarity to search for.** The price check filters for gear now have a **Rarity** picker (Same as item, Any, Normal, Magic, Rare, Unique, Not unique), so you can, for example, look up what a unique item's base sells for as a rare, or search every rarity at once. It starts on the item's own rarity, as before, and it carries into 🔔 alerts
+- **Fewer trade site bans.** The trade site bans you for a while (up to half an hour) if you search too fast. The price check now: waits a moment before the automatic search, so checking several items quickly sends one search, for the last item; shows the earlier answer when you check the same thing again within 3 minutes (the Search button always asks again); counts requests the moment they are sent, keeps one below each limit and reads the site's own count, so use from a browser tab or another tool on the same connection is noticed; and remembers a ban and the recent requests when you restart the app
+- **Magic rings, amulets and other gear can be price checked again.** A magic item is copied with its full name ("Lazuli Ring of the Goliath"), which the trade site does not know as a base, so searching it ended in "Unknown item base type". The price check now finds the real base ("Lazuli Ring") from the trade site's own list and searches by that
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.22
 
 ### Campaign

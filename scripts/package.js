@@ -9,7 +9,7 @@ const electron = path.join(root, 'node_modules', 'electron', 'dist');
 const dist = path.join(root, 'dist');
 const out = path.join(dist, productName);
 const zip = path.join(dist, 'PoE2-Trailguide-win64.zip'); // the app's update check looks for "win64.zip"
-const APP = ['main.js', 'preload.js', 'pricecheck.js', 'alerts.js', 'updater.js', 'package.json', 'renderer', 'data'];
+const APP = ['main.js', 'preload.js', 'pricecheck.js', 'ratelimit.js', 'alerts.js', 'updater.js', 'package.json', 'renderer', 'data'];
 const DOCS = ['README.md', 'LICENSE', 'HOW TO INSTALL.txt', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.txt'];
 
 if (!fs.existsSync(path.join(electron, 'electron.exe'))) throw new Error('Electron for Windows is missing. Run: npm install, then npx install-electron');

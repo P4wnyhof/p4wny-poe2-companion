@@ -83,7 +83,11 @@ const Campaign = {
     // League steps ("league" in route.json, e.g. "conquerors") are extras for one league. With the switch off they are not part of the
     // route at all: not listed, not suggested, not counted, so they cannot touch the main questline's progress.
     if (!store.get('leagueSteps', true)) for (const act of this.acts) for (const z of act.zones || []) z.tasks = (z.tasks || []).filter((t) => !t.league);
-    for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
+    // (an area the route has since got its own steps for is not added again)
+    for (const f of store.get('foundZones', [])) {
+      const act = this.acts.find((a) => a.id === f.act);
+      if (act && !act.zones.some((z) => this.rawNorm(z.name) === this.rawNorm(f.name))) act.zones.push(this.foundZone(f));
+    }
     // "also" in route.json: other areas that are part of a zone (the tombs inside the Cemetery of the Eternals). The game logs them
     // as zones of their own; here they count as the zone they belong to, so being in one is being in the other.
     this.alias = {};
@@ -92,7 +96,7 @@ const Campaign = {
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = p.reach || 0; this.counts = p.counts || {};
+    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {};
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -132,7 +136,7 @@ const Campaign = {
         // log both are the same zone, and the character greets you on your first visit too.
         const where = town || z, stop = this.flat.findIndex((x) => x.id === where.id);
         const again = this.flat.slice(0, stop).some((x) => this.norm(x.name) === this.norm(where.name));
-        this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(where.name), who: this.sayNorm(tk[1]), name: this.plain(t.text), after, stop, via: again ? this.flat[stop - 1].id : null });
+        this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(where.name), who: this.sayNorm(tk[1]), name: this.plain(t.text), after, stop, via: again ? this.flat[stop - 1].id : null, own: town ? z.id : null });
       }
       // "Exit to X", "Teleport to X", "Travel to X", "Sail to X", "Return to X", "Teleport back to town": done once the log shows you in X
       // (after you were in this step's zone). Ticked for a named zone; only suggested for "town", which you can reach from anywhere.
@@ -268,7 +272,13 @@ const Campaign = {
     pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
   },
   // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
-  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; },
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; this.pruneLeave(); },
+  // the log can tick a step just after the "anything missed?" box was opened for it (Siro is proven dead by the next zone): drop what is done
+  pruneLeave() {
+    if (!this.leaveGis.length) return;
+    const left = this.leaveGis.filter((g) => this.leaveItems(g).some((t) => !this.done[t.id]));
+    if (left.length !== this.leaveGis.length) { this.leaveGis = left; this.drawLeave(); }
+  },
   // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
   // We only suggest it (pulsing tick); the player confirms by ticking.
   sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
@@ -297,7 +307,7 @@ const Campaign = {
     const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
     // one line can belong to several steps (Lachlann's "It's open!" means both Key Pieces were handed in)
     const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.dismissed[h.id]);
-    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id) && h.after.every((id) => this.done[id])
+    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id) && h.after.every((id) => this.done[id]) && (!h.own || this.visited['z:' + h.own]) // an errand is only listened for once you have been to the zone it follows from
       && (!h.via || this.visited['z:' + h.via] || (!this.replaying && this.cur === h.stop)));
   },
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
@@ -541,6 +551,9 @@ const Campaign = {
       pick = back.length ? back[back.length - 1] : open.find((i) => i > this.cur);
     }
     if (pick == null) return;
+    // a zone the route lists twice (Plaza of Patrons): when everything at the first stop is done and you have been past it, this visit is the second stop
+    const again = open.find((i) => i > pick && i <= this.maxReach() + 1);
+    if (again != null && this.zoneStatus(pick).complete) pick = again;
     this.go(pick, true, catchup); // no warnings while catching up from the log
   },
   // A side trip is stepping into another zone only for its waypoint and coming straight back (route.json "trip": that
@@ -704,6 +717,8 @@ const Campaign = {
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
+  // a note is a hint where to look (👀); one that starts with a bold label (Location: …) is a little fact sheet and needs no icon
+  nearIcon(t) { return String(t.near).startsWith('{b:') ? '' : '👀 '; },
   leaveItems(gi) { return this.flat[gi].tasks.filter((t) => this.isPower(t) || t.boss); },
   openLeave(from, to) {
     if (!store.get('leaveList', false)) return;
@@ -1029,7 +1044,7 @@ const Campaign = {
         ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
-        ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
+        ${t.near ? `<span class="tn">${this.nearIcon(t)}${this.markup(t.near)}</span>` : ''}
         ${Wayfinding.ways(t, z).map((w) => `<span class="tn">${w}</span>`).join('')}
         ${this.afterTips(t, z).map((x) => `<span class="tn">${x}</span>`).join('')}
       </li>`;
@@ -1134,7 +1149,7 @@ const Campaign = {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
     const tips = [
       ...(z.travel && z.tasks[0]?.id === t.id ? [`<b>Pathing:</b> ${this.markup(z.travel, z.act)}`] : []),
-      ...(t.near ? [`👀 ${this.markup(t.near, z.act)}`] : []),
+      ...(t.near ? [`${this.nearIcon(t)}${this.markup(t.near, z.act)}`] : []),
       ...Wayfinding.ways(t, z),
       ...this.afterTips(t, z),
       ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text, z.act)}`) : []),
@@ -1215,7 +1230,7 @@ const Campaign = {
   snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {};
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.snoozed = p.snoozed || {}; this.auto = p.auto || {};
     this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;

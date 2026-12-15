@@ -114,32 +114,26 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     tradeReady = tradeWin.loadURL(ORIGIN + '/api/trade2/data/leagues').then(() => true, (e) => { tradeReady = null; throw e; });
     return tradeReady;
   }
-  // rate limits from the response headers, e.g. "5:10:60,15:60:300" (hits:period:penalty) with state "1:10:0,…"
-  const limits = { search: { until: 0, rules: [], hist: [] }, fetch: { until: 0, rules: [], hist: [] } };
-  function noteLimits(kind, h, status) {
-    const L = limits[kind]; L.hist.push(Date.now());
-    const rules = (h['x-rate-limit-ip'] || h['x-rate-limit-account'] || '').split(',').filter(Boolean).map((r) => r.split(':').map(Number));
-    if (rules.length) L.rules = rules;
-    const state = (h['x-rate-limit-ip-state'] || h['x-rate-limit-account-state'] || '').split(',').filter(Boolean).map((r) => r.split(':').map(Number));
-    for (const s of state) if (s[2] > 0) L.until = Math.max(L.until, Date.now() + s[2] * 1000);
-    if (status === 429) L.until = Math.max(L.until, Date.now() + (+h['retry-after'] || 60) * 1000);
-  }
-  function waitFor(kind) { // ms to wait before the next request stays inside every rule
-    const L = limits[kind], now = Date.now(); let w = Math.max(0, L.until - now);
-    L.hist = L.hist.filter((t) => now - t < 3600e3);
-    for (const [hits, period] of L.rules) {
-      const recent = L.hist.filter((t) => now - t < period * 1000);
-      if (recent.length >= hits) w = Math.max(w, recent[recent.length - hits] + period * 1000 - now + 50);
-    }
-    return w;
-  }
+  // rate limits (see ratelimit.js): requests are counted as they are sent, the site's own count is read, and a ban or the
+  // last requests survive a restart
+  const limiter = require('./ratelimit.js')();
+  limiter.load(getSettings().tradeLimits);
+  let limSaveT = null;
+  const saveLimits = () => { clearTimeout(limSaveT); limSaveT = setTimeout(() => { getSettings().tradeLimits = limiter.save(); saveSettings(); }, 1500); };
   const STUB = process.env.P4_TRADE_STUB ? JSON.parse(fs.readFileSync(process.env.P4_TRADE_STUB, 'utf8')) : null;
   async function tradeCall(kind, url, body) {
     if (STUB) { const k = url.includes('/search/') ? 'search' : url.includes('/fetch/') ? 'fetch' : url.split('/').pop(); return STUB[k] ? { ok: true, data: STUB[k] } : { ok: false, error: 'stub: ' + k }; }
-    const w = waitFor(kind);
-    if (w > 4000) return { ok: false, limited: Math.ceil(w / 1000), error: `Trade site limit reached, wait ${Math.ceil(w / 1000)} s` };
-    if (w) await new Promise((r) => setTimeout(r, w));
+    { const w0 = limiter.wait(kind); if (w0 > 4000) return { ok: false, limited: Math.ceil(w0 / 1000), error: `Trade site limit reached, wait ${Math.ceil(w0 / 1000)} s` }; } // banned: do not even open the page
     try { await tradePage(); } catch (e) { return { ok: false, error: 'Could not reach pathofexile.com: ' + (e.message || e) }; }
+    // wait for a free slot (a short wait here, a long one is told to the user); the slot is taken in the same step, so
+    // requests that go out together cannot all pass the check
+    for (let tries = 0; ; tries++) {
+      const w = limiter.wait(kind);
+      if (!w) break;
+      if (w > 4000 || tries > 20) return { ok: false, limited: Math.ceil(w / 1000), error: `Trade site limit reached, wait ${Math.ceil(w / 1000)} s` };
+      await new Promise((r) => setTimeout(r, w));
+    }
+    limiter.start(kind); saveLimits();
     const js = `(async () => { try {
       const r = await fetch(${JSON.stringify(url)}, ${body ? `{ method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }` : '{}'});
       const h = {}; r.headers.forEach((v, k) => { if (k.startsWith('x-rate') || k === 'retry-after') h[k] = v; });
@@ -147,8 +141,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       return { status: r.status, h, j };
     } catch (e) { return { status: 0, error: String(e) }; } })()`;
     const r = await tradeWin.webContents.executeJavaScript(js, true);
-    if (r.status) noteLimits(kind, r.h || {}, r.status);
-    if (r.status === 429) return { ok: false, limited: Math.ceil(waitFor(kind) / 1000), error: 'Trade site limit reached, wait a moment' };
+    if (r.status) { limiter.note(kind, r.h || {}, r.status); saveLimits(); }
+    if (r.status === 429) return { ok: false, limited: Math.ceil(limiter.wait(kind) / 1000), error: 'Trade site limit reached, wait a moment' };
     if (!r.status) return { ok: false, error: r.error || 'Network error' };
     if (r.status >= 400 || r.j?.error) return { ok: false, error: r.j?.error?.message || `Trade site HTTP ${r.status}` };
     return { ok: true, data: r.j };
