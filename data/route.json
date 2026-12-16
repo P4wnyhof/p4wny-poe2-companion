@@ -4614,10 +4614,23 @@
       "img": { "file": "local-ce-hooded-one.webp", "cap": "The Hooded One, in the Corrupted Expanse", "credit": "in-game screenshot" }
      },
      {
-      "id": "act6-ce-enter-doryanis-dream",
-      "log": [{ "reached": "doryanis-dream" }],
-      "text": "Enter {loc:Doryani's Dream}",
-      "img": { "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }
+      "id": "act6-ce-save-three",
+      "count": 3,
+      "countOf": ["act6-dd-talk-doryani-cocoon", "act6-asala-talk-cocoon", "act6-td-free-tavakai"],
+      "text": "Defeat and save {npc:Doryani}, {npc:Asala} and {npc:Tavakai}",
+      "img": [{ "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }, { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }, { "file": "local-ce-tavakais-dream.webp", "cap": "The way to Tavakai's Dream", "credit": "in-game screenshot" }]
+     },
+     {
+      "id": "act6-ce-center-talk-hooded-one",
+      "text": "Use the {item:Waypoint} to travel to the center, where {npc:The Hooded One} is waiting, then talk to him",
+      "img": { "file": "local-ce-center-hooded-one.webp", "cap": "The Hooded One, waiting in the center of the Corrupted Expanse", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-ce-enter-orianas-dream",
+      "needs": ["act6-ce-center-talk-hooded-one"],
+      "log": [{ "reached": "orianas-dream" }],
+      "text": "Enter {loc:Oriana's Dream}",
+      "img": { "file": "local-ce-orianas-dream.webp", "cap": "The way to Oriana's Dream", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -4631,9 +4644,746 @@
       "id": "act6-dd-talk-hooded-one",
       "text": "Talk to {npc:The Hooded One}",
       "img": { "file": "local-dd-hooded-one.webp", "cap": "The Hooded One, in Doryani's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-dd-doryani",
+      "text": "Defeat {boss:Doryani, the Prodigium} and his chosen",
+      "img": { "file": "local-dd-doryani.webp", "cap": "Doryani, the Prodigium, in Doryani's Dream", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act6-dd-talk-doryani-cocoon",
+      "needs": ["act6-dd-doryani"],
+      "log": [{ "who": "Doryani", "say": "Death... where are you" }],
+      "text": "Talk to {npc:Doryani} in his cocoon",
+      "img": { "file": "local-dd-cocoon.webp", "cap": "The Cocoon, in Doryani's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-dd-back-to-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Go back to the {loc:Corrupted Expanse}",
+      "img": { "file": "local-dd-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
+   },
+   {
+    "id": "asalas-dream",
+    "name": "Asala's Dream",
+    "level": "62",
+    "tasks": [
+     {
+      "id": "act6-asala-kaladi",
+      "optional": true,
+      "text": "Go down the stairs and choose a unique reward from {npc:Kaladi, the Water Priestess}",
+      "img": [{ "file": "local-asala-stairs.webp", "cap": "The stairs down, in Asala's Dream", "credit": "in-game screenshot" }, { "file": "local-asala-kaladi.webp", "cap": "Kaladi, the Water Priestess", "credit": "in-game screenshot" }]
+     },
+     {
+      "id": "act6-asala-boss",
+      "text": "Defeat {boss:Asala, the Divine Sekhema}",
+      "img": { "file": "local-asala-boss.webp", "cap": "Asala, the Divine Sekhema", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act6-asala-talk-cocoon",
+      "needs": ["act6-asala-boss"],
+      "log": [{ "who": "Sekhema Asala", "say": "Where... am I" }],
+      "text": "Talk to {npc:Sekhema Asala} in the cocoon",
+      "img": { "file": "local-asala-cocoon.webp", "cap": "The Cocoon, in Asala's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-asala-back-to-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Travel back to the {loc:Corrupted Expanse}",
+      "img": { "file": "local-asala-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "tavakais-dream",
+    "name": "Tavakai's Dream",
+    "level": "63",
+    "tasks": [
+     {
+      "id": "act6-td-tavakai",
+      "text": "Defeat {boss:Tavakai}",
+      "img": { "file": "local-td-tavakai.webp", "cap": "Where Tavakai waits, in Tavakai's Dream", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act6-td-free-tavakai",
+      "needs": ["act6-td-tavakai"],
+      "log": [{ "who": "Tavakai", "say": "Tukohama... save me from this place" }],
+      "text": "Free {npc:Tavakai} from his dream",
+      "img": { "file": "local-td-free-tavakai.webp", "cap": "Freeing Tavakai, in Tavakai's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-td-back-to-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Travel back to the {loc:Corrupted Expanse}",
+      "img": { "file": "local-td-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "orianas-dream",
+    "name": "Oriana's Dream",
+    "level": "63",
+    "tasks": [
+     {
+      "id": "act6-or-talk-oriana",
+      "text": "Talk to {npc:Oriana}",
+      "img": { "file": "local-or-oriana.webp", "cap": "Oriana, in Oriana's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-or-boss",
+      "text": "Defeat {boss:Oriana, the Fractured}",
+      "img": { "file": "local-or-boss.webp", "cap": "Oriana, the Fractured, in the Church of the Broken", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
+      "id": "act6-or-book",
+      "needs": ["act6-or-boss"],
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "Oriana's Dream" }],
+      "text": "Take the {item:Book of Specialisation} she drops",
+      "near": "Right-click the book to gain the points",
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
+      "img": { "file": "local-or-book.webp", "cap": "The Book of Specialisation: grants two Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-or-glass-window",
+      "log": [{ "reached": "domain-of-the-beast" }],
+      "text": "Continue through the broken glass window towards the {loc:Domain of the Beast}",
+      "img": [{ "file": "local-or-window.webp", "cap": "The broken glass window", "credit": "in-game screenshot" }, { "file": "local-or-domain-beast.webp", "cap": "Arriving in the Domain of the Beast", "credit": "in-game screenshot" }]
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "domain-of-the-beast",
+    "name": "Domain of the Beast",
+    "level": "64",
+    "tasks": [
+     {
+      "id": "act6-dotb-loose-membrane",
+      "log": [{ "reached": "nexus-of-nightmare" }],
+      "text": "Find and enter the {loc:Loose Membrane}",
+      "img": { "file": "local-dotb-membrane.webp", "cap": "The Loose Membrane, in the Domain of the Beast", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "nexus-of-nightmare",
+    "name": "Nexus of Nightmare",
+    "level": "64",
+    "tasks": [
+     {
+      "id": "act6-nexus-stairs",
+      "count": 3,
+      "text": "Find and enter the stairs leading downward, three levels in all",
+      "img": [{ "file": "local-nexus-stairs.webp", "cap": "The stairs on the first level, in the Nexus of Nightmare", "credit": "in-game screenshot" }, { "file": "local-nexus-stairs-2.webp", "cap": "The stairs on the second level", "credit": "in-game screenshot" }, { "file": "local-nexus-stairs-3.webp", "cap": "The stairs on the third level", "credit": "in-game screenshot" }]
+     },
+     {
+      "id": "act6-nexus-membrane",
+      "needs": ["act6-nexus-stairs"],
+      "text": "Enter the {loc:Loose Membrane}",
+      "img": { "file": "local-nexus-membrane.webp", "cap": "The Loose Membrane, in the Nexus of Nightmare", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-den-beast",
+      "needs": ["act6-nexus-membrane"],
+      "log": [{ "who": "The Hooded One", "say": "And so at last... it is done" }],
+      "text": "Fight the beast in its den",
+      "img": [{ "file": "local-den-of-the-beast.webp", "cap": "The Den of the Beast, in the Nexus of Nightmare: \"Against all odds it must be slain\"", "credit": "in-game screenshot" }, { "file": "local-den-beast-phase2.webp", "cap": "The beast's second phase", "credit": "in-game screenshot" }, { "file": "local-den-beast-phase3.webp", "cap": "The beast's third phase", "credit": "in-game screenshot" }],
+      "boss": true
+     },
+     {
+      "id": "act6-nexus-talk-doryani",
+      "needs": ["act6-den-beast"],
+      "text": "Speak to {npc:Doryani}",
+      "img": { "file": "local-nexus-doryani.webp", "cap": "Doryani, after the beast is defeated", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-nexus-travel-utzaal",
+      "needs": ["act6-nexus-talk-doryani"],
+      "log": [{ "reached": "the-ziggurat-refuge" }],
+      "text": "Travel to Utzaal",
+      "near": "Doryani offers it in his menu",
+      "img": { "file": "local-nexus-travel-utzaal.webp", "cap": "Doryani's menu: Travel to Utzaal", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-ziggurat-refuge",
+    "name": "The Ziggurat Refuge",
+    "level": "65",
+    "tags": ["town"],
+    "tasks": [
+     {
+      "id": "act6-refuge-talk-doryani",
+      "text": "Talk to {npc:Doryani}",
+      "img": { "file": "local-refuge-doryani.webp", "cap": "Doryani, in The Ziggurat Refuge", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-follow-party",
+      "needs": ["act6-refuge-talk-doryani"],
+      "text": "Follow the party",
+      "img": { "file": "local-refuge-stairs.webp", "cap": "The stairs the party goes down, in The Ziggurat Refuge", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-book",
+      "needs": ["act6-refuge-follow-party"],
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "The Ziggurat Refuge" }],
+      "text": "Speak to {npc:Doryani} to receive a {item:Book of Specialisation}",
+      "near": "Pick the book from the reward window, then right-click it to gain the points",
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }, { "text": "+2 Passive Skill Points", "kind": "perm" }],
+      "img": { "file": "local-refuge-book.webp", "cap": "The reward window: the Book of Specialisation", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-map-device",
+      "needs": ["act6-refuge-book"],
+      "text": "Use the {item:Map Device}",
+      "img": { "file": "local-refuge-atlas.webp", "cap": "The Map Device opens the Atlas", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-endgame",
+      "needs": ["act6-refuge-map-device"],
+      "finale": true,
+      "text": "{b:You have reached the endgame!} Everything is done here. Use the {item:Map Device} to progress through the Atlas, unlock specialised skill trees, and unlock endgame gear and content. Have fun, and thank you for using our helper!"
+     },
+     {
+      "id": "act6-refuge-keep-helper",
+      "needs": ["act6-refuge-endgame"],
+      "finale": "helper",
+      "text": "{b:Keep the helper?} Keep it if you would like {hl:reminders to check vendors every 5 levels}, the {hl:Timer}, the {hl:Regex} tab (search filters for vendors and relics), the {hl:market checker} (Prices tab), and to {hl:stay up to date} with endgame functionality."
+     }
+    ],
+    "notes": []
+   }
+  ]
+ },
+ {
+  "id": "endgame",
+  "label": "EndGame",
+  "title": "Beyond the campaign",
+  "endless": true,
+  "about": [
+   "Everything after Act VI: the Atlas and its quests.",
+   "The quest line \"Legacy of the Precursors\" is laid out here from the community databases. Steps marked \"not checked in the game\" are filled in and corrected as you play."
+  ],
+  "zones": [
+   {
+    "id": "precursor-tower",
+    "name": "Precursor Tower",
+    "level": "65",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-tower-travel",
+      "log": [
+       {
+        "area": "MapUniqueInitialTower",
+        "whole": true
+       }
+      ],
+      "text": "Travel to the {loc:Precursor Tower}",
+      "near": "On the Atlas, it is the tower with the quest marker above it",
+      "img": {
+       "file": "local-endgame-precursor-tower.webp",
+       "cap": "The Precursor Tower on the Atlas, with the quest marker",
+       "credit": "in-game screenshot"
+      }
+     },
+     {
+      "id": "endgame-tower-boss",
+      "needs": [
+       "endgame-tower-travel"
+      ],
+      "text": "Defeat the map boss",
+      "boss": true
+     },
+     {
+      "id": "endgame-tower-activate",
+      "needs": [
+       "endgame-tower-boss"
+      ],
+      "text": "Walk past the boss arena, up the path to {npc:Doryani}, and activate the tower: a tablet drops and the endgame quest progresses",
+      "img": {
+       "file": "local-endgame-tower-doryani.webp",
+       "cap": "Doryani and the tower you activate",
+       "credit": "in-game screenshot"
+      },
+      "near": "The wiki says this gives an Irradiated Tablet (not checked in the game)"
+     },
+     {
+      "id": "endgame-gateway-travel",
+      "needs": [
+       "endgame-tower-activate"
+      ],
+      "text": "Enter {loc:Ancient Gateway} from the Atlas (Legacy of the Precursors)",
+      "near": "On the Atlas, click it and choose \"Travel to the Ancient Gateway\"",
+      "img": {
+       "file": "local-endgame-ancient-gateway.webp",
+       "cap": "The Ancient Gateway on the Atlas: \"Legacy of the Precursors\"",
+       "credit": "in-game screenshot"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ancient-gateway",
+    "name": "Ancient Gateway",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-ancient-gateway-1",
+      "text": "Speak to {npc:Doryani}"
+     },
+     {
+      "id": "endgame-ancient-gateway-2",
+      "needs": [
+       "endgame-ancient-gateway-1"
+      ],
+      "text": "Find and use the four {item:Levers}",
+      "count": 4,
+      "near": "They are spread around the wings of the gateway"
+     },
+     {
+      "id": "endgame-ancient-gateway-3",
+      "needs": [
+       "endgame-ancient-gateway-2"
+      ],
+      "text": "Reach the central platform"
+     },
+     {
+      "id": "endgame-ancient-gateway-4",
+      "needs": [
+       "endgame-ancient-gateway-3"
+      ],
+      "text": "Summon {npc:Doryani} and speak to him"
+     },
+     {
+      "id": "endgame-ancient-gateway-5",
+      "needs": [
+       "endgame-ancient-gateway-4"
+      ],
+      "text": "Activate the {item:Precursor Beacon}"
+     },
+     {
+      "id": "endgame-ancient-gateway-6",
+      "needs": [
+       "endgame-ancient-gateway-5"
+      ],
+      "text": "Enter {loc:Burning Monolith}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "burning-monolith",
+    "name": "Burning Monolith",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-burning-monolith-7",
+      "text": "Speak to {npc:Doryani}"
+     },
+     {
+      "id": "endgame-burning-monolith-8",
+      "needs": [
+       "endgame-burning-monolith-7"
+      ],
+      "text": "Enter {loc:Western Gateway}",
+      "near": "There are two gateways, a western and an eastern one. The wiki lists the western one first"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "western-gateway",
+    "name": "Western Gateway",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-western-gateway-9",
+      "text": "Use the {item:Lever} and reach the central platform"
+     },
+     {
+      "id": "endgame-western-gateway-10",
+      "needs": [
+       "endgame-western-gateway-9"
+      ],
+      "text": "Defeat {boss:Precursor Separator}",
+      "boss": true
+     },
+     {
+      "id": "endgame-western-gateway-11",
+      "needs": [
+       "endgame-western-gateway-10"
+      ],
+      "text": "Ride the elevator and activate the {item:Precursor Beacon}"
+     },
+     {
+      "id": "endgame-western-gateway-12",
+      "needs": [
+       "endgame-western-gateway-11"
+      ],
+      "text": "Enter {loc:Western Enigma Chamber}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "western-enigma-chamber",
+    "name": "Western Enigma Chamber",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-western-enigma-chamber-13",
+      "text": "Defeat {boss:Count Geonor}",
+      "boss": true
+     },
+     {
+      "id": "endgame-western-enigma-chamber-14",
+      "needs": [
+       "endgame-western-enigma-chamber-13"
+      ],
+      "text": "Pick up the {item:Ancient Crisis Fragment}"
+     },
+     {
+      "id": "endgame-western-enigma-chamber-15",
+      "needs": [
+       "endgame-western-enigma-chamber-14"
+      ],
+      "text": "Create a new {loc:Western Enigma Chamber} map area",
+      "near": "The wiki says a Waystone is used for this (not checked in the game)"
+     },
+     {
+      "id": "endgame-western-enigma-chamber-16",
+      "needs": [
+       "endgame-western-enigma-chamber-15"
+      ],
+      "text": "Return to the {loc:Burning Monolith}, then enter {loc:Eastern Gateway}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "eastern-gateway",
+    "name": "Eastern Gateway",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-eastern-gateway-17",
+      "text": "Use the {item:Lever} and reach the central platform"
+     },
+     {
+      "id": "endgame-eastern-gateway-18",
+      "needs": [
+       "endgame-eastern-gateway-17"
+      ],
+      "text": "Defeat {boss:Precursor Refiner}",
+      "boss": true
+     },
+     {
+      "id": "endgame-eastern-gateway-19",
+      "needs": [
+       "endgame-eastern-gateway-18"
+      ],
+      "text": "Ride the elevator and activate the {item:Precursor Beacon}"
+     },
+     {
+      "id": "endgame-eastern-gateway-20",
+      "needs": [
+       "endgame-eastern-gateway-19"
+      ],
+      "text": "Enter {loc:Eastern Enigma Chamber}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "eastern-enigma-chamber",
+    "name": "Eastern Enigma Chamber",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-eastern-enigma-chamber-21",
+      "text": "Defeat {boss:Doryani}",
+      "boss": true,
+      "near": "Only poe2db lists this fight (not checked in the game)"
+     },
+     {
+      "id": "endgame-eastern-enigma-chamber-22",
+      "needs": [
+       "endgame-eastern-enigma-chamber-21"
+      ],
+      "text": "Pick up the {item:Weathered Crisis Fragment}"
+     },
+     {
+      "id": "endgame-eastern-enigma-chamber-23",
+      "needs": [
+       "endgame-eastern-enigma-chamber-22"
+      ],
+      "text": "Create a new {loc:Eastern Enigma Chamber} map area",
+      "near": "The wiki says a Waystone is used for this (not checked in the game)"
+     },
+     {
+      "id": "endgame-eastern-enigma-chamber-24",
+      "needs": [
+       "endgame-eastern-enigma-chamber-23"
+      ],
+      "text": "Return to the {loc:Burning Monolith}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "burning-monolith-2",
+    "name": "Burning Monolith",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-burning-monolith-2-25",
+      "text": "Activate the {item:Sealed Passageway}",
+      "near": "The wiki says the Crisis Fragments are needed (not checked in the game)"
+     },
+     {
+      "id": "endgame-burning-monolith-2-26",
+      "needs": [
+       "endgame-burning-monolith-2-25"
+      ],
+      "text": "Enter the arena"
+     },
+     {
+      "id": "endgame-burning-monolith-2-27",
+      "needs": [
+       "endgame-burning-monolith-2-26"
+      ],
+      "text": "Defeat {boss:Arbiter of Ash}",
+      "boss": true
+     },
+     {
+      "id": "endgame-burning-monolith-2-28",
+      "needs": [
+       "endgame-burning-monolith-2-27"
+      ],
+      "text": "Investigate the {item:Fourth Edict}"
+     },
+     {
+      "id": "endgame-burning-monolith-2-29",
+      "needs": [
+       "endgame-burning-monolith-2-28"
+      ],
+      "text": "Enter {loc:Origin Tower}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "origin-tower",
+    "name": "Origin Tower",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-origin-tower-30",
+      "text": "Summon {npc:Doryani} and speak to him"
+     },
+     {
+      "id": "endgame-origin-tower-31",
+      "needs": [
+       "endgame-origin-tower-30"
+      ],
+      "text": "Enter {loc:Patriarch Halls}",
+      "near": "The wiki lists the Patriarch Halls before the Matriarch Halls"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "patriarch-halls",
+    "name": "Patriarch Halls",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-patriarch-halls-32",
+      "text": "Defeat {boss:Phyx, Sentinel of the Spark}",
+      "boss": true
+     },
+     {
+      "id": "endgame-patriarch-halls-33",
+      "needs": [
+       "endgame-patriarch-halls-32"
+      ],
+      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Spark}"
+     },
+     {
+      "id": "endgame-patriarch-halls-34",
+      "needs": [
+       "endgame-patriarch-halls-33"
+      ],
+      "text": "Create a new {loc:Patriarch Halls} map area",
+      "near": "The wiki lists this after the Origin Spark (not checked in the game)"
+     },
+     {
+      "id": "endgame-patriarch-halls-35",
+      "needs": [
+       "endgame-patriarch-halls-34"
+      ],
+      "text": "Enter {loc:Matriarch Halls}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "matriarch-halls",
+    "name": "Matriarch Halls",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-matriarch-halls-36",
+      "text": "Defeat {boss:Phya, Sentinel of the Cradle}",
+      "boss": true
+     },
+     {
+      "id": "endgame-matriarch-halls-37",
+      "needs": [
+       "endgame-matriarch-halls-36"
+      ],
+      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Cradle}"
+     },
+     {
+      "id": "endgame-matriarch-halls-38",
+      "needs": [
+       "endgame-matriarch-halls-37"
+      ],
+      "text": "Create a new {loc:Matriarch Halls} map area",
+      "near": "The wiki lists this after the Origin Cradle (not checked in the game)"
+     },
+     {
+      "id": "endgame-matriarch-halls-39",
+      "needs": [
+       "endgame-matriarch-halls-38"
+      ],
+      "text": "Return to {loc:Origin Tower}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "origin-tower-2",
+    "name": "Origin Tower",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-origin-tower-2-40",
+      "text": "Return to {npc:Doryani}"
+     },
+     {
+      "id": "endgame-origin-tower-2-41",
+      "needs": [
+       "endgame-origin-tower-2-40"
+      ],
+      "text": "Place the {item:Origin Spark} and the {item:Origin Cradle} in the {item:Precursor Reactor}, then activate it"
+     },
+     {
+      "id": "endgame-origin-tower-2-42",
+      "needs": [
+       "endgame-origin-tower-2-41"
+      ],
+      "text": "Pick up the {item:Origin Core}"
+     },
+     {
+      "id": "endgame-origin-tower-2-43",
+      "needs": [
+       "endgame-origin-tower-2-42"
+      ],
+      "text": "Ascend the tower and place the {item:Origin Core}"
+     },
+     {
+      "id": "endgame-origin-tower-2-44",
+      "needs": [
+       "endgame-origin-tower-2-43"
+      ],
+      "text": "Defeat {boss:Arbiter of Divinity}",
+      "boss": true,
+      "near": "The last boss of the quest, per the wiki"
+     },
+     {
+      "id": "endgame-origin-tower-2-45",
+      "needs": [
+       "endgame-origin-tower-2-44"
+      ],
+      "text": "Speak to {npc:Doryani}, then enter {loc:The Ziggurat Refuge}"
+     },
+     {
+      "id": "endgame-origin-tower-2-46",
+      "needs": [
+       "endgame-origin-tower-2-45"
+      ],
+      "text": "Speak to {npc:Doryani} in {loc:The Ziggurat Refuge}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
    }
   ]
  }

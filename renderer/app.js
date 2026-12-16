@@ -55,8 +55,8 @@ const ICONS = {
 const icon = (name) => `<svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 // the timer redraws twice a second: leave a button alone unless what it shows has changed
 const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.shows !== name + label) { b.dataset.shows = name + label; b.innerHTML = icon(name) + label; } };
-// The four resistance badges, drawn from scratch in the style of the game's character screen: a bronze-grey rim round a dark
-// coloured disc, with a pale glyph (flame, snowflake, bolt, swirl). Not the game's own artwork.
+// The resistance badges (also used for damage types), drawn from scratch in the style of the game's character screen: a bronze-grey rim round a dark
+// coloured disc, with a pale glyph (flame, snowflake, bolt, swirl, sword). Not the game's own artwork.
 const RES_ICONS = (() => {
   const P = (n) => n.toFixed(2);
   const flake = [0, 1, 2, 3, 4, 5].map((i) => { // six arms, each with a small V branch
@@ -72,8 +72,33 @@ const RES_ICONS = (() => {
     cold: badge('#222b36', '#7a90ac', '#e4edf8', `<path d="${flake}"/>`),
     lightning: badge('#3a3014', '#b09a3e', '#fbf0b8', '<path d="M13.8 3.4L6.8 13.2h4.6l-1.2 7.4 7-10h-4.6z" fill="#fbf0b8"/>'),
     chaos: badge('#33202f', '#9a6e98', '#ecd6ea', `<path d="${swirl}"/>`),
+    physical: badge('#2c2c2f', '#9a9aa0', '#ecece8', '<path d="M12 3.2l2.2 2.9v8.4H9.8V6.1z"/><path d="M7.4 14.5h9.2M12 14.5v5"/>'),
   };
 })();
+// The picture on the step that ends the campaign ("finale" in route.json): a gold laurel wreath round a compass star. Drawn from scratch.
+const FINALE_ARTS = (() => {
+  const leaves = [];
+  for (let i = 0; i < 9; i++) for (const side of [0, 1]) {
+    let ang = (100 + i * 17.5) * Math.PI / 180; if (side) ang = Math.PI - ang; // the right branch mirrors the left
+    const x = 32 + 23 * Math.cos(ang), y = 32 + 23 * Math.sin(ang), rot = ang * 180 / Math.PI + 90 + (side ? -38 : 38); // leaves lean towards the top, like a laurel
+    leaves.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.2" ry="5.4" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 2 ? '#f3cf7a' : '#d9a441'}"/>`);
+  }
+  return { laurel: `<svg class="finale-art" viewBox="0 0 64 64" aria-hidden="true">${leaves.join('')}<circle cx="32" cy="32" r="14.5" fill="#1e1912" stroke="#6b5530" stroke-width="1.6"/><path d="M32 18.5l3.3 10.2 10.2 3.3-10.2 3.3L32 45.5l-3.3-10.2L18.5 32l10.2-3.3z" fill="#f3cf7a" stroke="#a9812f" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="32" r="2.4" fill="#1e1912"/></svg>`,
+    helper: (() => {
+      // the helper's functions, each as a small gold badge like the clock: vendor reminders (a bell), Timer, Regex (a magnifier),
+      // Prices (a coin) and news about the endgame (a sparkle)
+      const badge = (label, glyph) => `<span class="fi"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#1e1912" stroke="#d9a441" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="none" stroke="#6b5530" stroke-width="1"/>${glyph}</svg><small>${label}</small></span>`;
+      const G = '#f3cf7a';
+      return `<span class="finale-art finale-icons">${[
+        badge('Vendors', `<path d="M32 15c-7.500 0-11.500 5.500-11.500 12.500V35l-3.500 4.500h30L43.500 35v-7.500C43.500 20.500 39.500 15 32 15z" fill="${G}" stroke="#a9812f" stroke-width="1" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.200" fill="${G}"/><path d="M32 11.500V15" stroke="${G}" stroke-width="2.400" stroke-linecap="round"/>`),
+        badge('Timer', `<circle cx="32" cy="34" r="15" fill="none" stroke="${G}" stroke-width="2.600"/><path d="M32 34V25M32 34l6 3.500" stroke="${G}" stroke-width="2.600" stroke-linecap="round" fill="none"/><path d="M27 15.500h10" stroke="${G}" stroke-width="2.600" stroke-linecap="round"/>`),
+        badge('Regex', `<circle cx="28" cy="28" r="12" fill="none" stroke="${G}" stroke-width="3"/><path d="M37 37l11 11" stroke="${G}" stroke-width="4" stroke-linecap="round"/><path d="M28 22v12M22.800 25l10.400 6M33.200 25l-10.400 6" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`),
+        badge('Prices', `<circle cx="32" cy="32" r="14" fill="${G}" stroke="#a9812f" stroke-width="1.200"/><circle cx="32" cy="32" r="10" fill="none" stroke="#a9812f" stroke-width="1.400"/><path d="M32 25.500l4.500 6.500-4.500 6.500-4.500-6.500z" fill="#1e1912"/>`),
+        badge('News', `<path d="M32 12l4.500 14.500L51 32l-14.500 5.500L32 52l-4.500-14.500L13 32l14.500-5.500z" fill="${G}" stroke="#a9812f" stroke-width="1" stroke-linejoin="round"/>`),
+      ].join('')}</span>`;
+    })() };
+})();
+const finaleArt = (t) => FINALE_ARTS[t.finale] || FINALE_ARTS.laurel; // "finale": true = the laurel wreath
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
@@ -96,7 +121,7 @@ const Campaign = {
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {};
+    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {}; this.settle();
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -162,6 +187,7 @@ const Campaign = {
     });
     this.dropDerivedHints();
     if (this.infer()) this.save();
+    if (this.syncCountOf()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
     // once the cross-off animation of an obtained buff has played, it is just the ✓ square
     $('#actSum').onanimationend = (e) => { if (e.animationName === 'permFold') e.target.closest('.perm').classList.remove('just'); };
@@ -185,6 +211,7 @@ const Campaign = {
     if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = Date.now(); this.dropOrphanTicks(); }
     else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
     this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
+    this.syncCountOf();
     this.save();
     this.followSideTrip(id);
   },
@@ -205,7 +232,7 @@ const Campaign = {
     for (let again = true; again;) {
       again = false;
       for (const id of Object.keys(this.auto)) {
-        if (this.detection(id) === 'tick' || this.plainStep(id)) continue;
+        if (this.detection(id) === 'tick' || this.plainStep(id) || this.stepMap[id]?.countOf) continue; // (a step that counts others stands on them)
         if (Object.keys(this.needs).some((k) => this.done[k] && this.needs[k].includes(id))) continue;
         delete this.done[id]; delete this.auto[id]; delete this.counts[id]; again = true;
       }
@@ -272,7 +299,7 @@ const Campaign = {
     pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
   },
   // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
-  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; this.pruneLeave(); },
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; this.pruneLeave(); this.syncCountOf(); },
   // the log can tick a step just after the "anything missed?" box was opened for it (Siro is proven dead by the next zone): drop what is done
   pruneLeave() {
     if (!this.leaveGis.length) return;
@@ -363,6 +390,23 @@ const Campaign = {
   },
   // Counted steps that the log can count (e.g. each Freythorn altar makes The King in the Mists speak): raises the count, never lowers it.
   // Reaching N only suggests the step (pulsing); returns how many steps changed.
+  // A counted step with "countOf" (route.json: the ids of other steps) counts how many of those are done, in any order: "Defeat and save
+  // Doryani, Asala and Tavakai" is 2/3 once two of the three have been freed. At full count it is ticked (unless you unticked it).
+  syncCountOf() {
+    let n = 0;
+    for (const t of Object.values(this.stepMap)) {
+      if (!t.countOf) continue;
+      const total = t.countOf.length, c = t.countOf.filter((k) => this.done[k]).length;
+      if (!this.done[t.id]) {
+        const now = Math.min(Math.max(this.counts[t.id] || 0, c), total - (c >= total ? 0 : 1)); // taps of your own count too, but never past the last one
+        if (now !== (this.counts[t.id] || 0)) { this.counts[t.id] = now; n++; }
+        if (c >= total && !this.dismissed[t.id]) { this.counts[t.id] = total; this.autoTick(t.id); n++; }
+      } else if (this.auto[t.id] && c < total) { // a step it counted was unticked: so is this one
+        delete this.done[t.id]; delete this.auto[t.id]; this.counts[t.id] = c; n++;
+      }
+    }
+    return n;
+  },
   incSay(who, time, zoneName) {
     if (!this.incIdx.length) return 0;
     const w = this.sayNorm(who), c = this.logCtx(zoneName), t = Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; let n = 0;
@@ -529,6 +573,11 @@ const Campaign = {
     this.flat.splice(at, 0, { ...z, act: ai, zi: this.acts[ai].zones.length - 1 });
     (this.zoneIds[this.norm(name)] ||= []).push(z.id);
   },
+  // the last stop before the EndGame (the Refuge): -1 when the route has no EndGame
+  campaignEnd() { const i = this.flat.findIndex((z) => this.acts[z.act].endless); return i > 0 ? i - 1 : -1; },
+  campaignDone() { const e = this.campaignEnd(); return e >= 0 && this.reach >= e; },
+  // a position an older version left behind after you walked back into Kingsmarch at the end of the campaign: back to where you were
+  settle() { const e = this.campaignEnd(); if (this.campaignDone() && this.cur < e && this.norm(this.flat[this.cur]?.name || '') === 'kingsmarch') this.cur = e; },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
@@ -543,6 +592,9 @@ const Campaign = {
       if (t && !this.done[t.id] && !this.dismissed[t.id]) { this.hint[t.id] = true; this.save(); }
       this.real = this.cur; this.peek = null; this.render(); return;
     }
+    // the campaign is finished (you got to the end of Act VI): the old towns are only visits now (Kingsmarch to sell, the Refuge for the Map Device)
+    // and must not pull you back into an earlier act
+    if (this.campaignDone() && this.cur >= this.campaignEnd() && idx.every((i) => i <= this.campaignEnd())) return;
     const open = idx.filter((i) => this.earned(i)); // the route stops twice in some places
     let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
     if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
@@ -803,7 +855,9 @@ const Campaign = {
   markup(s, act = this.view) {
     s = this.named(s, act);
     // b: a term being explained; click: easy to miss, must be clicked; res: a resistance, "{res:fire 40–50%}", with its icon
-    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res):([^}]+)\}/g, (_m, k, v) => {
+    // dmg: a damage type, "{dmg:physical}", shown as its icon and the word; hl: a keyword in a text, in bold gold
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res|dmg|phase|hl):([^}]+)\}/g, (_m, k, v) => {
+      if (k === 'dmg') { const n = v.trim().toLowerCase(); return `<span class="res dmg" title="${n.charAt(0).toUpperCase() + n.slice(1)} damage">${RES_ICONS[n] || ''}${n}</span>`; }
       if (k !== 'res') return `<span class="${k}">${v}</span>`;
       const [name, ...rest] = v.trim().split(' '), icon = RES_ICONS[name.toLowerCase()] || '';
       // the icon says which element, so only the number is written (the name shows when you hover)
@@ -1038,7 +1092,8 @@ const Campaign = {
     // one list, in the order to do things: the zone's steps and a town's errands (those first, if you have come back)
     const route = z.tasks.concat(this.errands(gi)); // everything done in this town, in the order it came up: its own steps, then each later trip back
     const li = (t) => `
-      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${t.optional && this.snoozed[t.id] && !this.done[t.id] ? 'snoozed' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
+      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${t.optional && this.snoozed[t.id] && !this.done[t.id] ? 'snoozed' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''} ${t.finale ? 'finale' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
+        ${t.finale ? finaleArt(t) : ''}
         ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${t.optional && !this.done[t.id] ? (this.snoozed[t.id] ? '<button class="snz wake" title="Offer this step again">Snoozed · Wake</button>' : '<button class="snz" title="Not now: stop offering this optional step. It stays here, and you can wake it.">💤 Snooze</button>') : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The app can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
         ${this.worthHtml(t)}
@@ -1052,7 +1107,7 @@ const Campaign = {
     const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
     const later = this.acts[z.act + 1];
     const onward = z.found ? '' // nobody knows the way through these yet
-      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 📍')
+      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : this.acts[z.act].endless ? '' : 'Campaign complete — off to the Atlas! 📍') // the EndGame never ends: "endless" in route.json
       : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
@@ -1172,7 +1227,9 @@ const Campaign = {
       const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
       // say how to get there (sail, Desert Map, Waypoint), not just where
       const how = this.howTo(nx, z);
-      const go = how ? this.markup(how, z.act) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
+      // into the EndGame: say what the first thing to do there is, not just the zone ("Head to EndGame: Travel to the Precursor Tower")
+      const first = nx && nx.act !== z.act && this.acts[nx.act].endless ? nx.tasks.find((x) => !this.done[x.id]) : null;
+      const go = first ? `Head to <b>${esc(this.acts[nx.act].label)}</b>: ${this.markup(first.text, nx.act)}` : how ? this.markup(how, z.act) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${go ? ` · ${go}` : ''}${way}${zzz}</div>` : '';
       const wk = el.querySelector('.nxwake'); if (wk) wk.onclick = (e) => { e.preventDefault(); sleeping.forEach((x) => delete this.snoozed[x.id]); this.save(); this.render(); };
       return;
@@ -1217,8 +1274,8 @@ const Campaign = {
     const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
       : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
     const more = this.moreHtml(t, z);
-    return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
-      <span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
+    return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}${t.finale ? ' finale' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
+      ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
@@ -1230,7 +1287,7 @@ const Campaign = {
   snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {};
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {}; this.settle();
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.snoozed = p.snoozed || {}; this.auto = p.auto || {};
     this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
@@ -1436,7 +1493,7 @@ const Wayfinding = {
       // the label is in bold: "Pathing:" for the way to a place or boss, "Fighting X:" for a fight, other landmarks keep their name
       const label = /^(the way through|the way up|the way on|the boss|finding\b.*|which way|where to look|getting across)$/i.test(what) ? 'Pathing'
         : /^(to )?\{(loc|boss):[^}]+\}(,.*)?$/i.test(what) ? 'Pathing to ' + what.replace(/^to /i, '') : what;
-      return `<b>${Campaign.markup(label)}:</b>${how.startsWith('•') ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
+      return `<b>${Campaign.markup(label)}:</b>${/^(•|\{phase:)/.test(how) ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
     });
   },
   // redrawn only when you change area, so the ones you opened stay open

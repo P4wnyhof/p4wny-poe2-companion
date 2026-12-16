@@ -198,7 +198,7 @@
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
       ["The Corpse Nest", "There's a checkpoint next to it.", ["act4-shrike-impaled-karui"]],
-      ["Fighting the Scourge of the Skies", "Its hits are physical (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
+      ["Fighting the Scourge of the Skies", "Its hits are {dmg:physical} (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
       ["The small ones", "Small plaguelings burst out of its chest and chase you. Kill them or keep moving.", ["act4-shrike-kill-scourge"]]
     ],
     "abandoned-prison": [
@@ -256,7 +256,19 @@
       ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.\n• He also powers up and stomps the ground, causing a big blast under him: stay far away when he does.", ["act5-estate-siro"]]
     ],
     "the-square-of-the-saviour": [
-      ["Fighting Lumerius", "• Big physical area damage.\n• Second phase: he refills his health, transforming, and uses many different pattern-based area attacks: look at the floor and where he points his arms for cues.", ["act5-square-lumerius"]]
+      ["Fighting Lumerius", "{phase:Phase 1}\n• Big {dmg:physical} {b:area} damage.\n{phase:Phase 2}\n• He {b:refills his health}, transforming.\n• Many different {b:pattern-based area attacks}: look at the floor and where he points his arms for cues.", ["act5-square-lumerius"]]
+    ],
+    "doryanis-dream": [
+      ["Fighting Doryani", "• Doryani and his chosen use both {dmg:lightning} and {dmg:fire}, but tend to start with {dmg:lightning}.\n• Do not walk into the {b:lasers} shot from the {b:red pillars}: they do major damage.\nRecommended Resistances: {res:lightning ~75%} {res:fire ~75%}", ["act6-dd-doryani"]]
+    ],
+    "tavakais-dream": [
+      ["Fighting Tavakai", "• Damage: {dmg:physical}.\n• Avoid standing in one place: he {b:slams the ground} for big area {dmg:physical} damage.", ["act6-td-tavakai"]]
+    ],
+    "orianas-dream": [
+      ["Fighting Oriana", "• Damage: {dmg:physical} and {dmg:cold}.\n• She {b:teleports} through various {b:portals} while using area and single-target attacks, both {dmg:physical} and {dmg:cold}.\nRecommended Resistances: {res:cold ~75%}", ["act6-or-boss"]]
+    ],
+    "nexus-of-nightmare": [
+      ["Fighting the Beast", "{phase:Phase 1}\n• Damage: {dmg:physical}.\n• It opens with a {b:beam of blood} sweeping from your left to your right. Stand on the leftmost part of the platform and roll left to survive it.\n{phase:Phase 2}\n• Damage: {dmg:physical} as the main one, with {dmg:lightning}, {dmg:fire} and {dmg:cold} as secondary.\n• Order: {b:cone} → {b:ball} → {b:cone}.\n• {b:Cone attack}: stand at the very edge of the cone, left or right.\n• {b:Ball}: it transforms into a ball. Walk clockwise inside the {b:safe circle} and avoid the projectiles.\n• When it leaves the ball it does another {b:cone attack}: stand at the edge again.\n{phase:Phase 3}\n• Damage: {dmg:physical} and {dmg:lightning}.\nRecommended Resistances: {res:fire ~75%} {res:cold ~75%} {res:lightning ~75%}", ["act6-den-beast"]]
     ]
   }
 }
