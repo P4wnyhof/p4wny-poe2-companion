@@ -248,7 +248,8 @@ const Timer = {
     $('#mtStop').onclick = (e) => { e.stopPropagation(); if (this.run && this.run.end == null) this.finish(Date.now()); };
   },
   start(t, quiet) {
-    const act = this.seenAct || 1;
+    // the act you're in: last area from the log, else the Campaign tab's current zone
+    const act = this.seenAct || (typeof Campaign !== 'undefined' && Campaign.flat?.[Campaign.cur] ? Campaign.flat[Campaign.cur].act + 1 : 1);
     this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
     this.save(); this.render(); if (!quiet) toast('⏱ Timer started — Act ' + act);
   },
@@ -300,7 +301,7 @@ const Timer = {
     if (!this.run || this.run.end != null) return;
     this.run.last = ev.time || this.run.last;
     if (n && n > this.run.act) this.advance(n, t, quiet);
-    else if (/^Map/i.test(ev.id) && this.run.act >= 4) this.finish(t, quiet);   // first endgame map
+    else if ((ev.id === 'G_Endgame_Town' || /^Map/i.test(ev.id)) && this.run.act >= 5) this.finish(t, quiet);   // campaign done: Ziggurat Refuge (after the Beast) or first map
     else this.save();
   },
   // fast tick: only the clock text (hundredths); the full table every ~half second

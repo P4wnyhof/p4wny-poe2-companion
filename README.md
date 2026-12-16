@@ -1,6 +1,6 @@
 # P4wny PoE2 Companion
 
-A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, a price checker (Ctrl+D), poe.ninja prices and a speedrun timer.
+A lightweight Path of Exile 2 overlay with a campaign route map for all six acts, a vendor and relic regex builder, a price checker (Ctrl+D), poe.ninja prices and a speedrun timer.
 
 ## ▶ How to use it (2-minute video)
 

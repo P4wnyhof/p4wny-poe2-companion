@@ -3011,346 +3011,633 @@
   ]
  },
  {
-  "id": "interludes",
-  "label": "Interludes",
-  "title": "Between Acts",
-  "subtitle": "Complete all 3 for significant permanent rewards",
+  "id": "act5",
+  "label": "Act V",
+  "title": "Oriath",
+  "subtitle": "4 Weapon Set points, +40 Spirit and 5% Life — all from optional content",
   "zones": [
    {
-    "id": "holten",
-    "name": "Holten",
-    "level": "52-53",
+    "id": "oriath-harbour",
+    "name": "Oriath Harbour",
+    "level": "54",
+    "tasks": [
+     {
+      "id": "act5-harbour-free-cedrus",
+      "text": "Free {npc:Cedrus} at the harbour"
+     },
+     {
+      "id": "act5-harbour-kill-odyg",
+      "text": "Defeat {boss:Odyg, the Watch Sergeant}",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
     "tags": [
-     "town"
-    ],
-    "tasks": [
-     {
-      "id": "interludes-holten-travel",
-      "text": "Travel to {loc:Holten} (docks town) — talk to {npc:The Hooded One}"
-     },
-     {
-      "id": "interludes-holten-soul-ferryman",
-      "text": "Visit {npc:Soul of the Ferryman} (docks)",
-      "optional": true,
-      "rewards": [
-       {
-        "text": "Greater Runes ~2000g",
-        "kind": "item"
-       }
-      ],
-      "img": {
-       "file": "Soul_of_the_Ferryman.jpg",
-       "cap": "Soul of the Ferryman",
-       "page": "Soul of the Ferryman"
-      }
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "wolvenhold",
-    "name": "Wolvenhold",
-    "level": "52-53",
-    "tags": [
-     "boss-zone"
-    ],
-    "tasks": [
-     {
-      "id": "interludes-wolvenhold-progress",
-      "text": "Progress through {loc:Wolvenhold}"
-     },
-     {
-      "id": "interludes-wolvenhold-kill-oswin",
-      "text": "Defeat {boss:Oswin, the Dread Warden}",
-      "required": true,
-      "boss": true,
-      "rewards": [
-       {
-        "text": "+2 Skill Points",
-        "kind": "perm"
-       }
-      ],
-      "img": {
-       "file": "OswinDreadWarden.jpg",
-       "cap": "Oswin, the Dread Warden",
-       "page": "Oswin, the Dread Warden"
-      }
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "khari-crossing",
-    "name": "Khari Crossing",
-    "level": "54-55",
-    "tags": [
-     "town"
-    ],
-    "tasks": [
-     {
-      "id": "interludes-khari-crossing-travel",
-      "text": "Travel to {loc:Khari Crossing} via {npc:The Hooded One}"
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "khari-bazaar",
-    "name": "Khari Bazaar",
-    "level": "54-55",
-    "tasks": [
-     {
-      "id": "interludes-khari-kill-akthi-anundr",
-      "text": "Slay {boss:Akthi & Anundr} (Worm + Scorpion)",
-      "required": true,
-      "boss": true,
-      "rewards": [
-       {
-        "text": "+2 Skill Points",
-        "kind": "perm"
-       }
-      ],
-      "img": {
-       "file": "AkthiFinalSting.jpg",
-       "cap": "Akthi, the Final Sting",
-       "page": "Akthi, the Final Sting"
-      }
-     },
-     {
-      "id": "interludes-khari-talk-risu",
-      "text": "Talk to {npc:Risu} after the fight"
-     },
-     {
-      "id": "interludes-khari-torbek",
-      "text": "Visit {npc:Torbek} in {loc:Khari Crossing}",
-      "optional": true,
-      "rewards": [
-       {
-        "text": "Discount rare caster weapons",
-        "kind": "item"
-       }
-      ]
-     },
-     {
-      "id": "interludes-khari-skullmaw",
-      "text": "Enter {loc:Skullmaw Stairway} via Khari Crossing"
-     },
-     {
-      "id": "interludes-khari-molten-gift",
-      "text": "Activate {item:Molten One's Gift} — find seals, reset instance if bugged",
-      "required": true,
-      "rewards": [
-       {
-        "text": "+5% Maximum Life",
-        "kind": "perm"
-       }
-      ]
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "qimah",
-    "name": "Qimah",
-    "level": "54-55",
-    "notes": [
-     {
-      "type": "tip",
-      "text": "Orbala's Boon is swappable at any time — return to the pillar"
-     }
-    ],
-    "tasks": [
-     {
-      "id": "interludes-qimah-orbala-pillar",
-      "text": "Use {item:Orbala's Pillar} — select 1 of 7 Boons",
-      "required": true,
-      "rewards": [
-       {
-        "text": "Permanent Boon (swappable)",
-        "kind": "perm"
-       }
-      ]
-     },
-     {
-      "id": "interludes-qimah-reservoir",
-      "text": "{loc:Qimah Reservoir} Sacred Wells",
-      "optional": true,
-      "rewards": [
-       {
-        "text": "Currency (Exalt/Alchemy via Vials)",
-        "kind": "item"
-       }
-      ]
-     },
-     {
-      "id": "interludes-qimah-sel-khari",
-      "text": "Enter {loc:Sel Khari Sanctuary}, place {item:Baryas of Rageen & Yoon} on pedestals",
-      "required": true,
-      "rewards": [
-       {
-        "text": "Rare Ring / Amulet / Jewel",
-        "kind": "item"
-       }
-      ]
-     }
+     "waypoint"
     ]
    },
    {
-    "id": "mount-kriar",
-    "name": "Mount Kriar",
-    "level": "55-58",
+    "id": "the-hideaway",
+    "name": "The Hideaway",
+    "level": "",
     "tasks": [
      {
-      "id": "interludes-mount-kriar-travel",
-      "text": "Travel to {loc:Mount Kriar} via {npc:The Hooded One}"
+      "id": "act5-hideaway-elwynian",
+      "text": "Talk to {npc:Elwynian} at the well — starts {item:Restoring the Supply}",
+      "optional": true
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Town of Act 5 (a ruined watchtower). Come back here to hand in Veronica and the Mysterious Vial quest"
+     }
+    ],
+    "tags": [
+     "town"
+    ]
+   },
+   {
+    "id": "slums-of-theopolis",
+    "name": "Slums of Theopolis",
+    "level": "54",
+    "tasks": [
+     {
+      "id": "act5-slums-progress",
+      "text": "Progress through {loc:Slums of Theopolis} (no waypoint)"
      },
      {
-      "id": "interludes-mount-kriar-ancient-monument",
-      "text": "Find {item:Ancient Monument} in {loc:Ashen Forest}",
+      "id": "act5-slums-ursea",
+      "text": "{boss:Ursea, Matron of the Slumborn}",
       "optional": true,
-      "rewards": [
-       {
-        "text": "Skill Gem Lv14",
-        "kind": "gem"
-       }
-      ]
-     },
-     {
-      "id": "interludes-mount-kriar-beacons",
-      "text": "Find & energise the second set of 6 {item:Ancient Beacons} (Fate of the Vaal)",
-      "required": true
+      "boss": true
      }
     ],
     "notes": []
    },
    {
-    "id": "kriar-village",
-    "name": "Kriar Village",
-    "level": "55-58",
+    "id": "the-cisterns",
+    "name": "The Cisterns",
+    "level": "55",
     "tasks": [
      {
-      "id": "interludes-kriar-village-kill-lythara",
-      "text": "Slay {boss:Lythara, the Wayward Spear}",
+      "id": "act5-cisterns-roach-nests",
+      "text": "Destroy the {item:Roach Nests} on the Waterwheel",
+      "optional": true
+     },
+     {
+      "id": "act5-cisterns-vermin-lord",
+      "text": "Defeat {boss:The Vermin Lord}",
       "required": true,
-      "boss": true,
+      "boss": true
+     },
+     {
+      "id": "act5-cisterns-vial",
+      "text": "Back in {loc:The Hideaway}: drink {npc:Elwynian}'s {item:Mysterious Vial}",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "5% increased maximum Life",
+        "kind": "perm"
+       }
+      ]
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "plaza-of-patrons",
+    "name": "Plaza of Patrons",
+    "level": "55",
+    "tasks": [
+     {
+      "id": "act5-plaza-cedrus",
+      "text": "Summon {npc:Cedrus} — starts {item:Dear Veronica} and opens {loc:The Grand Arena}",
+      "optional": true
+     },
+     {
+      "id": "act5-plaza-colossus",
+      "text": "{boss:The Profane Colossus} (weak to Fire)",
+      "optional": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "the-grand-arena",
+    "name": "The Grand Arena",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-arena-thrax",
+      "text": "Kill {boss:Thrax, Cyclops of Trarthus}",
+      "optional": true,
+      "boss": true
+     },
+     {
+      "id": "act5-arena-veronica",
+      "text": "Pick up {item:Veronica}, bring her to {loc:The Hideaway} → {item:Book of Specialisation} from {npc:Cedrus} or {npc:Elwynian}",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "+2 Weapon Set Passive Skill Points",
+        "kind": "perm"
+       }
+      ]
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Side area off the Plaza of Patrons"
+     }
+    ],
+    "tags": [
+     "waypoint",
+     "optional"
+    ]
+   },
+   {
+    "id": "eternal-pantheon",
+    "name": "Eternal Pantheon",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-pantheon-statues",
+      "text": "{loc:Ring of Statues} chest: raise all 8 staffs (using a statue flips it and both neighbours)",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "Chest",
+        "kind": "item"
+       }
+      ]
+     },
+     {
+      "id": "act5-pantheon-phanos",
+      "text": "{boss:Phanos, Last Disciple of Auria} (weak to Cold)",
+      "optional": true,
+      "boss": true
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Statue puzzle: three lowered in a row → use the middle one. One lowered → use it, skip one, use two, skip one, use two"
+     }
+    ],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "the-hallowed-tombs",
+    "name": "The Hallowed Tombs",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-tombs-progress",
+      "text": "Progress through {loc:The Hallowed Tombs} — side path to {loc:Blighted Crypt}"
+     },
+     {
+      "id": "act5-tombs-caelus",
+      "text": "{boss:Caelus, Blighted Knight}",
+      "optional": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "blighted-crypt",
+    "name": "Blighted Crypt",
+    "level": "58",
+    "tasks": [
+     {
+      "id": "act5-crypt-heart",
+      "text": "Summon {npc:Elwynian}, destroy {boss:Heart of the Blight}",
+      "optional": true,
+      "boss": true
+     },
+     {
+      "id": "act5-crypt-skull",
+      "text": "Consume the {item:Gemcrust Skull}, then take {npc:Elwynian}'s reward",
+      "optional": true,
       "rewards": [
        {
         "text": "+40 Spirit",
         "kind": "perm"
        },
        {
-        "text": "Spirit Gem Lv14",
+        "text": "Uncut Skill Gem (Level 14)",
         "kind": "gem"
        }
-      ],
-      "img": {
-       "file": "LytharaWaywardSpear.jpg",
-       "cap": "Lythara, the Wayward Spear",
-       "page": "Lythara, the Wayward Spear"
-      }
+      ]
      }
     ],
-    "notes": []
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Side area off the Hallowed Tombs — the +40 Spirit is easy to walk past"
+     }
+    ],
+    "tags": [
+     "waypoint",
+     "optional"
+    ]
    },
    {
-    "id": "howling-caves",
-    "name": "Howling Caves",
-    "level": "55-58",
+    "id": "gardens-of-cecilia",
+    "name": "Gardens of Cecilia",
+    "level": "57",
     "tasks": [
      {
-      "id": "interludes-howling-caves-travel",
-      "text": "Travel to {loc:Glacial Tarn} → enter {loc:Howling Caves}"
+      "id": "act5-gardens-progress",
+      "text": "Progress through {loc:Gardens of Cecilia}"
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "fallen-estates",
+    "name": "Fallen Estates",
+    "level": "57",
+    "tasks": [
+     {
+      "id": "act5-estates-progress",
+      "text": "Reach the gate of the {loc:Estate of the High Templar} (side entrance to {loc:Den of Pleasure} here)"
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "estate-of-the-high-templar",
+    "name": "Estate of the High Templar",
+    "level": "58",
+    "tasks": [
+     {
+      "id": "act5-estate-busts",
+      "text": "Talk to {npc:Elwynian}, find the 4 {item:Busts} and place each on its named plinth in the Dining Hall"
      },
      {
-      "id": "interludes-howling-caves-kill-yeti",
-      "text": "Defeat {boss:The Abominable Yeti}",
+      "id": "act5-estate-siro",
+      "text": "Defeat {boss:Siro, the Tortured Beast} (resists Fire)",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Siro heals off your bleeding — bring a Staunching charm"
+     }
+    ],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "the-undercroft",
+    "name": "The Undercroft",
+    "level": "58",
+    "tasks": [
+     {
+      "id": "act5-undercroft-progress",
+      "text": "Progress through {loc:The Undercroft} (also connects to {loc:Den of Pleasure})"
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "den-of-pleasure",
+    "name": "Den of Pleasure",
+    "level": "59",
+    "tasks": [
+     {
+      "id": "act5-den-armando",
+      "text": "Theater of Flesh: kill {boss:Armando, the Showman} (weak to Cold)",
+      "optional": true,
+      "boss": true
+     },
+     {
+      "id": "act5-den-book",
+      "text": "Read the {item:Book of Specialisation} he leaves",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "+2 Weapon Set Passive Skill Points",
+        "kind": "perm"
+       },
+       {
+        "text": "5 Rogue's Markers",
+        "kind": "currency"
+       }
+      ]
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Side area between the Fallen Estates and the Undercroft"
+     }
+    ],
+    "tags": [
+     "waypoint",
+     "optional"
+    ]
+   },
+   {
+    "id": "cradle-of-the-nine",
+    "name": "Cradle of the Nine",
+    "level": "59",
+    "tasks": [
+     {
+      "id": "act5-cradle-paulius",
+      "text": "Defeat {boss:Paulius, Protector of the Nine}",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "the-procession-hall",
+    "name": "The Procession Hall",
+    "level": "59",
+    "tasks": [
+     {
+      "id": "act5-procession-nero",
+      "text": "Defeat {boss:Nero, Pontifex of Utopia} (weak to Fire)",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "noble-terraces",
+    "name": "Noble Terraces",
+    "level": "60",
+    "tasks": [
+     {
+      "id": "act5-terraces-magnus",
+      "text": "Defeat {boss:Magnus, Gavel of the Saviour} (weak to Fire)",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "square-of-the-saviour",
+    "name": "Square of the Saviour",
+    "level": "60",
+    "tasks": [
+     {
+      "id": "act5-square-lumerius",
+      "text": "Defeat {boss:Lumerius, the Saviour}",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint",
+     "boss-zone"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "act6",
+  "label": "Act VI",
+  "title": "The Beast",
+  "subtitle": "4 Weapon Set points — then the Atlas",
+  "zones": [
+   {
+    "id": "all-that-remains",
+    "name": "All That Remains",
+    "level": "",
+    "tasks": [
+     {
+      "id": "act6-town-hooded-one",
+      "text": "Talk to {npc:The Hooded One}"
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "town"
+    ]
+   },
+   {
+    "id": "corrupted-expanse",
+    "name": "Corrupted Expanse",
+    "level": "61",
+    "tasks": [
+     {
+      "id": "act6-expanse-hub",
+      "text": "Hub: Asala's, Doryani's and Tavakai's Dreams open from here — any order"
+     },
+     {
+      "id": "act6-expanse-oriana",
+      "text": "After all three dreams: enter {loc:Oriana's Dream}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Pick the dream order by your resistances — each dream you finish raises the next one by a level (61 → 62 → 63)"
+     }
+    ],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "asalas-dream",
+    "name": "Asala's Dream",
+    "level": "61-63",
+    "tasks": [
+     {
+      "id": "act6-asala",
+      "text": "Defeat {boss:Asala, the Divine Sekhema} (mostly Cold, weak to Fire)",
+      "required": true,
+      "boss": true
+     },
+     {
+      "id": "act6-asala-kaladi",
+      "text": "Free {npc:Kaladi, the Water Priestess} at the Serene Interloper",
+      "optional": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "doryanis-dream",
+    "name": "Doryani's Dream",
+    "level": "61-63",
+    "tasks": [
+     {
+      "id": "act6-doryani",
+      "text": "Defeat {boss:Doryani, the Prodigium} (weak to Fire)",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "tavakais-dream",
+    "name": "Tavakai's Dream",
+    "level": "61-63",
+    "tasks": [
+     {
+      "id": "act6-tavakai",
+      "text": "Defeat {boss:Tavakai, the Ngakuramakoi} (mostly Physical — dodge the exploding jade)",
+      "required": true,
+      "boss": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "orianas-dream",
+    "name": "Oriana's Dream",
+    "level": "63",
+    "tasks": [
+     {
+      "id": "act6-oriana-talk",
+      "text": "Find {npc:Oriana} and hear her out"
+     },
+     {
+      "id": "act6-oriana",
+      "text": "Church of the Fractured: defeat {boss:Oriana, the Fractured} → {item:Book of Specialisation}",
       "required": true,
       "boss": true,
       "rewards": [
        {
-        "text": "+2 Skill Points",
+        "text": "+2 Weapon Set Passive Skill Points",
         "kind": "perm"
-       }
-      ],
-      "img": {
-       "file": "AbominableYeti.jpg",
-       "cap": "The Abominable Yeti",
-       "page": "The Abominable Yeti"
-      }
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "kriar-peaks",
-    "name": "Kriar Peaks",
-    "level": "55-58",
-    "notes": [
-     {
-      "type": "tip",
-      "text": "Elder Maddox is at 10–11 o'clock position. Doryani's Contingency is far right."
-     }
-    ],
-    "tasks": [
-     {
-      "id": "interludes-kriar-peaks-elder-maddox",
-      "text": "Locate {npc:Elder Maddox} (10–11 o'clock)",
-      "required": true,
-      "rewards": [
-       {
-        "text": "Free Unique Item",
-        "kind": "item"
-       }
-      ],
-      "img": {
-       "file": "Madox_portrait.jpg",
-       "cap": "Elder Madox",
-       "page": "Elder Madox"
-      }
-     },
-     {
-      "id": "interludes-kriar-peaks-doryani-contingency",
-      "text": "{loc:Doryani's Contingency} (far right)",
-      "optional": true,
-      "rewards": [
-       {
-        "text": "Titan Rock Catafract (unique chest)",
-        "kind": "item"
        }
       ]
      }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
     ]
    },
    {
-    "id": "interludes-completion",
-    "name": "All Interludes Complete",
-    "notes": [
-     {
-      "type": "info",
-      "text": "Talk to The Hooded One after finishing all 3 interludes"
-     }
-    ],
+    "id": "domain-of-the-beast",
+    "name": "Domain of the Beast",
+    "level": "64",
     "tasks": [
      {
-      "id": "interludes-completion-talk-hooded-one",
-      "text": "Talk to {npc:The Hooded One}",
+      "id": "act6-domain-essence",
+      "text": "Use the {item:Essence crystals} to upgrade gear before the final fight",
+      "optional": true
+     }
+    ],
+    "notes": [],
+    "tags": [
+     "waypoint"
+    ]
+   },
+   {
+    "id": "nexus-of-nightmare",
+    "name": "Nexus of Nightmare",
+    "level": "64",
+    "tasks": [
+     {
+      "id": "act6-beast",
+      "text": "Defeat {boss:The Beast} (3 phases: Physical, then Fire/Cold/Lightning)",
+      "required": true,
+      "boss": true
+     },
+     {
+      "id": "act6-nexus-doryani",
+      "text": "Talk to {npc:Doryani}; open the strongboxes after the fight",
+      "optional": true
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Cap all resistances and bring full flasks for Oriana and the Beast"
+     }
+    ],
+    "tags": [
+     "waypoint",
+     "boss-zone"
+    ]
+   },
+   {
+    "id": "the-ziggurat-refuge",
+    "name": "The Ziggurat Refuge",
+    "level": "65",
+    "tasks": [
+     {
+      "id": "act6-refuge-doryani",
+      "text": "Travel via the World Map, talk to {npc:Doryani} → {item:Book of Specialisation}",
       "required": true,
       "rewards": [
        {
-        "text": "+2 Skill Points",
+        "text": "+2 Weapon Set Passive Skill Points",
         "kind": "perm"
+       },
+       {
+        "text": "Atlas (endgame)",
+        "kind": "unlock"
        }
-      ],
-      "img": {
-       "file": "The_Hooded_One_portrait.jpg",
-       "cap": "The Hooded One",
-       "page": "The Hooded One"
-      }
-     },
-     {
-      "id": "interludes-completion-endgame",
-      "text": "Endgame Atlas / Maps unlock at Lvl 58–60"
+      ]
      }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Campaign complete — the Ziggurat Refuge is the endgame town"
+     }
+    ],
+    "tags": [
+     "town"
     ]
    }
   ]

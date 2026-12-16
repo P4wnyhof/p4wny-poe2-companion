@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+- **Campaign: Acts V and VI (PoE2 1.0)** with every zone in order, area levels, required and optional bosses, and all permanent rewards: Act V gives 4 Weapon Set Passive Skill Points (Thrax and Armando), +40 Spirit (Gemcrust Skull, Blighted Crypt) and 5% maximum Life (Mysterious Vial); Act VI gives 4 more (Oriana and Doryani in the Ziggurat Refuge). Includes the Eternal Pantheon statue-puzzle solution and side-area tips.
+- The Interludes are gone (1.0 removed them).
+- Zone names and area IDs (G5_ / G6_) checked against a real 1.0 game log, so tracking and the act timer follow you through Acts 5 and 6.
+- Speedrun timer finishes when you reach the Ziggurat Refuge after the Beast (or your first map), and a manual start begins in the act you're in.
+
 ## 0.12.1
 - Swords moved into Vendor → Weapon / base types (Sword (any), One-hand sword, Two-hand sword); the separate Swords tab is gone.
 
