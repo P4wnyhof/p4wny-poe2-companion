@@ -3,7 +3,7 @@
 // Trade requests run inside a hidden pathofexile.com page (own session), so they behave
 // exactly like the trade website in a browser, and a login there gives account rate limits.
 const { BrowserWindow, ipcMain, clipboard, screen, shell, Menu } = require('electron');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -90,14 +90,34 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     return null;
   }
 
+  let macPermErr = false;
+  function macCopy() {
+    macPermErr = false;
+    return new Promise((res) => {
+      execFile('osascript', ['-e', 'tell application "System Events" to keystroke "c" using {command down}'], { timeout: 2000 }, (err, _out, stderr) => {
+        if (err) {
+          const msg = String(stderr || err.message || err);
+          log('osascript copy failed', msg);
+          if (/1719|25211|assistive|accessibility/i.test(msg)) macPermErr = true;
+          return res(false);
+        }
+        res(true);
+      });
+    });
+  }
+
   async function copyHoveredItem() {
     const before = await elRead();
     elWrite('');
-    if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
-    try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
+    if (process.platform === 'darwin') {
+      if (!(await macCopy())) { if (before) elWrite(before); return null; }
+    } else {
+      if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
+      try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
+    }
     let text = null;
     for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) text = t; }
-    if (!text) text = await readClip(); // Electron saw nothing: ask Windows directly
+    if (!text && process.platform === 'win32') text = await readClip(); // Electron saw nothing: ask Windows directly
     if (before) setTimeout(() => elWrite(before), 200); // give the clipboard back
     log(text ? 'copied item ok' : 'copy found no item');
     return text;
@@ -306,11 +326,16 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
       let text = null;
       try { text = await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); }
-      if (!text) { toast(process.platform === 'win32' ? 'No item under the mouse — hover an item in the game and press the price-check key' : 'Price check needs Windows'); return; }
+      if (!text) {
+        toast(macPermErr
+          ? 'Enable Accessibility for this app in System Settings → Privacy & Security → Accessibility for Price Check'
+          : 'No item under the mouse — hover an item in the game and press the price-check key');
+        return;
+      }
       const gem = gemName(text);
       if (gem && getSettings().gemDirect !== false) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; }
       showPopup(text);
-    } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in %APPDATA%\\P4wny PoE2 Companion\\pricecheck.log'); }
+    } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in ' + logFile); }
     finally { busy = false; }
   }
 

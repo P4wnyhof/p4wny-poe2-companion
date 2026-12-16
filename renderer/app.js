@@ -80,7 +80,11 @@ const Campaign = {
   step(d) { this.go(this.cur + d); },
   zoneIsDone(gi) { const z = this.flat[gi]; return gi < this.cur || (z.tasks.length && z.tasks.every((t) => this.done[t.id])); },
   markup(s) {
-    return esc(s).replace(/\{(npc|boss|loc|item):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`);
+    return String(s ?? '').split(/(\{img:[^}]+\})/).map((part) => {
+      const m = part.match(/^\{img:([^|}]+)\|([^}]+)\}$/);
+      if (m) return this.picHtml({ cap: m[1].trim(), file: m[2].trim() });
+      return esc(part).replace(/\{(npc|boss|loc|item):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`);
+    }).join('');
   },
   render() {
     const acts = this.acts;
@@ -183,7 +187,7 @@ const Campaign = {
     box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
     box.open = store.get('routeOpen', false);
     box.ontoggle = () => store.set('routeOpen', box.open);
-    $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
+    $$('#zonePic .pic, #tasks .pic, #route .pic, #zoneNotes .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
       const id = el.dataset.id; this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
@@ -199,8 +203,9 @@ const Campaign = {
 // lightbox for reward pictures
 function openLightbox(p) {
   const lb = $('#lightbox'); $('img', lb).src = $('img', p).src;
-  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>Image: <a href="#" data-u="https://www.poe2wiki.net/wiki/${esc(encodeURIComponent((p.dataset.src || '').replace(/ /g, '_')))}">poe2wiki.net</a> · CC BY-NC 3.0 · click to close</span>`;
-  $('.cap a', lb).onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.open(e.target.dataset.u); };
+  const credit = p.dataset.src ? `Image: <a href="#" data-u="https://www.poe2wiki.net/wiki/${esc(encodeURIComponent(p.dataset.src.replace(/ /g, '_')))}">poe2wiki.net</a> · CC BY-NC 3.0 · ` : '';
+  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>${credit}click to close</span>`;
+  const a = $('.cap a', lb); if (a) a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.open(e.target.dataset.u); };
   lb.classList.remove('hidden');
 }
 $('#lightbox').onclick = () => $('#lightbox').classList.add('hidden');
