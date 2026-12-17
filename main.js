@@ -66,6 +66,7 @@ const DEFAULTS = {
   league: '',
   ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
   opacity: 0.94,
+  scale: 1, // UI zoom factor for the overlay and its popups (Settings → Overlay → Scale)
   bounds: { width: 480, height: 760 },
   hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
   links: {
@@ -84,6 +85,24 @@ const DEFAULTS = {
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
 let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
+
+// ── UI scale (zoom) ───────────────────────────────────────────────────────
+const SCALE_MIN = 0.75, SCALE_MAX = 2;
+function uiScale() { const z = +(settings && settings.scale); return z ? Math.min(SCALE_MAX, Math.max(SCALE_MIN, z)) : 1; }
+function applyZoom(w) { if (w && !w.isDestroyed()) w.webContents.setZoomFactor(uiScale()); }
+// change the scale: zoom every app window, and grow/shrink the overlay so its layout stays the same
+function setScale(z, old = uiScale()) {
+  settings.scale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, +z || 1));
+  const r = uiScale() / old;
+  [win, ecoWin, priceCheck && priceCheck.window && priceCheck.window()].forEach(applyZoom);
+  if (win && !win.isDestroyed() && !collapsed && r !== 1) {
+    const b = win.getBounds(), wa = screen.getDisplayMatching(b).workArea;
+    const width = Math.min(wa.width, Math.max(320, Math.round(b.width * r))), height = Math.min(wa.height, Math.max(220, Math.round(b.height * r)));
+    const x = Math.min(Math.max(wa.x, b.x), wa.x + wa.width - width), y = Math.min(Math.max(wa.y, b.y), wa.y + wa.height - height);
+    win.setBounds({ x, y, width, height });
+    settings.bounds = win.getBounds();
+  }
+}
 
 // ── build viewer: the real Mobalytics page in its own window (no app code injected into it) ──
 const BUILD_HOSTS = /(^|\.)mobalytics\.gg$/;
@@ -124,7 +143,7 @@ function openBuild(url) {
 // collapsed form: the Divine Orb, or a small speedrun timer when collapsed from the Timer tab
 const MINI = { orb: { w: 56, h: 56 }, timer: { w: 318, h: 76 } };
 let collapseKind = 'orb';
-const mini = () => MINI[collapseKind] || MINI.orb;
+const mini = () => { const m = MINI[collapseKind] || MINI.orb, z = uiScale(); return { w: Math.round(m.w * z), h: Math.round(m.h * z) }; };
 const ORB_BOUNDS = (x, y) => ({ x: Math.round(x), y: Math.round(y), width: mini().w, height: mini().h });
 // keep a point on a visible screen
 function clampToScreen(x, y, w, h) {
@@ -205,6 +224,7 @@ function openEconomy() {
     title: 'PoE2 Economy — P4wny Companion', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
+  ecoWin.webContents.on('did-finish-load', () => applyZoom(ecoWin));
   ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
   ecoWin.once('ready-to-show', () => ecoWin.show());
   let saveT = null;
@@ -235,11 +255,12 @@ function createWindow() {
     alwaysOnTop: true, skipTaskbar: false, show: false,
     backgroundColor: '#00000000',
     title: 'P4wny PoE2 Companion',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, zoomFactor: uiScale() }
   });
   win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.setOpacity(settings.opacity || 0.94);
+  win.webContents.on('did-finish-load', () => applyZoom(win));
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => win.show());
   let saveT = null; // debounce: moving fires many events
@@ -455,7 +476,9 @@ app.whenReady().then(() => { setTimeout(() => checkUpdate(false), 8000); setInte
 
 ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
 ipcMain.handle('settings:set', (_e, patch) => {
+  const oldScale = uiScale();
   settings = { ...settings, ...patch };
+  if (patch.scale) setScale(patch.scale, oldScale);
   saveSettings();
   if (patch.opacity) win.setOpacity(patch.opacity);
   if (patch.hotkeys) { const fails = registerHotkeys(); buildTray(); return { fails }; }
