@@ -31,3 +31,5 @@ They were resized to 640 px and converted to JPEG. Path of Exile 2 is (c) Grindi
 This app is free and non-commercial.
 
 Recommended zone levels in data/levels.json come from "How To: Campaign EXP" by GuyThatDies (https://mobalytics.gg/poe-2/profile/guythatdies/guides/how-to-campaign-exp).
+
+The item names and picture paths in data/item-art.json (the gear tiles on the Character tab) come from the community RePoE data for PoE2 (https://repoe-fork.github.io/poe2). The pictures are loaded from poe2db (https://poe2db.tw) when needed and kept on your computer. Item art is (c) Grinding Gear Games.

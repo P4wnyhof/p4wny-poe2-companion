@@ -24,9 +24,11 @@
   </header>
 
   <nav id="tabs">
-    <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="character" class="on">Character</button>
+    <button data-tab="campaign">Campaign</button>
     <button data-tab="guides">Guides</button>
     <button data-tab="timer" id="timerTab">Timer</button>
+    <button data-tab="mapping" id="mappingTab">Mapping</button>
     <button data-tab="regex">Regex</button>
     <button data-tab="prices">Prices</button>
     <button data-tab="settings" title="Settings">⚙</button>
@@ -34,7 +36,10 @@
 
   <main>
     <!-- CAMPAIGN -->
-    <section id="tab-campaign" class="tab on">
+    <!-- CHARACTER -->
+    <section id="tab-character" class="tab on"><div id="character"></div></section>
+
+    <section id="tab-campaign" class="tab">
       <!-- the speedrun timer, in compact mode: from the moment you start a run, until you reset it or hide it -->
       <div id="compactTimer" class="hidden">
         <span class="mt-act" id="ctAct"></span><span id="ctTime"></span><span class="mt-delta" id="ctDelta"></span>
@@ -77,6 +82,8 @@
       <div id="trialCard" class="hidden"></div>
       <div id="fightCard" class="hidden"></div>
       <div id="nextStep"></div>
+      <div id="lastMap" class="hidden"></div>
+      <div id="mapStats" class="hidden" data-maphist></div>
       <div id="stepTip" class="hidden"></div>
       <div id="zoneGuide"></div>
       <details id="routeBox"><summary>Steps here <span id="routeN" class="muted"></span></summary>
@@ -119,6 +126,7 @@
 
     <!-- SPEEDRUN TIMER -->
     <section id="tab-timer" class="tab">
+      <div id="tmRun">
       <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
       <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
       <div class="row tbtns">
@@ -127,7 +135,11 @@
       <label class="row"><input type="checkbox" id="tCompact"> Show the timer in compact mode</label>
       <div class="muted small" id="tPbInfo"></div>
       <div class="muted small" style="margin-top:6px">Press <b>▶ Start</b> (or your start hotkey) to begin. While it runs, it splits by itself when you enter each new act (read from the game log) and finishes at your first endgame map. Collapse (◉) while on this tab to shrink the overlay into a small timer. <a href="#" id="tClearPb">Clear personal best</a></div>
+      </div>
     </section>
+
+    <!-- MAPPING: the maps you played (times, deaths, success, best tier) -->
+    <section id="tab-mapping" class="tab"><div id="tmMaps"></div></section>
 
     <!-- REGEX -->
     <section id="tab-regex" class="tab">
@@ -152,6 +164,7 @@
       <div class="row">
         <div class="seg" id="pview" style="margin:0;flex:2"><button data-v="list" class="on">List</button><button data-v="heat">Heatmap</button><button data-v="flip">Flips</button><button data-v="alerts">🔔 Alerts</button></div>
         <button id="punit" title="Switch price unit">⇄ unit</button>
+        <button id="prefresh" title="Refresh now. Prices refresh by themselves once a day; this asks poe.ninja at most every 15 minutes.">↻</button>
         <button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">⤢ Full</button>
       </div>
       <div class="pchint">
@@ -159,10 +172,12 @@
         <div class="pcway">Point at it in the game and press <span id="pcKey" class="keys"><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
         <div class="pcway">Or copy it with <span class="keys"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>, then click <button id="pcClip">Check copied item</button></div>
       </div>
-      <input id="psearch" type="search" placeholder="Search… e.g. divine, exalted, essence">
+      <div class="prow"><input id="psearch" type="search" placeholder="Search… e.g. divine, exalted, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
       <div id="pcompare" class="hidden"></div>
+      <div id="pdetail" class="hidden"></div>
       <div id="pstatus" class="muted small"></div>
-      <table id="ptable"><tbody></tbody></table>
+      <div id="pseason" class="hidden"></div>
+      <table id="ptable"><thead><tr><th></th><th>Item</th><th>Last 7 days</th><th>Price</th><th>Change</th></tr></thead><tbody></tbody></table>
       <div id="pheat" class="hidden"></div>
       <div id="pflip" class="hidden"></div>
       <div id="palerts" class="hidden"></div>
@@ -170,6 +185,10 @@
 
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
+      <div class="checkcard updcard" id="updCard">
+        <div class="uphead"><span class="upic" aria-hidden="true">⬆</span><span class="tx"><b id="updState">Updates</b><span id="updLine" role="status"></span></span></div>
+        <button id="updCheck" class="primary">Check for updates</button>
+      </div>
       <details class="checkcard foldcard" id="setNotify">
         <summary><span class="hd"><b>Notifications</b><small>Choose which pop-ups, hints and extra steps you see</small></span></summary>
         <div id="prefs">
@@ -187,9 +206,8 @@
         <div class="row"><button id="logAuto">Auto-detect</button><button id="logPick">Browse…</button><button id="logApply" class="primary">Use</button></div>
       </details>
       <details class="checkcard foldcard" id="setOverlay">
-        <summary><span class="hd"><b>Overlay</b><small>Background opacity and the compact mode timer</small></span></summary>
+        <summary><span class="hd"><b>Overlay</b><small>How see-through the overlay is</small></span></summary>
         <label class="row">Background opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
-        <label class="row"><input type="checkbox" id="sCompact"> Show the timer in compact mode</label>
         <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
       </details>
       <details class="checkcard foldcard" id="setKeys">
@@ -214,12 +232,11 @@
         <div class="row"><button id="saveSettings" class="primary">Save</button></div>
       </details>
       <details class="checkcard foldcard about" id="setAbout">
-        <summary><span class="hd"><b>About</b><small>Updates, how EXP is calculated, and credits</small></span><span class="st" id="ver"></span></summary>
+        <summary><span class="hd"><b>About</b><small>What this is, how EXP is calculated, and credits</small></span><span class="st" id="ver"></span></summary>
       <div class="checkcard about">
         <div class="sh"><b><img class="logo" src="icon.svg" alt=""> PoE2 Trailguide</b></div>
         <p>A small overlay that guides you through the Path of Exile 2 campaign: what to do next, what not to miss, and how to find your way.</p>
         <p>It reads the game’s log file to follow along, so many steps tick themselves. It also has a speedrun timer, a search builder for vendors and relics, and price checks.</p>
-        <button id="updCheck">Check for updates</button>
       </div>
       <details class="checkcard foldcard" id="xpHow">
         <summary><span class="hd"><b>How EXP is calculated</b><small>Which areas give you full XP, and why</small></span></summary>

@@ -40,7 +40,7 @@ const E = {
     $('#q').oninput = () => { this.q = $('#q').value.trim().toLowerCase(); this.draw(); };
     $('#unit').onchange = () => { this.unit = $('#unit').value; store.set('eco.unit', this.unit); this.draw(); this.drawDetail(); };
     $('#league').onchange = () => { this.setLeague($('#league').value); this.loadAll(); };
-    $('#refresh').onclick = () => this.loadAll();
+    $('#refresh').onclick = async () => { this.force = true; try { await this.loadAll(); } finally { this.force = false; } };
     $('#pin').onclick = async () => { this.pinned = await window.api.pin(!this.pinned); $('#pin').classList.toggle('on', this.pinned); };
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); $('#q').focus(); $('#q').select(); }
@@ -68,9 +68,9 @@ const E = {
 
   img(u) { return iconUrl(u); },
   // Fetch one category and normalise it. Exchange categories have trade volume; item categories have listing counts.
-  async fetchType(kind, t) {
+  async fetchType(kind, t) { // the app keeps poe.ninja's answers for a day; the refresh button (this.force) asks sooner, never more than every 15 minutes
     const base = kind === 'ex' ? '/exchange/current/overview' : '/stash/current/item/overview';
-    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(this.league)}&type=${encodeURIComponent(t)}`);
+    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(this.league)}&type=${encodeURIComponent(t)}`, this.force);
     if (!r.ok) throw new Error(r.error);
     const d = r.data, core = d.core || {}, items = new Map([...(core.items || []), ...(d.items || [])].map((i) => [i.id, i]));
     const meta = core.primary ? { primary: core.primary, secondary: core.secondary, rates: core.rates || {}, items } : null;
@@ -250,7 +250,7 @@ const E = {
       <div class="conv">${units.map((u) => `<div><span>in ${esc(this.unitName(u))}</span><b>${this.fmt(this.inUnit(r.v, u))} ${this.unitIcon(u) ? iconHtml(this.unitIcon(u), this.unitName(u), 'ui') : ''}</b></div>`).join('')}
         ${inv && inv >= 1 ? `<div><span>per 1 ${esc(this.unitName())}</span><b>${this.fmt(inv)}×</b></div>` : ''}</div>
       <div class="actions"><button id="dWatch">${watched ? '★ Watching' : '☆ Watch'}</button><button id="dNinja">poe.ninja ↗</button></div>
-      <div class="muted" style="font-size:11px;margin-top:10px">Values are poe.ninja averages and refresh about hourly. Check the in-game exchange before big trades.</div>`;
+      <div class="muted" style="font-size:11px;margin-top:10px">Values are poe.ninja averages. The app refreshes them once a day; the refresh button asks sooner. Check the in-game exchange before big trades.</div>`;
     $('.x', el).onclick = () => { this.sel = null; this.drawDetail(); this.draw(); };
     $('#dWatch').onclick = () => this.toggleWatch(r.key);
     $('#dNinja').onclick = () => window.api.open(this.ninjaUrl(r));

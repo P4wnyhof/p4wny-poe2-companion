@@ -24,6 +24,8 @@ function iconHtml(u, name, cls = '') {
 // one capturing listener for every image error (no per-image handlers → nothing to leak)
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  if (img.closest('.cp-eq, .cp-gem')) { img.remove(); return; } // gear picture not found: the slot's own icon stays
+  const si = img.closest('.cp-si'); if (si) { si.classList.remove('art'); img.remove(); return; } // gear picture not found: the slot's own icon stays
   const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
 }, true);
@@ -37,7 +39,9 @@ function toast(msg, ms = 2200, act) { // act = { label, fn }: a button in the me
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
-  if (b.dataset.tab === 'prices') Prices.ensure();
+  if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
+  if (b.dataset.tab === 'character') CharPage.draw();
+  store.set('tab', b.dataset.tab);
 }));
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -575,16 +579,25 @@ const Campaign = {
   },
   // the last stop before the EndGame (the Refuge): -1 when the route has no EndGame
   campaignEnd() { const i = this.flat.findIndex((z) => this.acts[z.act].endless); return i > 0 ? i - 1 : -1; },
-  campaignDone() { const e = this.campaignEnd(); return e >= 0 && this.reach >= e; },
+  campaignDone() {
+    const e = this.campaignEnd();
+    return e >= 0 && (this.reach > e || (this.reach === e && this.flat[e].tasks.every((x) => x.finale || this.done[x.id] || this.dismissed[x.id])));
+  },
   // a position an older version left behind after you walked back into Kingsmarch at the end of the campaign: back to where you were
-  settle() { const e = this.campaignEnd(); if (this.campaignDone() && this.cur < e && this.norm(this.flat[this.cur]?.name || '') === 'kingsmarch') this.cur = e; },
+  // Past the campaign, the position is the EndGame: the furthest stop you have been to there, the first one at least.
+  // (hideout, maps and the old towns are where you are while you play the endgame; they say nothing about the campaign)
+  settle(atEnd) { const e = this.campaignEnd(); if (this.campaignDone() && (this.cur < e || (atEnd && this.cur === e))) this.cur = Math.min(Math.max(this.reach, e + 1), this.flat.length - 1); },
+  home() { if (!this.campaignDone() || this.cur > this.campaignEnd()) return false; this.settle(true); this.real = this.cur; this.view = this.flat[this.cur].act; this.sel = null; this.peek = null; this.save(); this.render(); return true; },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
     const n = this.norm(name), was = this.inZone;
     if (!/^act \d/.test(n)) this.inZone = n; // "Act 3" is only the map being open
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
-    if (!idx.length) return; // hideout, maps, unknown zone → keep position
+    // the campaign is finished (you got to the end of Act VI): the old towns are only visits now (Kingsmarch to sell, the Refuge for the Map Device)
+    // and must not pull you back into an earlier act
+    if (this.campaignDone() && idx.every((i) => i <= this.campaignEnd())) { this.home(); return; }
+    if (!idx.length) { this.home(); return; } // hideout, maps, unknown zone → keep position (an endgame character: in the EndGame)
     // back where you were, or gone on a side trip from here: the position stays, the next step may change
     if (idx.includes(this.cur) || this.sideTrip(this.cur)) {
       // back from a side trip: you very likely took the waypoint
@@ -592,9 +605,6 @@ const Campaign = {
       if (t && !this.done[t.id] && !this.dismissed[t.id]) { this.hint[t.id] = true; this.save(); }
       this.real = this.cur; this.peek = null; this.render(); return;
     }
-    // the campaign is finished (you got to the end of Act VI): the old towns are only visits now (Kingsmarch to sell, the Refuge for the Map Device)
-    // and must not pull you back into an earlier act
-    if (this.campaignDone() && this.cur >= this.campaignEnd() && idx.every((i) => i <= this.campaignEnd())) return;
     const open = idx.filter((i) => this.earned(i)); // the route stops twice in some places
     let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
     if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
@@ -1082,9 +1092,34 @@ const Campaign = {
   // "crop": for a tall picture, how far down (0-100 %) the part the small version shows is (the full one opens on click)
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
   picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}" data-credit="${esc(img.credit || '')}" data-url="${esc(img.url || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"${img.crop ? ` style="object-fit:cover;object-position:50% ${+img.crop}%"` : ''}><em>${esc(img.cap || '')}</em></span>`; },
+  // Inside a map (an endgame character): the route's steps are for somewhere else. The area is all there is to say.
+  mapNow() {
+    const a = Xp.area;
+    if (!a || !/^Map/i.test(String(a.id)) || !this.campaignDone()) return null;
+    if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone)) return null; // the quest's own zones keep their steps
+    return a;
+  },
+  mapCard() {
+    const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
+    const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
+    const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
+    const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
+    const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
+    return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
+  },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
+    if (isCur && !(Compact.on && this.peek) && this.mapNow()) { // in a map: no steps, no route; just where you are
+      const a = this.mapNow();
+      $('#actSum').innerHTML = '';
+      $('#nowTitle').innerHTML = `${esc(a.name || 'Map')}${a.level ? `<span class="lv">lvl ${a.level}</span>` : ''}<span class="here">IN A MAP</span>`;
+      $('#nextStep').innerHTML = this.mapCard();
+      for (const id of ['route', 'zoneNotes', 'zoneGuide']) $('#' + id).innerHTML = '';
+      $('#routeBox').classList.add('hidden');
+      Fight.draw(); Tips.show(gi, null); Setup.draw(); Wayfinding.draw();
+      return;
+    }
     $('#actSum').innerHTML = this.actSummary(z.act);
     // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
@@ -1214,6 +1249,8 @@ const Campaign = {
   // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
+    MapRun.drawLast();
+    if (gi === this.cur && !(Compact.on && this.peek) && this.mapNow()) { el.innerHTML = this.mapCard(); return; }
     Fight.draw(); // ticking the boss closes its card
     this.markSteps(gi);
     const peek =Compact.on && this.peek?.gi === gi ? this.peek : null;
@@ -1718,11 +1755,11 @@ const Timer = {
     $('#ctPlay').onclick = () => this.togglePause();
     $('#ctStop').onclick = () => this.finish(Date.now());
     $('#ctHide').onclick = () => { this.showInCompact(false); toast('Timer hidden. Turn it back on in the Timer tab or in Settings', 4000); };
-    $$('#tCompact, #sCompact').forEach((box) => (box.onchange = () => this.showInCompact(box.checked)));
+    $$('#tCompact').forEach((box) => (box.onchange = () => this.showInCompact(box.checked)));
     this.showInCompact(store.get('timer.compact', true));
   },
   // one setting with two checkboxes (Timer tab and Settings) and the ✕ on the compact timer
-  showInCompact(on) { store.set('timer.compact', on); $$('#tCompact, #sCompact').forEach((box) => (box.checked = on)); this.render(); },
+  showInCompact(on) { store.set('timer.compact', on); $$('#tCompact').forEach((box) => (box.checked = on)); this.render(); },
   start(t, quiet) {
     const act = this.seenAct || 1;
     this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
@@ -1823,9 +1860,9 @@ const Timer = {
     $('#mtDelta').innerHTML = r && pbc != null ? `<span class="${total - pbc <= 0 ? 'ahead' : 'behind'}">${this.fmt(total - pbc, true)}</span>` : '';
     $('#miniTimer').classList.toggle('running', !!r && r.end == null && !paused);
     $('#miniTimer').classList.toggle('paused', paused);
-    // compact mode shows the same as one line. A stopped run stays up, so you can read your time
+    // compact mode shows the same as one line, only while a run is going (or paused). A finished run is not kept up there: its time is in the toast and on the Timer tab
     const done = !!r && r.end != null;
-    $('#compactTimer').classList.toggle('hidden', !r || !store.get('timer.compact', true));
+    $('#compactTimer').classList.toggle('hidden', !r || done || !store.get('timer.compact', true));
     $('#compactTimer').classList.toggle('done', done);
     $('#ctStop').classList.toggle('hidden', done);
     $('#ctPlay').title = done ? 'Start a new run' : 'Pause / resume';
@@ -1886,7 +1923,7 @@ const Xp = {
   // a new character has no level until its first level-up; the old one's would be wrong
   forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
   onArea(d) { this.area = { level: d.level, id: d.id, name: '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
-  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); } },
+  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; MapRun.setName(this.area.id, n); MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
   // short warning when you walk into an area that costs XP
   warn() {
     const L = this.char?.level, A = this.area?.level; if (!L || !A) return;
@@ -2103,8 +2140,9 @@ const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'Uni
 const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
-  ready: false, rows: [], unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
+  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
+  freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
     const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
     pk(); this.pk = pk;
@@ -2118,7 +2156,9 @@ const Prices = {
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
     $('#psearch').oninput = () => this.draw();
+    $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
+    $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
     $('#punit').onclick = () => { this.alt = !this.alt; store.set('palt', this.alt); this.draw(); };
     $$('#pview button').forEach((b) => (b.onclick = () => { this.view = b.dataset.v; $$('#pview button').forEach((x) => x.classList.toggle('on', x === b)); this.draw(); }));
     $('#pstatus').textContent = 'Loading leagues…';
@@ -2133,32 +2173,36 @@ const Prices = {
   },
   icons: new Map(),
   img(u) { return iconUrl(u); },
-  async fetchType(kind, t, league) {
+  async fetchType(kind, t, league, force) {
     const base = kind === 'ex' ? '/exchange/current/overview' : '/stash/current/item/overview';
-    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(t)}`);
+    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(t)}`, force);
     if (!r.ok) throw new Error(r.error);
     // poe.ninja lists item names/icons in d.items (and the reference currencies in core.items)
     const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
+    for (const it of all) this.nm[it.id] = it.name;
     for (const it of all) if (it.image) this.icons.set(it.id, it.image);
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
     return { at: r.at, rows: (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
       return { id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
-        ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate };
+        ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
     }) };
   },
-  async load() {
+  // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
+  async load(force) {
     const league = $('#league').value, sel = $('#ptype').value;
+    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; }
     $('#pstatus').textContent = 'Loading…'; this.rows = [];
     try {
       const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
       let at = 0;
-      for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
+      for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league, force); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
+      this.fetchedAt = at || Date.now();
       // base currencies (for cross-rate checks) — cached, so cheap
-      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
+      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
-      $('#pstatus').textContent = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`;
-    } catch (e) { $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
+      this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
+    } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
     this.draw();
   },
   fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
@@ -2173,9 +2217,30 @@ const Prices = {
     const mn = Math.min(...d), mx = Math.max(...d), w = 54, h = 14, k = mx - mn || 1;
     const pts = d.map((y, i) => `${((i / (d.length - 1)) * w).toFixed(1)},${(h - ((y - mn) / k) * h).toFixed(1)}`).join(' ');
     const up = d[d.length - 1] >= d[0];
-    return `<svg class="spark" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${up ? '#6cbf6a' : '#d2553f'}" stroke-width="1.4"/></svg>`;
+    return `<svg class="spark" width="${w}" height="${h}"><title>Last 7 days. Click the row for the full chart.</title><polyline points="${pts}" fill="none" stroke="${up ? '#6cbf6a' : '#d2553f'}" stroke-width="1.4"/></svg>`;
   },
-  filtered() { const q = $('#psearch').value.trim().toLowerCase(); return q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows; },
+  // a small real chart in the row: the last 7 days as prices (poe.ninja gives them as % change from the first day, so the prices are worked out from today's price), the start level dashed, the days in the tooltip
+  rowChart(r) {
+    const d = r.spark || [], pts = []; let lastPct = null;
+    d.forEach((p, i) => { if (p != null && isFinite(p)) { pts.push({ i, p }); lastPct = p; } });
+    if (pts.length < 2 || !(r.v > 0) || 1 + lastPct / 100 <= 0) return '';
+    const base = r.v / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
+    const vals = pts.map((q) => base * (1 + q.p / 100)), mn = Math.min(...vals, base), mx = Math.max(...vals, base), k = mx - mn || 1;
+    const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - 12 - py * 2);
+    const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
+    const bot = H - 12 - py, area = 'M' + X(pts[0].i).toFixed(1) + ',' + bot + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + bot + ' Z', d0 = new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(this.val(vals[j]))).join('\n') + '\nClick the row for the full chart.';
+    const last = pts[pts.length - 1];
+    return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
+  },
+  // search, then the order chosen: price, or by the 7-day change (items with no change come last)
+  filtered() {
+    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price', rows = q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows;
+    if (by === 'price') return rows;
+    const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
+    return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
+  },
   draw() {
     const uic = this.icons.get(this.uid);
     $('#punit').innerHTML = '⇄ ' + (uic ? iconHtml(uic, this.uname, 'ui') : esc(this.uname || 'unit'));
@@ -2185,7 +2250,8 @@ const Prices = {
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
     const al = this.view === 'alerts';
     $('#palerts').classList.toggle('hidden', !al); $('#psearch').classList.toggle('hidden', al); $('#pstatus').classList.toggle('hidden', al);
-    if (al) { $('#pcompare').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
+    $('#pseason').classList.toggle('hidden', al || !this.seasonHtml);
+    if (al) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
     $('#pstatus').classList.remove('hidden');
     this.drawCompare();
 
@@ -2196,8 +2262,9 @@ const Prices = {
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
       <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
-      <td class="v">${this.money(r.v)}${this.spark(r.spark)}</td>
-      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%' : ''}</td>
+      <td class="cht">${this.rowChart(r)}</td>
+      <td class="v">${this.money(r.v)}</td>
+      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>in 7 days</small>' : ''}</td>
     </tr>`).join('') || `<tr><td class="muted">${this.rows.length ? 'No match.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
   },
@@ -2238,12 +2305,139 @@ const Prices = {
   },
   drawCompare() {
     const el = $('#pcompare'), [a, b] = this.picks;
-    if (!a) { el.classList.add('hidden'); return; }
+    if (!a) { el.classList.add('hidden'); $('#pdetail').classList.add('hidden'); return; }
     el.classList.remove('hidden');
     el.innerHTML = `<span class="x" title="clear">✕</span>` + (b
       ? `<div class="cmp">${iconHtml(a.icon, a.name)} 1 <b>${esc(a.name)}</b> = <b>${this.fmt(a.v / b.v)}</b> ${iconHtml(b.icon, b.name)} ${esc(b.name)}</div><span class="muted small">1 ${esc(b.name)} = ${this.fmt(b.v / a.v)} ${esc(a.name)}</span>`
       : `<div class="cmp">${iconHtml(a.icon, a.name)} <b>${esc(a.name)}</b> selected — click a second row to compare</div>`);
     $('.x', el).onclick = () => { this.picks = []; this.draw(); };
+    this.drawDetail();
+  },
+  paintStatus() { $('#pstatus').textContent = (this.stat || '') + (this.seasonTxt ? ' · ' + this.seasonTxt : ''); },
+  // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
+  async loadSeason(league) {
+    this.seasonTxt = ''; this.seasonHtml = ''; $('#pseason').innerHTML = '';
+    if (/^(HC )?(Standard|Hardcore)$/i.test(league)) { this.paintStatus(); this.draw(); return; }
+    let se = this.seasons[league];
+    if (se === undefined) {
+      se = null;
+      try {
+        const r = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=Currency&id=exalted-orb');
+        const ts = r && r.ok ? (r.data.pairs || []).flatMap((p) => (p.history || []).map((h) => Date.parse(h.timestamp))).filter((x) => x > 0) : [];
+        if (ts.length) { const t0 = Math.min(...ts); se = { start: t0, day: Math.max(1, Math.floor((Date.now() - t0) / 864e5) + 1) }; }
+      } catch {}
+      this.seasons[league] = se;
+    }
+    if ($('#league').value !== league || !se) { this.paintStatus(); return; }
+    const when = new Date(se.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    this.seasonTxt = 'season day ' + se.day; this.season = se; this.seasonHtml = this.seasonBox(se, when);
+    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts');
+  },
+  seasonBox(se, when) {
+    const d = se.day, stage = d <= 7 ? ['First week', 'Prices swing a lot while few players trade. Exalted and Chaos fall fastest, because they drop in the biggest numbers. Do not hold a pile of them: spend them, or convert them into Divines. One day\u2019s price means little.']
+      : d <= 28 ? ['Weeks 2 to 4', 'Exalted keeps sliding against Divine as more of them enter the game; most of the fall is over by about week 4. Divines and rare items settle. Selling extra Exalted early beats waiting.']
+        : d <= 70 ? ['Mid season', 'Prices move slowly now. Divine is what to store value in. Items that few people have (Mirror level) tend to creep up as currency piles up.']
+          : ['Late season', 'Prices are steady and trades are fewer. Expect gentle drifts, and a rush of selling near the end as players quit.'];
+    return '<details><summary><b>Season day ' + d + '</b> <small>(since ' + esc(when) + ') · ' + stage[0] + ': what usually happens</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
+  },
+  // the history of one item (every day of the league), cached
+  async hist(r) {
+    if (!r || !r.det || !r.ty) return null;
+    const league = $('#league').value, key = league + '|' + r.ty + '|' + r.det; if (this.hc.has(key)) return this.hc.get(key);
+    const res = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=' + encodeURIComponent(r.ty) + '&id=' + encodeURIComponent(r.det));
+    const out = res && res.ok ? (res.data.pairs || []).map((p) => ({ id: p.id, pts: (p.history || []).map((h) => ({ t: Date.parse(h.timestamp), v: h.rate, vol: h.volumePrimaryValue || 0 })).filter((x) => x.t > 0 && x.v > 0).sort((a, b) => a.t - b.t) })).filter((p) => p.pts.length) : [];
+    if (res && res.ok) this.hc.set(key, out);
+    return res && res.ok ? out : null;
+  },
+  // the price series in the unit you chose (falls back to the currency it trades most against)
+  seriesFor(h, wantId) {
+    return h.find((p) => p.id === wantId) || h.slice().sort((a, b) => b.pts.length - a.pts.length || b.pts.reduce((x, y) => x + y.vol, 0) - a.pts.reduce((x, y) => x + y.vol, 0))[0] || null;
+  },
+  async drawDetail() {
+    const box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null;
+    if (!r || this.view === 'alerts') { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
+    const token = (this.dtok = (this.dtok || 0) + 1); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
+    let h = null; try { h = await this.hist(r); } catch {}
+    if (token !== this.dtok || this.picks[0] !== r) return;
+    if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
+    const want = this.alt && this.secondaryId ? this.secondaryId : this.primaryId, S = this.seriesFor(h, want), ref = this.seriesFor(h, this.primaryId);
+    this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  },
+  paintDetail(r, S, ref) {
+    const box = $('#pdetail'), range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
+    const pts = S.pts.slice(-N), fmtD = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), nm = (id) => this.nm[id] || id, ic = this.icons.get(S.id);
+    const first = pts[0], last = pts[pts.length - 1], chg = first && first.v ? ((last.v - first.v) / first.v) * 100 : 0;
+    const hi = pts.reduce((a, p) => (p.v > a.v ? p : a), pts[0]), lo = pts.reduce((a, p) => (p.v < a.v ? p : a), pts[0]);
+    const btn = [['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['all', 'Season']].map(([v, l]) => '<button data-pr="' + v + '"' + (v === range ? ' class="on"' : '') + '>' + l + '</button>').join('');
+    const whole = range === 'all' || N < +range, days = pts.length;
+    const T = this.tips(r, S, ref), unitTxt = (ic ? iconHtml(ic, nm(S.id), 'ui') : '') + ' ' + esc(nm(S.id));
+    box.innerHTML = '<div class="pdh"><span class="x" title="Close">\u2715</span>' + iconHtml(r.icon, r.name) + '<b>' + esc(r.name) + '</b> <span class="muted small">in ' + unitTxt + '</span></div>'
+      + '<div class="pdr"><div class="seg" id="prange">' + btn + '</div></div>'
+      + '<div class="pdp muted small">' + fmtD(first.t) + ' \u2013 ' + fmtD(last.t) + ' \u00b7 ' + days + ' day' + (days === 1 ? '' : 's') + (whole && range !== 'all' ? ' (all the league has so far)' : whole ? ' (the whole season so far)' : '') + '</div>'
+      + '<div class="pdc">' + this.chart(pts, S.id) + '<div class="pdtip"></div></div>'
+      + '<div class="pds small"><span>Now <b>' + this.fmt(last.v) + '</b></span><span>High <b>' + this.fmt(hi.v) + '</b> <i>' + fmtD(hi.t) + '</i></span><span>Low <b>' + this.fmt(lo.v) + '</b> <i>' + fmtD(lo.t) + '</i></span><span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + Math.round(chg) + '% over this period</span></div>'
+      + (T.items.length ? '<div class="pdt"><div class="pdv ' + T.cls + '">' + T.chip + '</div><ul>' + T.items.map((x) => '<li>' + x + '</li>').join('') + '</ul><div class="muted small">Rules of thumb from this league\u2019s chart and past leagues. Not a promise.</div></div>' : '');
+    $('.x', box).onclick = () => { this.picks = []; this.draw(); };
+    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref); }));
+    this.chartHover(box, pts, S.id);
+  },
+  chart(pts, uid) {
+    const W = 560, H = 170, L = 46, R = 8, T = 8, B = 20, vh = 22, w = W - L - R, h = H - T - B;
+    let mn = Math.min(...pts.map((p) => p.v)), mx = Math.max(...pts.map((p) => p.v)); const pad = (mx - mn) * 0.08 || mx * 0.05 || 1; mn = Math.max(0, mn - pad); mx += pad;
+    const X = (i) => L + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w), Y = (v) => T + h - ((v - mn) / (mx - mn)) * (h - vh * 0.4), mv = Math.max(...pts.map((p) => p.vol)) || 1;
+    const up = pts[pts.length - 1].v >= pts[0].v, col = up ? '#6cbf6a' : '#d2553f', line = pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
+    const ticks = [0, 0.5, 1].map((k) => { const v = mn + (mx - mn) * k, y = Y(v); return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="pg"/><text x="' + (L - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + this.fmt(v) + '</text>'; }).join('');
+    const nx = Math.min(5, pts.length), xl = Array.from({ length: nx }, (_, k) => Math.round((k / Math.max(1, nx - 1)) * (pts.length - 1))).filter((v, i, a) => a.indexOf(v) === i).map((i) => '<text x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + new Date(pts[i].t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</text>').join('');
+    const bw = Math.max(2, Math.min(18, w / pts.length - 2)), bars = pts.map((p, i) => { const bh = Math.max(1, (p.vol / mv) * vh); return '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + (T + h - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" class="pv"/>'; }).join('');
+    const area = 'M' + X(0).toFixed(1) + ',' + (T + h) + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts.length - 1).toFixed(1) + ',' + (T + h) + ' Z';
+    return '<svg class="pchart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-l="' + L + '" data-w="' + w + '">' + ticks + bars + '<path d="' + area + '" fill="' + col + '" opacity=".14"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' + pts.map((p, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (pts.length > 40 ? 0 : 2.6) + '" fill="' + col + '"/>').join('') + '<line class="pcx" x1="0" x2="0" y1="' + T + '" y2="' + (T + h) + '" style="display:none"/>' + xl + '</svg>';
+  },
+  chartHover(box, pts, uid) {
+    const svg = $('.pchart', box), tip = $('.pdtip', box); if (!svg) return;
+    const show = (e) => {
+      const rc = svg.getBoundingClientRect(), L = +svg.dataset.l, w = +svg.dataset.w, px = ((e.clientX - rc.left) / rc.width) * 560;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((px - L) / w) * (pts.length - 1)))), p = pts[i], prev = pts[i - 1], x = L + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w);
+      const cx = $('.pcx', svg); cx.setAttribute('x1', x); cx.setAttribute('x2', x); cx.style.display = '';
+      const d = prev ? ((p.v - prev.v) / prev.v) * 100 : null;
+      tip.innerHTML = '<b>' + new Date(p.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '</b> \u00b7 ' + this.fmt(p.v) + (d != null ? ' <span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + '% on the day before</span>' : '') + ' \u00b7 traded ' + this.fmt(p.vol);
+      tip.classList.add('on');
+    };
+    svg.onmousemove = show; svg.onmouseleave = () => { $('.pcx', svg).style.display = 'none'; tip.classList.remove('on'); };
+  },
+  // tips: is it worth converting, keeping or selling? From the chart of this league and what community guides report about past leagues
+  tips(r, S, ref) {
+    const nm = (id) => this.nm[id] || id, pts = S.pts, n = pts.length, cur = pts[n - 1].v, ago = (k) => pts[Math.max(0, n - 1 - k)].v, pc = (k) => (n > 1 ? ((cur - ago(k)) / ago(k)) * 100 : 0);
+    const hi = Math.max(...pts.map((p) => p.v)), lo = Math.min(...pts.map((p) => p.v)), pos = hi > lo ? (cur - lo) / (hi - lo) : 0.5;
+    const d3 = pc(3), d7 = pc(7), early = this.season ? this.season.day <= 28 : false, day = this.season ? this.season.day : 0;
+    const vols = pts.slice(-8).map((p) => p.vol), avgV = vols.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, vols.length - 1), thin = vols.length >= 4 && vols[vols.length - 1] < avgV * 0.3;
+    const id = r.id, base = ['exalted', 'chaos', 'alch', 'regal', 'transmute', 'aug', 'chance'].includes(id), pct = (v) => (v > 0 ? '+' : '') + Math.round(v) + '%', unit = nm(S.id);
+    const out = [], icon = (t) => t; let chip = 'Nothing to say yet', cls = '';
+    if (base) {
+      out.push('<b>' + esc(r.name) + '</b> is a working currency: more of it drops than of the higher ones, so it usually <b>loses value against Divine Orbs</b> over a league, most of all in the first weeks. Do not sit on a big stack; convert what you will not spend.');
+      chip = 'Worth converting'; cls = 'warn';
+      if (n >= 3 && d3 > 15) { out.push('It is <b class="up">up ' + Math.round(d3) + '%</b> in 3 days against ' + esc(unit) + ' (a bounce). A good moment to convert.'); }
+      else if (n >= 3 && d3 < -15) { out.push('It has <b class="down">fallen ' + Math.abs(Math.round(d3)) + '%</b> in 3 days against ' + esc(unit) + ' and is still sliding. Waiting costs you; convert soon.'); }
+      if (!early && day && n >= 7 && Math.abs(d7) < 8) { out.push('This late in the season it has settled (' + pct(d7) + ' this week), so holding what you need is fine.'); chip = 'Fine to hold'; cls = ''; }
+    } else if (id === 'divine') {
+      out.push('<b>Divine Orbs</b> are the store of value: they hold their worth against Exalted and Chaos far better. They usually lose value against Mirror of Kalandra over a league, so for a long hold the very top items do better, but they are hard to trade.');
+      chip = 'Worth keeping'; cls = 'good';
+      if (n >= 3 && d3 > 10) out.push('Up ' + Math.round(d3) + '% in 3 days against ' + esc(unit) + ': selling a few for Exalted now gets a good price.');
+    } else if (id === 'mirror') {
+      out.push('<b>Mirror of Kalandra</b> tends to <b>climb against Divine</b> as the league goes on and more currency enters the game. A long-term hold, but only a few trade, so selling can take time and the price you see is rough.');
+      chip = 'Hold'; cls = 'good';
+    } else if (n >= 4) {
+      if (pos >= 0.85 && n >= 5) { chip = 'Near its high'; cls = 'warn'; out.push('Close to its highest price this league (' + this.fmt(hi) + '). If you do not need it, selling is good value.'); }
+      else if (pos <= 0.15 && n >= 5) { chip = 'Near its low'; cls = 'good'; out.push('Close to its lowest price this league (' + this.fmt(lo) + '). Cheap to buy, and not a good time to sell.'); }
+      else if (d3 <= -15) { chip = 'Falling'; cls = 'warn'; out.push('Down ' + Math.abs(Math.round(d3)) + '% in 3 days. To sell, sooner is better; to buy, wait a few days.'); }
+      else if (d3 >= 15) { chip = 'Rising'; cls = ''; out.push('Up ' + Math.round(d3) + '% in 3 days. Selling into a rise often pays; buying now is chasing the price.'); }
+      else { chip = 'Steady'; cls = ''; out.push('Moving gently (' + pct(d7) + ' this week). No rush either way.'); }
+    }
+    if (n >= 5 && !base && id !== 'divine' && id !== 'mirror' && day && day <= 7) out.push('It is only day ' + day + ' of the season: prices swing a lot and few trades back them.');
+    if (thin) out.push('Far fewer trades than usual today, so today\u2019s price may not be real. Check again tomorrow before a big sale.');
+    if (n < 3) out.push('Only ' + n + ' day' + (n === 1 ? '' : 's') + ' of history, too little for a trend.');
+    return { chip, cls, items: out };
   },
   heatColor(ch) {
     if (ch == null) return 'rgba(80,72,60,.6)';
@@ -2389,14 +2583,33 @@ const Update = {
     $('#updPage').onclick = () => window.api.updatePage();
     $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
     $('#updCheck').onclick = async () => {
-      $('#updCheck').disabled = true; const r = await window.api.updateCheck(); $('#updCheck').disabled = false;
-      if (!r.ok) toast('Could not check for updates: ' + r.error, 4000);
+      if (this.info && !this.info.skipped) { this.open(); return; } // an update is already known: show it
+      const btn = $('#updCheck'); btn.disabled = true; btn.textContent = 'Checking…';
+      const r = await window.api.updateCheck(); btn.disabled = false;
+      if (!r.ok) { this.line('', 'Could not check: ' + r.error + '. Are you online?'); btn.textContent = 'Try again'; }
       else if (r.update) { this.set({ ...r.update, skipped: false }); this.open(); }
-      else toast('✓ You have the latest version (' + r.current + ')');
+      else { this.checked = new Date(); this.paint(); toast('✓ You have the latest version (' + r.current + ')'); }
     };
+    this.paint();
+  },
+  line(cls, text) { const c = $('#updCard'); c.classList.remove('ok', 'new'); if (cls) c.classList.add(cls); $('#updLine').textContent = text; },
+  // the card at the top of Settings: up to date, or the new version with one clear button
+  paint() {
+    const u = this.info && !this.info.skipped ? this.info : null, btn = $('#updCheck');
+    if (u) {
+      $('#updState').textContent = `Version ${u.version} is available`;
+      this.line('new', `You have ${u.current}. Click to update.`);
+      btn.textContent = '⬆ Update'; return;
+    }
+    $('#updState').textContent = this.checked ? 'You are up to date' : 'Updates';
+    $('#updCard .upic').textContent = this.checked ? '✓' : '⬆';
+    const t = this.checked ? ' · checked at ' + this.checked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    this.line(this.checked ? 'ok' : '', 'You have version ' + S.version + t);
+    btn.textContent = 'Check for updates';
   },
   set(u) {
     this.info = u || null;
+    this.paint();
     const b = $('#btnUpd');
     if (!u || u.skipped) { b.classList.add('hidden'); return; }
     b.textContent = '⬆ ' + u.version; b.title = `Version ${u.version} is available (you have ${u.current}) — click for details`;
@@ -2445,7 +2658,7 @@ window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
 $('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
 // timer view when a run is going (running or paused) from any tab, or when collapsing from the timer tab
-$('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null) || $('#tab-timer').classList.contains('on'); window.api.collapse(true, timer ? 'timer' : 'orb'); };
+$('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null); /* the small timer only while a campaign run is going; the Timer tab being open (maps live there now) does not count */ window.api.collapse(true, timer ? 'timer' : 'orb'); };
 // The orb: click = open the overlay; press and move = drag (unless pinned); right-click = menu (pin/unpin).
 const bubble = $('#bubble');
 let orbPress = null, orbPinned = false;
@@ -2555,6 +2768,248 @@ const Trial = {
     });
   }
 };
+
+// ── the map you are in: how long you have been in it, and how many times you died there ──
+// Going to the hideout and back through a portal logs the same map again with the same seed: that is one run, and the clock
+// only counts the time spent inside it.
+const MapRun = {
+  run: store.get('mapRun', null), // { id, seed, spent (ms), since (ms, 0 outside), deaths }
+  logMs(t) { const ms = Date.parse(String(t || '').replace(/\//g, '-').replace(' ', 'T')); return Number.isFinite(ms) ? ms : Date.now(); },
+  onArea(d, catchup) {
+    const map = /^Map/i.test(String(d.id)), r = this.run; this.ask = false;
+    // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
+    if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, Date.now()) : Date.now()) - r.since); r.since = 0; r.left = Date.now(); }
+    if (!map) { this.save(); this.drawLast(); return; }
+    if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since && !r.done) { if (r.left && !catchup) r.spent += Math.max(0, Date.now() - r.left); r.left = 0; r.since = Date.now(); } if (!r.done) r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
+    else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.raw ?? d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
+    this.save(); this.draw(); this.drawLast();
+  },
+  // a finished map goes into the history (the last 40), unless you were barely in it
+  hist: store.get('mapHist', []),
+  archive(r) {
+    if (!r || r.arch || (r.spent < 10000 && !r.deaths)) return;
+    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, result: r.result || '', at: r.at || Date.now() });
+    this.hist.length = Math.min(this.hist.length, 150); store.set('mapHist', this.hist);
+  },
+  // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
+  xpAt(a) { const L = Xp.char?.level; return L && a ? Math.round(Xp.mult(L, a) * 100) : 0; },
+  onLevelUp(d) { const r = this.run; if (r?.since) { r.ups = (r.ups || 0) + 1; r.upTo = d.level; this.save(); this.draw(); } },
+  setName(id, name) { if (this.run && this.run.id === id && !this.run.name) { this.run.name = name; this.save(); this.drawStats(); } },
+  // how many of the runs you marked were a success (runs marked only as done, or not at all, do not count)
+  rate(arr) { const w = arr.filter((h) => h.result === 'win').length, m = w + arr.filter((h) => h.result === 'fail').length; return { w, m, pct: m ? Math.round((w / m) * 100) : null }; },
+  tierOf(l) { return l >= 65 && l <= 80 ? 'T' + (l - 64) : l ? 'Area ' + l : ''; },
+  // m:ss (h:mm:ss past an hour)
+  f(ms) { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
+  // your average in this kind of map, once you have two earlier runs of it (barely-entered ones do not count)
+  avgFor(id) { const t = this.hist.filter((h) => h.id === id && h.spent >= 30000); return t.length >= 2 ? { avg: t.reduce((a, h) => a + h.spent, 0) / t.length, n: t.length } : null; },
+  // the clock turns amber once this map takes longer than your average for it, red at one and a half times
+  paceClass(id) { const p = this.avgFor(id), m = this.ms(); return !p ? '' : m > p.avg * 1.5 ? 'slow' : m > p.avg ? 'late' : ''; },
+  // change like on a stock ticker. Less is better for time and deaths, so down is green and up is red
+  trend(cur, base, fmt, tip, min) {
+    const d = cur - base; if (!Number.isFinite(d) || Math.abs(d) < min) return '';
+    return ' <i class="tr ' + (d < 0 ? 'good' : 'bad') + '" title="' + esc(tip) + '">' + (d < 0 ? '▼' : '▲') + fmt(Math.abs(d)) + '</i>';
+  },
+  // what a finished map is compared with: your earlier runs of the same map, or else of the same tier (the last 10)
+  base(h) {
+    const ok = this.hist.filter((x) => x !== h && x.at < h.at && x.spent >= 30000), same = ok.filter((x) => x.id === h.id), set = (same.length ? same : ok.filter((x) => x.level === h.level)).slice(0, 10);
+    return set.length ? { best: same.length ? Math.min(...same.map((x) => x.spent)) : 0, what: same.length ? 'this map' : 'tier ' + this.tierOf(h.level), n: set.length, time: set.reduce((a, x) => a + x.spent, 0) / set.length, dead: set.reduce((a, x) => a + (x.deaths || 0), 0) / set.length } : null;
+  },
+  rowTrend(h) {
+    if (h.now || h.spent < 30000) return { t: '', d: '' };
+    const b = this.base(h); if (!b) return { t: '', d: '' };
+    const tip = 'Against your ' + b.n + ' earlier run' + (b.n === 1 ? '' : 's') + ' of ' + b.what + (b.best ? ' (your best was ' + this.f(b.best) + ')' : '');
+    return { pb: !!b.best && h.spent < b.best, t: this.trend(h.spent, b.time, (v) => this.f(v), tip + ': ' + this.f(b.time) + ' on average', Math.max(10000, b.time * 0.05)), d: this.trend(h.deaths || 0, b.dead, (v) => String(Math.round(v)), tip + ': ' + (Math.round(b.dead * 10) / 10) + ' deaths on average', 0.5) };
+  },
+  // the summary line against what came before: today against the maps before today, or the last 10 against the 10 before
+  sumTrend(range, everyone, rows) {
+    const none = { t: '', d: '' }, ok = (h) => !h.now && h.spent >= 30000, mean = (a, k) => a.reduce((s, h) => s + (h[k] || 0), 0) / a.length;
+    let cur, prev, tip;
+    if (range === 'all') { const a = everyone.filter(ok), k = Math.min(10, Math.floor(a.length / 2)); if (k < 2) return none; cur = a.slice(0, k); prev = a.slice(k, 2 * k); tip = 'The last ' + k + ' maps against the ' + k + ' before'; }
+    else { const d0 = new Date(); d0.setHours(0, 0, 0, 0); cur = rows.filter(ok); prev = everyone.filter((h) => ok(h) && h.at < d0.getTime()).slice(0, 10); if (!cur.length || prev.length < 2) return none; tip = 'Today against your ' + prev.length + ' maps before today'; }
+    return { t: this.trend(mean(cur, 'spent'), mean(prev, 'spent'), (v) => this.f(v), tip + '. Average time was ' + this.f(mean(prev, 'spent')) + '.', Math.max(10000, mean(prev, 'spent') * 0.05)), d: this.trend(mean(cur, 'deaths'), mean(prev, 'deaths'), (v) => (Math.round(v * 10) / 10) + '/map', tip + '. Deaths a map were ' + (Math.round(mean(prev, 'deaths') * 10) / 10) + '.', 0.1) };
+  },
+  // which waystone tier suits you: from how your last maps at each tier went (the app cannot see your gear's numbers, only how it does)
+  tiers() {
+    const L = Xp.char?.level, by = {};
+    this.hist.filter((h) => h.spent >= 30000 && h.level >= 65 && h.level <= 80).forEach((h) => (by[h.level - 64] ||= []).push(h));
+    const rows = Object.keys(by).map(Number).sort((a, b) => b - a).map((t) => {
+      const s = by[t].slice(0, 10), n = s.length, dpm = s.reduce((a, h) => a + (h.deaths || 0), 0) / n, sr = MapRun.rate(s);
+      // too many failed maps worsen the verdict (with at least 2 marked runs): under 50% is too hard, under 75% is risky
+      const dv = n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad', v = !dv ? '' : sr.m >= 2 && sr.pct < 50 ? 'bad' : sr.m >= 2 && sr.pct < 75 && dv === 'good' ? 'warn' : dv;
+      return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0, sr, v };
+    });
+    // XP counts too: of the comfortable tiers, those with full XP at your level come first (the highest of them wins); with none, the one with the most XP
+    const pct = (t) => (L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0), fullT = []; for (let t = 1; t <= 16; t++) if (L && pct(t) >= 100) fullT.push(t);
+    const good = rows.filter((r) => r.v === 'good'), full = good.filter((r) => !r.xp || r.xp >= 100), sweet = (full.length ? full : good.slice().sort((a, b) => b.xp - a.xp || b.t - a.t))[0] || null; // rows are highest first
+    const r1 = (v) => Math.round(v * 10) / 10, dm = (v) => r1(v) + (r1(v) === 1 ? ' death a map' : ' deaths a map'), byT = (t) => rows.find((r) => r.t === t);
+    const fullTxt = L >= 55 && fullT.length ? ' At level ' + L + ', <b>T' + fullT[0] + '–T' + fullT[fullT.length - 1] + '</b> give full XP.' : '';
+    let line = '';
+    if (sweet) {
+      const up = byT(sweet.t + 1), nx = sweet.t + 1, nxXp = pct(nx);
+      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + dm(sweet.dpm) + ', ' + this.f(sweet.time) + ' average' + (sweet.sr.m >= 2 ? ', ' + sweet.sr.pct + '% success' : '') + (sweet.xp ? ', ' + sweet.xp + '% XP' : '') + ')</span>.'
+        + (sweet.t >= 16 ? '' : nxXp && nxXp < sweet.xp ? ' <b>T' + nx + '</b> would cut your XP to ' + nxXp + '%.' : !up ? ' Try <b>T' + nx + '</b> next' + (nxXp ? ' (' + nxXp + '% XP)' : '') + '.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + dm(up.dpm) + (up.sr.m >= 2 && up.sr.pct < 75 ? ', ' + up.sr.pct + '% success' : '') + ').')
+        + (sweet.xp && sweet.xp < 100 ? ' At your level it only gives ' + sweet.xp + '% XP.' : '') + fullTxt;
+    } else {
+      const hard = rows.filter((r) => r.n >= 2).sort((a, b) => a.t - b.t)[0];
+      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + dm(hard.dpm) + (hard.sr.m >= 2 && hard.sr.pct < 75 ? ' and only ' + hard.sr.pct + '% succeed' : '') + '.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '') + fullTxt;
+      else if (fullTxt) line = fullTxt.trim() + ' Play a few maps and this shows which one suits your gear.';
+    }
+    return { rows, sweet, line };
+  },
+  // the numbers for a range: the maps in it (the one you are in first), their totals, and how they changed against what came before
+  stats(range) {
+    const live = this.run ? [{ ...this.run, now: !!this.run.since }] : []; // the last map stays in the list while you are in the hideout
+    const everyone = live.concat(this.hist.filter((h) => !(this.run && h.at === this.run.at && h.id === this.run.id)));
+    const day = new Date().toDateString(), rows = range === 'all' ? everyone : everyone.filter((h) => new Date(h.at).toDateString() === day);
+    const ms = (h) => (h.now ? this.ms() : h.spent), n = rows.length;
+    const total = rows.reduce((a, h) => a + ms(h), 0), dead = rows.reduce((a, h) => a + (h.deaths || 0), 0), ups = rows.reduce((a, h) => a + (h.ups || 0), 0);
+    // maps an hour: from when the first map started to when the last one ended (the time between maps counts)
+    const span = n ? Math.max(...rows.map((h) => h.at + ms(h))) - Math.min(...rows.map((h) => h.at)) : 0, perHour = range === 'today' && n >= 2 && span >= 600000 ? n / (span / 3600000) : 0; // only for a day: across days it would mean nothing
+    return { everyone, rows, ms, n, total, dead, ups, perHour, st: this.sumTrend(range, everyone, rows) };
+  },
+  // three tiles: how many maps, the average time (the total small under it), the deaths a map (the total small under it)
+  tilesHtml(S) {
+    const { n, total, dead, ups, perHour, st } = S, f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
+    const sr = this.rate(S.rows.filter((h) => !h.now)); // the Success tile only shows once you have marked a map
+    // a tile: the number big, then up to two small lines under it
+    const tile = (label, val, lines, tip) => '<div class="mht"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b>' + [0, 1].map((i) => '<span>' + (lines[i] || '&nbsp;') + '</span>').join('') + '</div>';
+    return '<div class="mhtiles' + (sr.m ? ' four' : '') + '">'
+      + tile('Maps', n, [ups ? ups + ' level-up' + (ups === 1 ? '' : 's') : '', perHour ? r1(perHour) + ' an hour' : ''], 'Maps an hour: from the first map you entered to the end of the last one, the time between maps counts')
+      + tile('Average time', f(total / n), ['<b>' + f(total) + '</b>' + (sr.m ? '' : ' in total'), st.t.trim()], sr.m ? 'Average time. The small number under it is the total time of these maps.' : '')
+      + tile('Deaths a map', r1(dead / n), ['<b>' + dead + '</b>' + (sr.m ? ' total' : ' in total'), st.d.trim()])
+      + (sr.m ? tile('Success', sr.pct + '%', ['<b>' + sr.w + '</b> of ' + sr.m + ' marked'], 'Maps you marked as a success, out of the ones you marked Success or Failed') : '')
+      + '</div>';
+  },
+  // your average in the kind of map you are in: earlier runs of the same map (the last 10), or else of the same tier
+  here() {
+    const r = this.run, ok = this.hist.filter((h) => h.spent >= 30000 && !(h.at === r.at && h.id === r.id)), same = ok.filter((h) => h.id === r.id);
+    const set = (same.length ? same : ok.filter((h) => h.level === r.level)).slice(0, 10); if (!set.length) return null;
+    const dead = set.reduce((a, h) => a + (h.deaths || 0), 0);
+    return { what: same.length ? (r.name || 'this map') : this.tierOf(r.level) + ' maps', n: set.length, avg: set.reduce((a, h) => a + h.spent, 0) / set.length, dead, perMap: dead / set.length, best: Math.min(...set.map((h) => h.spent)), sr: this.rate(set) };
+  },
+  // under the next step, in the endgame, two compact lines. Current: today's maps. Map statistic (inside a map): the averages for this kind of map. A click anywhere on it opens the history.
+  drawStats() {
+    const el = $('#mapStats'); if (!el) return;
+    const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(Xp.area?.id || ''))));
+    const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap ? !!A : S.n > 0); // nothing to say: no line
+    el.classList.toggle('hidden', !show);
+    document.body.classList.toggle('mapjoin', show); // the card or the last-map line above and this one are drawn as one box
+    if (!show) return;
+    const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
+    const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
+    const small = Compact.on; // the small window: only the top numbers
+    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
+    const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
+    el.innerHTML = cur + map;
+  },
+  // the Mapping tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.
+  draw() {
+    this.drawLast();
+    const el = $('#tmMaps'); if (!el || !$('#tab-mapping').classList.contains('on')) return;
+    const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
+    const S = this.stats(range), { everyone, rows, ms, n, total, dead, ups, perHour, st } = S;
+    const done = rows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
+    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
+    const tg = this.tiers();
+    const groups = Object.values(by).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
+    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier']], view) + tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range) + '</div>';
+    const tiles = this.tilesHtml(S);
+    const day0 = (h) => { const d = new Date(h.at), t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === new Date(t.getTime() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
+    let list = '';
+    if (view === 'maps') {
+      let last = '';
+      list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, 25).map((h) => {
+        const tr = this.rowTrend(h), dl = range === 'all' ? day0(h) : '', head = dl && dl !== last ? '<li class="day">' + esc(dl) + '</li>' : ''; last = dl || last;
+        return head + '<li' + (h.now ? ' class="now"' : '') + '><span class="mn">' + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
+      }).join('') + '</ul>'
+        + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
+    } else if (view === 'map') {
+      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>' + groups.map((g) => '<li><span class="mn">' + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + f(g.total / g.n) + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + r1(g.dead / g.n) + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>').join('') + '</ul>';
+    } else {
+      list = tg.rows.length
+        ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span title="Deaths a map">Deaths</span><span>Success</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now. Under 75% success counts as risky, under 50% as too hard.">' + r1(r.dpm) + '</span><span class="ms' + (r.sr.m ? (r.sr.pct < 50 ? ' bad' : r.sr.pct < 75 ? ' warn' : ' good') : '') + '" title="' + (r.sr.m ? r.sr.w + ' of ' + r.sr.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (r.sr.m ? r.sr.pct + '%' : '–') + '</span><span class="mx ' + (r.xp ? Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
+        : '<div class="muted small">Play a few maps (30 seconds or more) and each tier shows up here.</div>';
+    }
+    el.innerHTML = everyone.length
+      ? bar + (n ? tiles : '') + (tg.line ? '<div class="mhtier">' + tg.line + '</div>' : '')
+        + (view === 'tier' || n ? list : '<div class="muted small">No maps today yet. Pick <b>All</b> to see the older ones.</div>')
+        + '<div class="muted small mhfoot">Read from the game log while the app runs. A trip to the hideout and back through the portal counts; time in the hideout after you leave a map for good does not. <a href="#" id="mhClear">Clear history</a></div>'
+      : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
+    const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
+  },
+  // outside a map (after the campaign), under the next step: the map you left that is not done yet (ongoing, with a Mark complete button), or the last one you finished
+  drawLast() {
+    this.drawStats();
+    const el = $('#lastMap'); if (!el) return;
+    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || ''));
+    el.classList.toggle('hidden', !show);
+    if (!show) return;
+    const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
+    el.innerHTML = '<span class="lml">' + (over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+      + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
+      + '<span class="mbtns">' + this.doneChip(r) + this.btns(r, over) + '</span>';
+  },
+  // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
+  off() { return store.get('mapLvOff', 1); }, // levels the log's area level is above the waystone's: your Tier 6 waystone logged level 71, so 1 until you say otherwise
+  plain(id) { return /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); }, // the boss and unique maps have fixed levels
+  adj(d) { return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; }, // level: for the tier; raw: what the game generated (XP uses that)
+  shift() {
+    const old = this.off(), now = (old + 1) % 4, by = old - now; store.set('mapLvOff', now); // 0, 1, 2, 3 levels of bonus (tablets, cleansed areas...)
+    if (this.run && this.plain(this.run.id)) { this.run.level += by; this.save(); }
+    this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
+  },
+  ask: false, // the Mark done button was clicked: Success / Failed is on offer
+  doneChip(r) { return !r?.done || this.ask ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed ▾</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success ▾</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done ▾</span>'; },
+  // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel) and History
+  btns(r, over) {
+    const hist = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button>';
+    if (!r || (!r.done && over)) return hist;
+    if (this.ask) return '<button class="mhbtn mwin" data-mapres="win" title="You beat the map">✓ Success</button><button class="mhbtn mfail" data-mapres="fail" title="You died out, ran out of time or gave up">✗ Failed</button><button class="mhbtn" data-mapcancel title="' + (r.done ? 'Keep it as it is' : 'Not done yet') + '">×</button>';
+    if (r.done) return hist;
+    return '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>' + hist;
+  },
+  // a click on the ✓ / ✗ of a map in the list: success becomes failed and the other way round
+  flip(key) {
+    const i = key.indexOf(':'), at = +key.slice(0, i), id = key.slice(i + 1), r = this.run, h = this.hist.find((x) => x.at === at && x.id === id), to = (h?.result || r?.result) === 'win' ? 'fail' : 'win';
+    if (h) { h.result = to; store.set('mapHist', this.hist); }
+    if (r && r.at === at && r.id === id) { r.result = to; this.save(); }
+    this.redrawCard();
+  },
+  redrawCard() { this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
+  // mark as complete: the clock stops, the run goes into the history now (so the averages use it) and stays as it is, even if you go back in
+  complete(result) {
+    const r = this.run; if (!r) return;
+    r.result = result === 'fail' ? 'fail' : 'win'; this.ask = false;
+    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); return; } // already done: only the choice changes
+    if (r.since) { r.spent += Math.max(0, Date.now() - r.since); r.since = 0; }
+    r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
+    this.save(); this.redrawCard();
+  },
+  onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
+  n: 0,
+  save() { store.set('mapRun', this.run); },
+  ms() { const r = this.run; return r ? r.spent + (r.since ? Date.now() - r.since : 0) : 0; },
+  fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
+  tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
+};
+// one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
+if (!store.get('mapLvFix', false)) {
+  const fix = (h) => { if (h && MapRun.plain(h.id) && h.level >= 71) h.level -= 1; };
+  MapRun.hist.forEach(fix); fix(MapRun.run); store.set('mapHist', MapRun.hist); MapRun.save(); store.set('mapLvFix', true);
+}
+setInterval(() => MapRun.tick(), 1000);
+// the Mapping tab draws when you open it (and then every second with the map clock)
+$('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
+$('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
+// "History" in the map card: the full window, on the Mapping tab
+document.addEventListener('click', (e) => {
+  if (!e.target.closest?.('[data-maphist]')) return;
+  openInFull(() => $('#tabs [data-tab="mapping"]').click());
+});
 
 // ── boss fights with stages (route.json "fight") ──────────────────────────
 // A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card
@@ -2692,6 +3147,7 @@ const Compact = {
     if (on === this.on) return;
     this.on = on;
     document.body.classList.toggle('compact', on);
+    MapRun.drawStats();
     const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
     b.textContent = on ? '⊞' : '⊟';
     b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
@@ -2717,6 +3173,197 @@ const Compact = {
   }
 };
 
+// ═════════════════════════════════════════════════════════════════════════
+// CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
+// ═════════════════════════════════════════════════════════════════════════
+const CharPage = {
+  data: null, got: 0, busy: false, sig: '', open: { cpGear: true, cpSkills: true },
+  ICON: {
+    pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+    go: 'M5 12h14M13 6l6 6-6 6',
+    out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  },
+  svg: (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>',
+  init() {
+    const el = $('#character');
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
+      else if (a === 'switch') Chars.switchTo(b.dataset.name);
+      else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
+      else if (a === 'open') window.api.open(b.dataset.url);
+      else if (a === 'usebuild' || a === 'gamebuild') {
+        const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
+        store.set('homeBuild', mine); this.draw();
+      }
+    });
+    // a preference here is the same switch as in Settings: it just presses that one
+    el.addEventListener('change', (e) => {
+      if (e.target.dataset.act === 'buildsel') {
+        const mine = store.get('homeBuild', {}), v = e.target.value; if (v === '__game') delete mine[Chars.active]; else mine[Chars.active] = v;
+        store.set('homeBuild', mine); this.draw(); return;
+      }
+      const k = e.target.dataset.pref;
+      if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
+      const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
+    });
+    // point at an item: its name and the stats the build lists for it, in a small card by it
+    const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cpFloat', className: 'hidden' }));
+    el.addEventListener('mouseover', (e) => {
+      const t = e.target.closest?.('[data-tip]'), x = t && this.tips[+t.dataset.tip]; if (!x) { tip.classList.add('hidden'); return; }
+      tip.innerHTML = '<small>' + esc(x.label) + '</small><b>' + esc(x.name || 'Nothing listed for this slot') + '</b>' + (x.from > 1 || x.req ? '<div class="lvl">' + (x.from > 1 && x.from === x.req ? 'Wear it from level ' + x.from + ' (the level it needs)' : (x.from > 1 ? 'The build wears it from level ' + x.from : '') + (x.from > 1 && x.req ? ' · ' : '') + (x.req ? 'needs level ' + x.req : '')) + '</div>' : '') + (x.mods.length ? '<ul>' + x.mods.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '');
+      tip.classList.remove('hidden');
+      const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.bottom + h + 6 > innerHeight ? Math.max(4, r.top - h - 6) : r.bottom + 6) + 'px';
+    });
+    el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+    el.addEventListener('scroll', () => tip.classList.add('hidden'), true);
+    el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
+    setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
+    this.draw();
+  },
+  // the build planner's files change rarely: look again at most every 20 seconds
+  async load() {
+    this.busy = true;
+    try { this.data = window.api.builds ? await window.api.builds() : { builds: [], active: [] }; } catch { this.data = { builds: [], active: [] }; }
+    this.got = Date.now(); this.busy = false; this.draw();
+  },
+  // what the build says to wear at your level: the newest entry of each slot whose level range holds it
+  gearFor(b, lv) {
+    const by = new Map();
+    for (const g of b.gear) if (g.item && (!lv || (g.from <= lv && lv <= g.to)) && (!by.has(g.slot) || g.from > by.get(g.slot).from)) by.set(g.slot, g);
+    return [...by.values()];
+  },
+  // "Body Armour 1" -> "Body Armour" when there is no second one
+  slotNames(gear) {
+    const base = (s) => String(s).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' ');
+    const n = {}; gear.forEach((g) => { const k = base(g.slot).replace(/ \d+$/, ''); n[k] = (n[k] || 0) + 1; });
+    return gear.map((g) => { const k = base(g.slot).replace(/ \d+$/, ''); return n[k] > 1 ? base(g.slot) : k; });
+  },
+  // the gear as the game's equipment screen shows it: weapons at the sides, helm / body armour / belt down the middle,
+  // rings and amulet beside the body, gloves and boots below. Slots the build has nothing for stay as empty frames.
+  AREA: { w1: '1 / 1 / 5 / 3', w2: '1 / 7 / 5 / 9', helm: '1 / 4 / 3 / 6', body: '3 / 4 / 6 / 6', belt: '6 / 4 / 7 / 6', ring1: '4 / 3 / 5 / 4', amulet: '3 / 6 / 4 / 7', ring2: '4 / 6 / 5 / 7', gloves: '5 / 2 / 7 / 4', boots: '5 / 6 / 7 / 8' },
+  LAYOUT_NAME: { w1: 'Weapon', w2: 'Off hand', helm: 'Helm', body: 'Body armour', belt: 'Belt', ring1: 'Ring', ring2: 'Ring', amulet: 'Amulet', gloves: 'Gloves', boots: 'Boots' },
+  gearHtml(gear, names, lv) {
+    const slot = {}, rest = []; this.tips = [];
+    const tipOf = (label, g) => { this.tips.push({ label, name: g ? g.item : '', mods: g ? g.mods || [] : [], from: g ? g.from : 0, req: g ? g.req : 0 }); return this.tips.length - 1; };
+    // weapon sets: Weapon1 + Offhand1 are set I, Weapon2 + Offhand2 set II, Weapon3 + Offhand3 set III
+    const sets = new Set(gear.map((g) => (String(g.slot).toLowerCase().match(/^(?:weapon|offhand)(\d)$/) || [])[1]).filter(Boolean).map(Number));
+    const list = [...sets].sort(), now = sets.has(this.set) ? this.set : list[0];
+    gear.forEach((g, i) => {
+      const k = String(g.slot).toLowerCase(), e = { g, label: names[i] }, ws = k.match(/^(weapon|offhand)(\d)$/);
+      if (ws) { if (+ws[2] === now) slot[ws[1] === 'weapon' ? 'w1' : 'w2'] = e; return; }
+      const key = /^mainhand/.test(k) ? 'w1' : /^helm/.test(k) ? 'helm' : /^body/.test(k) ? 'body' : /^gloves/.test(k) ? 'gloves' : /^boots/.test(k) ? 'boots'
+        : /^belt/.test(k) ? 'belt' : /^amulet/.test(k) ? 'amulet' : /^ring1$/.test(k) ? 'ring1' : /^ring2$/.test(k) ? 'ring2' : '';
+      if (key && !slot[key]) slot[key] = e; else rest.push(e);
+    });
+    const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+    const tabs = list.length > 1 ? '<div class="cp-sets" role="tablist" aria-label="Weapon set"><span>Weapon set</span>' + list.map((n) => '<button role="tab" aria-selected="' + (n === now) + '" class="' + (n === now ? 'on' : '') + '" data-act="wset" data-n="' + n + '">' + (ROMAN[n] || n) + '</button>').join('') + '</div>' : '';
+    const tile = (e, cls, area) => {
+      const big = !/^(ring1|ring2|amulet)$/.test(area), name = e ? e.g.item : '';
+      return '<div class="cp-eq ' + area + (e ? '' : ' empty') + '" style="grid-area:' + this.AREA[area] + '" ' + 'data-tip="' + (e ? tipOf(e.label, e.g) : tipOf(this.LAYOUT_NAME[area], null)) + '"' + '>'
+        + '<span class="cp-ph">' + this.slotIcon(e ? e.label : this.LAYOUT_NAME[area], name) + '</span>'
+        + (e && e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '')
+        + (e && big ? '<em>' + esc(name) + '</em>' : '') + (e && e.g.from > 1 ? '<i class="cp-lv" title="The build wears this from level ' + e.g.from + '">' + e.g.from + '</i>' : '') + '</div>';
+    };
+    const main = Object.keys(this.AREA).map((a) => tile(slot[a], '', a)).join('');
+    const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + tipOf(e.label, e.g) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
+    return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary>' + tabs + '<div class="cp-equip">' + main + '</div>' + more + '</details>';
+  },
+  // the build's skills, each with the support gems it is set up with (the ones that hold at your level, like the gear)
+  skillsHtml(b, lv) {
+    const list = (b.skills || []).filter((s) => !lv || (s.from <= lv && lv <= s.to));
+    if (!list.length) return '';
+    const gem = (g, cls) => '<span class="cp-gem ' + cls + '">' + (g.art ? '<img src="' + esc(iconUrl(g.art)) + '" alt="" loading="lazy">' : '') + '</span>';
+    const rows = list.map((s) => '<li class="cp-sk"><div class="cp-skm">' + gem(s, 'big') + '<b>' + esc(s.name) + '</b></div>'
+      + (s.supports.length ? '<div class="cp-sups">' + s.supports.map((g) => '<span class="cp-sup">' + gem(g, '') + esc(g.name) + '</span>').join('') + '</div>' : '') + '</li>').join('');
+    return '<details id="cpSkills"' + (this.open.cpSkills ? ' open' : '') + '><summary>Skills and support gems <small>' + (lv ? 'for level ' + lv : '') + '</small></summary><ul class="cp-sklist">' + rows + '</ul></details>';
+  },
+  // a small picture for each slot (the game's item art is not on this computer), chosen from the slot's name or the item
+  SLOT_ICON: {
+    weapon: 'M6 18L18 6M15 4h5v5M5 15l4 4M3 21l3-3',
+    shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
+    helm: 'M5 15a7 7 0 0114 0v4H5zM5 15h14M10 15v4M14 15v4',
+    body: 'M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2-2 3-4 3S9 6 8 4z',
+    gloves: 'M7 21v-5L5 10V6l2 3V4h2v5V3h2v6V4h2v6l3-2 1 3-3 8v3z',
+    boots: 'M9 3h6v9l5 3v4H5v-4l4-2z',
+    amulet: 'M6 4c0 6 3 9 6 9s6-3 6-9M12 13v2M12 15l-2.5 3L12 21l2.5-3z',
+    belt: 'M3 9h18v6H3zM10 9v6h4V9',
+    ring: 'M12 9a5 5 0 100 10 5 5 0 000-10zM9.5 8L12 4l2.5 4',
+    other: 'M5 5h14v14H5z',
+  },
+  slotIcon(label, item) {
+    const l = String(label).toLowerCase(), t = /shield|buckler|focus|quiver/i.test(item) ? 'shield'
+      : /weapon|hand|sword|bow|staff|wand|sceptre|spear|mace|axe/.test(l) ? 'weapon' : /helm|head|hat/.test(l) ? 'helm' : /body|chest|armour|armor/.test(l) ? 'body'
+      : /glove/.test(l) ? 'gloves' : /boot/.test(l) ? 'boots' : /amulet|neck/.test(l) ? 'amulet' : /belt/.test(l) ? 'belt' : /ring/.test(l) ? 'ring' : /shield|off/.test(l) ? 'shield' : 'other';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.SLOT_ICON[t] + '"/></svg>';
+  },
+  className: (a) => String(a).replace(/\d+$/, ''),
+  // the class symbol from the Guides tab; the first letter of the name when the class is not known
+  badge(cls, name) {
+    const c = String(cls || '').toLowerCase();
+    const hit = Builds.CLASSES.find(([n, asc]) => [n, ...asc].some((x) => x.toLowerCase() === c));
+    return hit ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + hit[3] + '"/></svg>' : '<b>' + esc(String(name || '?').charAt(0).toUpperCase()) + '</b>';
+  },
+  draw() {
+    const el = $('#character'); if (!el) return;
+    if (!this.busy && (!this.data || Date.now() - this.got > 20000)) this.load();
+    const name = Chars.active, c = Chars.list[name] || {}, lv = +(c.level || Xp.char?.level) || 0;
+    const z = Campaign.flat[Campaign.cur], t = z ? Campaign.nextTask(Campaign.cur) : null;
+    const steps = Campaign.flat.flatMap((x) => x.tasks).filter((x) => !x.optional && !x.league && !x.finale);
+    const done = steps.filter((x) => Campaign.done[x.id]).length, pct = steps.length ? Math.round((100 * done) / steps.length) : 0;
+
+    // ── who you are, where you are, what is next
+    let hero;
+    if (!name) {
+      hero = '<section class="cp-card cp-empty"><span class="cp-badge"><b>?</b></span><div><b>No character yet</b></div><div class="small">It appears here after your first level-up shows in the game log.</div></section>';
+    } else {
+      const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
+      hero = '<section class="cp-card cp-hero">'
+        + '<div class="cp-top"><span class="cp-badge">' + this.badge(c.cls, name) + '</span>'
+        + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
+        + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
+        + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
+        + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '')
+        + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch to</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + '">' + esc(n) + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
+        + '</section>';
+    }
+
+    // ── the build you picked in the game's build planner
+    const d = this.data;
+    let build = '';
+    if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
+    else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>Documents\\My Games\\Path of Exile 2\\BuildPlanner</code>).</div>';
+    else {
+      const own = name && store.get('homeBuild', {})[name], mine = own && d.builds.find((b) => b.file === own);
+      const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = mine || (pick && d.builds.find((b) => b.file === pick.file));
+      // the build's name is the picker: one list of every build in the planner (and a way back to the game's own pick)
+      const pickerOf = (cur) => d.builds.length > 1 || !cur
+        ? '<select class="cp-bsel" data-act="buildsel" aria-label="Choose your build">' + (cur ? '' : '<option value="" selected disabled>Choose a build…</option>')
+          + d.builds.map((b) => '<option value="' + esc(b.file) + '"' + (cur && cur.file === b.file ? ' selected' : '') + '>' + esc(b.name) + ' · ' + esc(this.className(b.asc)) + '</option>').join('')
+          + (mine ? '<option value="__game">↩ Use the game’s pick' + (pick && d.builds.find((b) => b.file === pick.file) ? ': ' + esc(d.builds.find((b) => b.file === pick.file).name) : '') + '</option>' : '') + '</select>'
+        : '<div class="cp-bname">' + esc(cur.name) + '</div>';
+      if (sel) {
+        const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
+        build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
+          + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
+          + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
+          + (gear.length ? this.gearHtml(gear, names, lv) : '') + this.skillsHtml(sel, lv);
+      } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
+    }
+
+    // ── preferences: the same switches as in Settings
+    const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
+    const html = hero
+      + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
+      + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
+      + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
+    if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
+  },
+};
+
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {
   await initSettings();
@@ -2730,6 +3377,7 @@ const Compact = {
   Tips.init();
   Setup.init();
   Wayfinding.init();
+  CharPage.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
@@ -2744,7 +3392,7 @@ const Compact = {
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onArea((d) => { Xp.onArea(d); MapRun.onArea(MapRun.adj(d), d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
@@ -2752,14 +3400,14 @@ const Compact = {
     if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
     else if (cu.name) { Chars.onLevel({ name: cu.name }); if (Xp.char?.name !== cu.name) Xp.forgetLevel(); }
     else if (cu.fresh) Chars.onFreshLog(); // the log ends at the start of a campaign, with nobody named yet
-    if (cu.area) { Xp.onArea(cu.area); Trial.onArea(cu.area); }
+    if (cu.area) { Xp.onArea(cu.area); MapRun.onArea(MapRun.adj(cu.area), true); Trial.onArea(cu.area); }
     if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
-  window.api.onNamed((d) => Chars.onLevel({ name: d.name })); // a death names the character as well
+  window.api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
   window.api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
-  window.api.onLevel((d) => { Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
@@ -2770,4 +3418,9 @@ const Compact = {
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
   applyCollapsed(await window.api.isCollapsed()); // in case we started collapsed
+  const last = store.get('tab', 'character').replace(/^home$/, 'character');
+  if (last !== 'character') $('#tabs [data-tab="' + last + '"]')?.click();
 })();
+
+// the Prices list is refreshed once a day while the app stays open (it only asks the server when the saved copy is a day old)
+setInterval(() => { if (Prices.ready && $('#tab-prices').classList.contains('on')) Prices.freshen(); }, 30 * 60 * 1000);

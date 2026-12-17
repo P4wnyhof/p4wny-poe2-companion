@@ -19,7 +19,7 @@ function serveData(request) {
   }
   return new Response(null, { status: 404 });
 }
-const ICON_HOSTS = ['web.poecdn.com', 'assets.poe.ninja', 'poe.ninja', 'www.pathofexile.com'];
+const ICON_HOSTS = ['web.poecdn.com', 'assets.poe.ninja', 'poe.ninja', 'www.pathofexile.com', 'cdn.poe2db.tw']; // (poe2db: the gear pictures on the Character tab)
 const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
 const iconInflight = new Map();
 function iconKey(u) { const ext = (path.extname(u.pathname).toLowerCase().match(/^\.(png|webp|jpe?g|gif)$/) || ['.png'])[0]; return crypto.createHash('sha1').update(u.pathname).digest('hex').slice(0, 20) + ext; }
@@ -330,7 +330,7 @@ const ZONE_RE = /You have entered ([^\r\n]+?)\.\s*$/;
 // newer PoE2 builds log the zone as "[SCENE] Set Source [Heart of the Tribe]" instead
 const SCENE_RE = /\[SCENE\] Set Source \[([^\]\r\n]+)\]/;
 const LEVEL_RE = /: (.+?) \(([^)]+)\) is now level (\d+)/;
-const GEN_RE = /Generating level (\d+) area "([^"]+)"/;
+const GEN_RE = /Generating level (\d+) area "([^"]+)"(?: with seed (\d+))?/;
 // spoken lines: "Count Geonor: Easy prey!" (NPCs, bosses, monsters). Chat channels start with # $ % & @ and are skipped.
 const SAY_RE = /\[INFO Client \d+\] ([^\s#$%&@:[][^:\r\n]{0,60}): (.+?)\s*$/;
 // rewards: ": Faladune has received +10% to [Resistances|Cold Resistance]." / ": You have received 2 Passive Skill Points."
@@ -392,7 +392,7 @@ function parseLines(text, send) {
   noteOthers(text);
   for (const line of text.split(/\r?\n/)) {
     let m = line.match(GEN_RE);
-    if (m) { send('area', { level: +m[1], id: m[2], time: line.slice(0, 19) }); continue; }
+    if (m) { send('area', { level: +m[1], id: m[2], seed: m[3] || null, time: line.slice(0, 19) }); continue; }
     m = line.match(ZONE_RE) || line.match(SCENE_RE);
     if (m && m[1].trim() !== '(null)') { send('zone', { zone: m[1].trim(), time: line.slice(0, 19) }); continue; }
     m = line.match(KEY_RE);
@@ -492,7 +492,7 @@ function startTail(p) {
   // catch-up: newest zone, area level and character level. Read the log backwards in 4 MB steps
   // (up to 256 MB) until a level-up line is found, so the level is known even after long sessions.
   try {
-    let lastZone = null, lastLevel = null, lastArea = null, name = null, fresh = false, done = false;
+    let lastZone = null, lastLevel = null, lastArea = null, name = null, fresh = false, done = false, deaths = 0;
     const CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, fd = fs.openSync(p, 'r');
     const ms = (t) => Date.parse(String(t).replace(/\//g, '-').replace(' ', 'T'));
     try {
@@ -501,15 +501,16 @@ function startTail(p) {
         fs.readSync(fd, buf, 0, buf.length, start);
         let text = buf.toString('utf8');
         if (start > 0) text = text.slice(text.indexOf('\n') + 1); // first line may be cut off; the previous step overlaps it
-        let z = null, a = null; const ev = [];
+        let z = null, a = null, slain = 0; const ev = [];
         parseLines(text, (t, d) => {
           if (t === 'zone') z = d;
-          else if (t === 'area') { a = d; if (d.id === 'G1_1') ev.push({ k: 'start', time: d.time }); }
+          else if (t === 'area') { a = d; slain = 0; if (d.id === 'G1_1') ev.push({ k: 'start', time: d.time }); }
           else if (t === 'level') ev.push({ k: 'level', name: d.name, d });
-          else if (t === 'named') ev.push({ k: 'named', name: d.name, slain: true, time: d.time });
+          else if (t === 'named') { slain++; ev.push({ k: 'named', name: d.name, slain: true, time: d.time }); }
           else if (t === 'reward' && d.who) ev.push({ k: 'named', name: d.who });
         });
-        if (!lastZone) lastZone = z; if (!lastArea) lastArea = a;
+        if (!lastZone) lastZone = z;
+        if (!lastArea) { if (a) lastArea = { ...a, deaths: deaths + slain }; else deaths += slain; } // your deaths since you entered the area
         // Who is playing? The newest line that names somebody (a level-up, a death, a reward). The level comes from the newest
         // level-up of that same name. The campaign's first area (G1_1) newer than all of these, with nobody named after it, is a
         // character that has not been named yet (the level-ups further back are somebody else's) - unless it is just the
@@ -551,31 +552,50 @@ function startTail(p) {
 }
 
 // ── poe.ninja (cached, polite) ────────────────────────────────────────────
+// poe.ninja: asked politely. Every answer is kept for 24 hours (and on disk, so it survives a restart): the app refreshes a price list at most once a day,
+// asks the server "has it changed?" first (ETag), sends one request at a time per address, and the manual refresh buttons may go to the server at most every 15 minutes.
 const ninjaCache = new Map(); // url -> { at, etag, data }
-// keep caches small: drop entries older than 2 h and cap the count (oldest first)
+const ninjaPending = new Map(); // url -> the request in flight
+const NINJA_TTL = 24 * 60 * 60 * 1000, NINJA_FORCE_MIN = 15 * 60 * 1000, NINJA_KEEP = 7 * 24 * 60 * 60 * 1000;
+const ninjaFile = () => path.join(app.getPath('userData'), 'ninja-cache.json');
+let ninjaLoaded = false, ninjaSaveT = null;
+function ninjaLoad() {
+  if (ninjaLoaded) return; ninjaLoaded = true;
+  try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(ninjaFile(), 'utf8')))) if (v && v.data && Date.now() - v.at < NINJA_KEEP) ninjaCache.set(k, v); } catch {}
+}
+function ninjaSave() {
+  clearTimeout(ninjaSaveT);
+  ninjaSaveT = setTimeout(() => { try { fs.mkdirSync(path.dirname(ninjaFile()), { recursive: true }); fs.writeFileSync(ninjaFile(), JSON.stringify(Object.fromEntries(ninjaCache))); } catch {} }, 3000);
+}
+// keep caches small: drop entries older than maxAge and cap the count (oldest first)
 function prune(map, max = 40, maxAge = 2 * 60 * 60 * 1000) {
   const now = Date.now();
   for (const [k, v] of map) if (now - v.at > maxAge) map.delete(k);
   while (map.size > max) map.delete(map.keys().next().value);
 }
-const NINJA_TTL = 10 * 60 * 1000;
-async function ninjaGet(rel) {
+async function ninjaGet(rel, force) {
+  ninjaLoad();
   const url = settings.ninjaBase.replace(/\/$/, '') + rel;
-  const hit = ninjaCache.get(url);
-  if (hit && Date.now() - hit.at < NINJA_TTL) return { ok: true, data: hit.data, cached: true, at: hit.at };
-  const headers = { 'User-Agent': `PoE2Trailguide/${APP_VERSION}`, Accept: 'application/json' };
-  if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
-  try {
-    const res = await fetch(url, { headers });
-    if (res.status === 304 && hit) { hit.at = Date.now(); return { ok: true, data: hit.data, cached: true, at: hit.at }; }
-    if (!res.ok) return { ok: false, error: `poe.ninja HTTP ${res.status}` };
-    const data = await res.json();
-    ninjaCache.delete(url); ninjaCache.set(url, { at: Date.now(), etag: res.headers.get('etag'), data }); prune(ninjaCache);
-    return { ok: true, data, at: Date.now() };
-  } catch (e) {
-    if (hit) return { ok: true, data: hit.data, cached: true, stale: true, at: hit.at };
-    return { ok: false, error: String(e.message || e) };
-  }
+  const hit = ninjaCache.get(url), age = hit ? Date.now() - hit.at : Infinity;
+  if (hit && age < (force ? NINJA_FORCE_MIN : NINJA_TTL)) return { ok: true, data: hit.data, cached: true, at: hit.at };
+  if (ninjaPending.has(url)) return ninjaPending.get(url);
+  const p = (async () => {
+    const headers = { 'User-Agent': `PoE2Trailguide/${APP_VERSION}`, Accept: 'application/json' };
+    if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
+    try {
+      const res = await fetch(url, { headers });
+      if (res.status === 304 && hit) { hit.at = Date.now(); ninjaSave(); return { ok: true, data: hit.data, cached: true, at: hit.at }; }
+      if (!res.ok) return hit ? { ok: true, data: hit.data, cached: true, stale: true, at: hit.at } : { ok: false, error: `poe.ninja HTTP ${res.status}` };
+      const data = await res.json();
+      ninjaCache.delete(url); ninjaCache.set(url, { at: Date.now(), etag: res.headers.get('etag'), data }); prune(ninjaCache, 80, NINJA_KEEP); ninjaSave();
+      return { ok: true, data, at: Date.now() };
+    } catch (e) {
+      if (hit) return { ok: true, data: hit.data, cached: true, stale: true, at: hit.at };
+      return { ok: false, error: String(e.message || e) };
+    }
+  })().finally(() => ninjaPending.delete(url));
+  ninjaPending.set(url, p);
+  return p;
 }
 
 // ── IPC ───────────────────────────────────────────────────────────────────
@@ -668,7 +688,7 @@ ipcMain.handle('log:areas', (_e, sinceStamp) => {
 ipcMain.handle('log:scan', () => scanRun(tail?.path || settings.logPath).catch((e) => { console.error(e); return []; }));
 ipcMain.handle('log:catchup', () => ({ ...(catchup || {}), status: logStatus }));
 ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = startTail(p)); });
-ipcMain.handle('ninja:get', (_e, rel) => ninjaGet(rel));
+ipcMain.handle('ninja:get', (_e, rel, force) => ninjaGet(rel, !!force));
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
   if (!/^[a-z]+$/.test(name)) return null;
@@ -677,6 +697,65 @@ ipcMain.handle('data:get', (_e, name) => {
   }
   return null;
 });
+// The game's build planner: <Documents>\\My Games\\Path of Exile 2\\BuildPlanner\\*.build (JSON, made by the game or imported from a guide site),
+// and which build each character has picked: poe2_production_Config.ini, "active_builds=[{"character":…,"path":"file:…x.build"}]".
+// Everything in a .build file is somebody else's text: the renderer escapes it.
+// the picture of an item named in a build (data/item-art.json: name -> picture path), or '' when the name is not known
+const GENERIC_GEAR = new Set(['ring', 'belt', 'amulet', 'helm', 'helmet', 'gloves', 'boots', 'body armour', 'weapon', 'shield', 'bow', 'staff', 'wand', 'quiver', 'focus', 'flask', 'charm', 'jewel']);
+let itemArt = null;
+function artFor(name, unique) {
+  if (!itemArt) { try { itemArt = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'item-art.json'), 'utf8')); } catch { itemArt = { bases: {}, uniques: {} }; } }
+  const n = String(name || '').toLowerCase().trim(); if (!n || GENERIC_GEAR.has(n)) return ''; // a bare "Ring" or "Boots" says nothing about which one
+  let p = (unique && itemArt.uniques[n]) || itemArt.bases[n] || itemArt.uniques[n];
+  if (!p) { let best = ''; for (const k in itemArt.bases) if (k.length > best.length && k.length >= 8 && n.includes(k)) best = k; if (best) p = itemArt.bases[best]; } // "Keen Greatsword of the Whale": its base type
+  return p ? 'https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp' : '';
+}
+// the lines under an item's name in a build ("1. +140 to maximum Life"): what the build's author wants on it
+// the level a base item needs (data/item-art.json "req"), found like its picture: by its name, or the base type inside a longer name
+function reqFor(name) {
+  artFor('', false);
+  const n = String(name || '').toLowerCase().trim(), r = itemArt.req || {};
+  if (!n || GENERIC_GEAR.has(n)) return 0;
+  if (r[n]) return r[n];
+  let best = ''; for (const k in r) if (k.length > best.length && k.length >= 8 && n.includes(k)) best = k;
+  return best ? r[best] : 0;
+}
+// a skill or support gem named in a build ("Metadata/Items/Gems/SupportGemBrutalityTwo"): its name and picture
+function gemOf(id) {
+  artFor('', false); // loads the data
+  const k = String(id || '').split('/').pop().toLowerCase(), g = (itemArt.gems || {})[k];
+  const name = g ? g[0] : String(id || '').split('/').pop().replace(/^(?:Unique)?(?:SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2').slice(0, 60);
+  return { name, art: g ? 'https://cdn.poe2db.tw/image/Art/2DItems/' + g[1].split('/').map(encodeURIComponent).join('/') + '.webp' : '' };
+}
+function modsOf(t) { return String(t || '').split(/\r?\n/).slice(1).map((l) => l.replace(/^\s*\d+\.?\s*/, '').trim().slice(0, 120)).filter(Boolean).slice(0, 12); }
+function readBuilds() {
+  const os = require('os');
+  const roots = [path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')];
+  const dir = roots.find((d) => fs.existsSync(path.join(d, 'BuildPlanner')) || fs.existsSync(path.join(d, 'poe2_production_Config.ini')));
+  if (!dir) return { dir: '', builds: [], active: [] };
+  const builds = [];
+  try {
+    for (const f of fs.readdirSync(path.join(dir, 'BuildPlanner'))) {
+      if (!/\.build$/i.test(f)) continue;
+      try {
+        const p = path.join(dir, 'BuildPlanner', f), st = fs.statSync(p);
+        if (st.size > 2e6) continue;
+        const j = JSON.parse(fs.readFileSync(p, 'utf8'));
+        const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => { const item = (String(x.additional_text || '').split('\n')[0] || String(x.unique_name || '')).slice(0, 80); return ({ slot: String(x.inventory_id || ''), item, art: artFor(item, !!x.unique_name), req: reqFor(item), mods: modsOf(x.additional_text), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }); });
+        const skills = (Array.isArray(j.skills) ? j.skills : []).slice(0, 40).map((x) => ({ ...gemOf(x.id), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100, supports: (Array.isArray(x.support_skills) ? x.support_skills : []).slice(0, 12).map((y) => gemOf(y.id)) }));
+        builds.push({ file: f.replace(/\.build$/i, ''), name: String(j.name || f.replace(/\.build$/i, '')).trim().slice(0, 120), author: String(j.author || '').slice(0, 60), link: /^https:\/\//.test(j.link || '') ? j.link : '', asc: String(j.ascendancy || '').slice(0, 40), passives: Array.isArray(j.passives) ? j.passives.length : 0, gear, skills, time: st.mtimeMs });
+      } catch {}
+    }
+  } catch {}
+  let active = [];
+  try {
+    const m = /^active_builds=(.*)$/m.exec(fs.readFileSync(path.join(dir, 'poe2_production_Config.ini'), 'utf8'));
+    if (m) active = JSON.parse(m[1].trim()).map((a) => ({ character: String(a.character || ''), file: decodeURIComponent(path.posix.basename(String(a.path || '').replace(/\\/g, '/'))).replace(/\.build$/i, '') })).filter((a) => a.character);
+  } catch {}
+  builds.sort((a, b) => b.time - a.time);
+  return { dir, builds, active };
+}
+ipcMain.handle('builds:get', () => { try { return readBuilds(); } catch { return { dir: '', builds: [], active: [] }; } });
 ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'), 'data'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return d; });
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });

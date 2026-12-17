@@ -4940,45 +4940,51 @@
     "tags": [],
     "tasks": [
      {
-      "id": "endgame-ancient-gateway-1",
-      "text": "Speak to {npc:Doryani}"
-     },
-     {
       "id": "endgame-ancient-gateway-2",
-      "needs": [
-       "endgame-ancient-gateway-1"
-      ],
-      "text": "Find and use the four {item:Levers}",
+      "text": "Find and pull the four {item:Levers}",
       "count": 4,
-      "near": "They are spread around the wings of the gateway"
-     },
-     {
-      "id": "endgame-ancient-gateway-3",
-      "needs": [
-       "endgame-ancient-gateway-2"
-      ],
-      "text": "Reach the central platform"
+      "near": "Each lever is on its own raised platform, spread around the wings of the gateway",
+      "img": [
+       { "file": "local-gateway-lever-1.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
+       { "file": "local-gateway-lever-2.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
+       { "file": "local-gateway-lever-3.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
+       { "file": "local-gateway-lever-4.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "endgame-ancient-gateway-4",
       "needs": [
-       "endgame-ancient-gateway-3"
+       "endgame-ancient-gateway-2"
       ],
-      "text": "Summon {npc:Doryani} and speak to him"
+      "text": "Summon {npc:Doryani} and speak to him",
+      "near": "Click the golden beam that says Summon Doryani",
+      "img": { "file": "local-gateway-summon-doryani.webp", "cap": "Click the golden beam: Summon Doryani", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "endgame-ancient-gateway-3",
+      "needs": [
+       "endgame-ancient-gateway-4"
+      ],
+      "text": "Ascend to the next level"
      },
      {
       "id": "endgame-ancient-gateway-5",
       "needs": [
-       "endgame-ancient-gateway-4"
+       "endgame-ancient-gateway-3"
       ],
-      "text": "Activate the {item:Precursor Beacon}"
+      "text": "Activate the {item:Precursor Beacon}",
+      "near": "Click the golden beam at the end of the platform",
+      "log": [{ "reached": "Atlas" }, { "who": "Tecrod", "say": "Freedom... at last!", "maybe": true }, { "who": "Doryani", "say": "An Abyssal!", "maybe": true }],
+      "img": { "file": "local-gateway-beacon.webp", "cap": "The Precursor Beacon: click the golden beam", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-ancient-gateway-6",
       "needs": [
        "endgame-ancient-gateway-5"
       ],
-      "text": "Enter {loc:Burning Monolith}"
+      "text": "Enter {loc:Burning Monolith}",
+      "near": "On the Atlas, the Burning Monolith is the burning tower with the golden beam (the quest marker)",
+      "img": { "file": "local-endgame-burning-monolith.webp", "cap": "The Burning Monolith on the Atlas", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
@@ -4991,11 +4997,14 @@
    {
     "id": "burning-monolith",
     "name": "Burning Monolith",
+    "level": "74",
     "tags": [],
     "tasks": [
      {
       "id": "endgame-burning-monolith-7",
-      "text": "Speak to {npc:Doryani}"
+      "text": "Speak to {npc:Doryani}",
+      "near": "He is marked with a golden beam",
+      "img": { "file": "local-monolith-doryani.webp", "cap": "Doryani, in the Burning Monolith", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-burning-monolith-8",
@@ -5003,7 +5012,11 @@
        "endgame-burning-monolith-7"
       ],
       "text": "Enter {loc:Western Gateway}",
-      "near": "There are two gateways, a western and an eastern one. The wiki lists the western one first"
+      "near": "On the Atlas, click it: it needs a Waystone (Tier 5) or higher. The quest says \"Reach the Gateways\". There are two gateways, a western and an eastern one; the wiki lists the western one first",
+      "img": [
+       { "file": "local-endgame-western-gateway.webp", "cap": "The Western Gateway on the Atlas: needs a Waystone (Tier 5) or higher (Legacy of the Precursors: Reach the Gateways)", "credit": "in-game screenshot" },
+       { "file": "local-endgame-western-gateway-atlas.webp", "cap": "The Western Gateway on the Atlas, with the quest marker", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": [
@@ -5098,23 +5111,37 @@
     "tags": [],
     "tasks": [
      {
+      "id": "endgame-eastern-gateway-16",
+      "text": "Ascend to the next level",
+      "img": { "file": "local-eastern-gateway-ascend.webp", "cap": "The platform where you ascend", "credit": "in-game screenshot" }
+     },
+     {
       "id": "endgame-eastern-gateway-17",
-      "text": "Use the {item:Lever} and reach the central platform"
+      "needs": ["endgame-eastern-gateway-16"],
+      "text": "Find and pull the four {item:Levers}",
+      "count": 4,
+      "img": [
+       { "file": "local-eastern-gateway-lever.webp", "cap": "A lever in the Eastern Gateway", "credit": "in-game screenshot" },
+       { "file": "local-eastern-gateway-lever-2.webp", "cap": "Another lever in the Eastern Gateway", "credit": "in-game screenshot" },
+       { "file": "local-eastern-gateway-lever-3.webp", "cap": "Another lever in the Eastern Gateway", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "endgame-eastern-gateway-18",
       "needs": [
        "endgame-eastern-gateway-17"
       ],
-      "text": "Defeat {boss:Precursor Refiner}",
-      "boss": true
+      "text": "Walk onto the newly risen platform in the center of the map and defeat {boss:Precursor Refiner}",
+      "boss": true,
+      "img": { "file": "local-eastern-gateway-refiner.webp", "cap": "The Precursor Refiner fight on the central platform", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-eastern-gateway-19",
       "needs": [
        "endgame-eastern-gateway-18"
       ],
-      "text": "Ride the elevator and activate the {item:Precursor Beacon}"
+      "text": "Ride the elevator and activate the {item:Precursor Beacon}",
+      "img": { "file": "local-eastern-gateway-beacon.webp", "cap": "The Precursor Beacon: click the golden beam", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-eastern-gateway-20",
@@ -5175,6 +5202,7 @@
    {
     "id": "burning-monolith-2",
     "name": "Burning Monolith",
+    "level": "74",
     "tags": [],
     "tasks": [
      {
