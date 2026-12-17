@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="270" viewBox="0 0 1000 270" role="img" aria-label="PoE2 Trailguide">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a10"/><stop offset=".55" stop-color="#150f09"/><stop offset="1" stop-color="#0c0805"/></linearGradient>
+  <radialGradient id="glowbg" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#7a5a2a" stop-opacity=".35"/><stop offset="1" stop-color="#7a5a2a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".55" stop-color="#c9a65a"/><stop offset="1" stop-color="#8a6b2e"/></linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdc6b2"/><stop offset=".55" stop-color="#8a8474"/><stop offset="1" stop-color="#4d493f"/></linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <symbol id="corner" viewBox="0 0 64 64"><g fill="none" stroke="#a08a52" stroke-width="1.5" stroke-linecap="round"><path d="M3 61 C3 24 24 3 61 3"/><path d="M9 50 C9 24 24 9 50 9" stroke-width="1" opacity=".75"/><path d="M3 28 C14 28 20 22 20 12 C20 7 24 4 28 3"/><path d="M14 14 c7 0 10 4 10 9 s-6 7 -9 3" stroke-width="1.2"/><circle cx="12.5" cy="12.5" r="2.4" fill="#a08a52" stroke="none"/><path d="M40 4 c3 5 7 6 12 5 c-3 4 -8 5 -12 -5z" fill="#7a6a40" stroke="none"/><path d="M4 40 c5 3 6 7 5 12 c-4 -3 -5 -8 -4 -12z" fill="#7a6a40" stroke="none"/></g></symbol>
+</defs>
+<rect width="1000" height="270" rx="14" fill="url(#bg)"/><rect width="1000" height="270" rx="14" fill="url(#glowbg)"/>
+<rect x="5.5" y="5.5" width="989" height="259" rx="10" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="8" y="8" width="984" height="254" rx="9" fill="none" stroke="#7a6840" stroke-width="1.2"/>
+<rect x="12" y="12" width="976" height="246" rx="7" fill="none" stroke="#3b2f1c" stroke-width="1"/>
+<use href="#corner" x="14" y="14" width="86" height="86"/>
+<use href="#corner" x="14" y="14" width="86" height="86" transform="translate(1000 0) scale(-1 1)"/>
+<use href="#corner" x="14" y="14" width="86" height="86" transform="translate(0 270) scale(1 -1)"/>
+<use href="#corner" x="14" y="14" width="86" height="86" transform="translate(1000 270) scale(-1 -1)"/>
+<g text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif">
+  <text x="500" y="92" font-size="58" font-weight="700" letter-spacing="7" fill="#000" opacity=".7" transform="translate(2 3)">POE2 TRAILGUIDE</text>
+  <text x="500" y="92" font-size="58" font-weight="700" letter-spacing="7" fill="url(#gold)">POE2 TRAILGUIDE</text>
+  <text x="500" y="128" font-size="15" letter-spacing="5" fill="#a39577">A COMPANION OVERLAY FOR PATH OF EXILE 2</text>
+</g>
+<g stroke="#a08a52" stroke-width="1" fill="none"><path d="M300 150 H478"/><path d="M522 150 H700"/><path d="M478 150 l5 -5 M478 150 l5 5 M522 150 l-5 -5 M522 150 l-5 5" stroke-width=".9"/></g>
+<rect x="495.5" y="145.5" width="9" height="9" transform="rotate(45 500 150)" fill="#d9c07a"/>
+<line x1="190" y1="212" x2="295" y2="212" stroke="#3fb0c8" stroke-width="1.7" /><line x1="295" y1="212" x2="400" y2="212" stroke="#3fb0c8" stroke-width="1.7" /><line x1="400" y1="212" x2="505" y2="212" stroke="#3fb0c8" stroke-width="1.7" /><line x1="505" y1="212" x2="610" y2="212" stroke="#7f97a6" stroke-width="1.7" stroke-dasharray="6 5"/><line x1="610" y1="212" x2="715" y2="212" stroke="#7f97a6" stroke-width="1.7" stroke-dasharray="6 5"/><line x1="715" y1="212" x2="820" y2="212" stroke="#7f97a6" stroke-width="1.7" stroke-dasharray="6 5"/>
+<g transform="translate(190 212) scale(1.3)">
+    
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#3fb0c8" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#1f5f78" stroke="#3fb0c8" stroke-width="1.5" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#3fb0c8" stroke-width=".7" opacity=".55"/>
+    <path d="M-5.5 0.5 L-1.8 4.3 L5.6 -4.2" fill="none" stroke="#eaf9ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+<g transform="translate(295 212) scale(1.3)">
+    
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#3fb0c8" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#1f5f78" stroke="#3fb0c8" stroke-width="1.5" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#3fb0c8" stroke-width=".7" opacity=".55"/>
+    <path d="M-5.5 0.5 L-1.8 4.3 L5.6 -4.2" fill="none" stroke="#eaf9ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+<g transform="translate(400 212) scale(1.3)">
+    
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#3fb0c8" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#1f5f78" stroke="#3fb0c8" stroke-width="1.5" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#3fb0c8" stroke-width=".7" opacity=".55"/>
+    <path d="M-5.5 0.5 L-1.8 4.3 L5.6 -4.2" fill="none" stroke="#eaf9ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+<g transform="translate(505 212) scale(1.3)">
+    <circle r="23" fill="none" stroke="rgba(150,228,245,.55)" stroke-width="2" filter="url(#glow)"/>
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#c4f4ff" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#123240" stroke="#c4f4ff" stroke-width="1.9" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#c4f4ff" stroke-width=".7" opacity=".55"/>
+    <text y="1" text-anchor="middle" dominant-baseline="central" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="700" font-size="14" fill="#fff">4</text>
+  </g>
+<g transform="translate(610 212) scale(1.3)">
+    
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#8fa6b6" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#131920" stroke="#8fa6b6" stroke-width="1.5" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#8fa6b6" stroke-width=".7" opacity=".55"/>
+    <text y="1" text-anchor="middle" dominant-baseline="central" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="700" font-size="14" fill="#dbe7ee">5</text>
+  </g>
+<g transform="translate(715 212) scale(1.3)">
+    
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#8fa6b6" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#131920" stroke="#8fa6b6" stroke-width="1.5" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#8fa6b6" stroke-width=".7" opacity=".55"/>
+    <text y="1" text-anchor="middle" dominant-baseline="central" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="700" font-size="14" fill="#dbe7ee">6</text>
+  </g>
+<g transform="translate(820 212) scale(1.3)">
+    
+    <g fill="url(#stone)" stroke="#4a4740" stroke-width=".8"><circle r="17"/><circle cx="-12" cy="-12" r="5.4"/><circle cx="12" cy="-12" r="5.4"/><circle cx="-12" cy="12" r="5.4"/><circle cx="12" cy="12" r="5.4"/></g>
+    <g fill="#8fa6b6" stroke="#0b0906" stroke-width=".6"><rect x="-2.4" y="-19.4" width="4.8" height="4.8" transform="rotate(45 0 -17)"/><rect x="-2.4" y="14.6" width="4.8" height="4.8" transform="rotate(45 0 17)"/></g>
+    <g fill="none" stroke-width=".9"><g transform="translate(.5 .7)" stroke="rgba(240,234,214,.55)"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g><g stroke="#2b2923"><circle r="15.4"/><circle cx="-12.2" cy="-12.2" r="2.9"/><circle cx="12.2" cy="-12.2" r="2.9"/><circle cx="-12.2" cy="12.2" r="2.9"/><circle cx="12.2" cy="12.2" r="2.9"/></g></g>
+    <circle r="12.8" fill="#131920" stroke="#8fa6b6" stroke-width="1.5" filter="url(#glow)"/>
+    <circle r="8.8" fill="none" stroke="#8fa6b6" stroke-width=".7" opacity=".55"/>
+    <text y="1" text-anchor="middle" dominant-baseline="central" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="700" font-size="14" fill="#dbe7ee">7</text>
+  </g>
+</svg>
