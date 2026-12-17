@@ -934,7 +934,8 @@ const Campaign = {
       const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c;
       return { x: padX + cc * colW, y: padY + r * rowH };
     });
-    let out = '';
+    // the stone of the Fantasy look's waypoint nodes (fantasy.css)
+    let out = `<defs><linearGradient id="wpStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aaa493"/><stop offset=".55" stop-color="#6c675b"/><stop offset="1" stop-color="#3f3b34"/></linearGradient></defs>`;
     for (let i = 0; i < zones.length - 1; i++) {
       const a = pos[i], b = pos[i + 1];
       const d = a.y === b.y ? `M${a.x},${a.y} L${b.x},${b.y}` : `M${a.x},${a.y} C${a.x + (a.x > W / 2 ? 46 : -46)},${a.y} ${b.x + (b.x > W / 2 ? 46 : -46)},${b.y} ${b.x},${b.y}`;
@@ -950,12 +951,19 @@ const Campaign = {
       const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', st === 'missed' ? 'passed missed' : st, z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : '', recDone ? 'recdone' : '', zs.complete ? 'complete' : ''].join(' ');
       // towns are drawn as a little house: walls with a pointed roof
       const shape = town ? `<path class="body" d="M${x - 14},${y + 14} V${y - 3} L${x},${y - 17} L${x + 14},${y - 3} V${y + 14} Z"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
+      // the filigree is etched into the stone: a groove running round the slab, small rings (with a dot) in the lobes, a fine house outline for a town;
+      // drawn twice, a dark groove and a light edge a hair below it, so it reads as carved
+      const groove = town ? `<path d="M${x - 16.4},${y + 15} V${y - 3.2} L${x},${y - 19.2} L${x + 16.4},${y - 3.2} V${y + 15} Z"/>` : `<circle cx="${x}" cy="${y}" r="15.4"/>${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => `<circle cx="${x + sx * 12.2}" cy="${y + sy * 12.2}" r="2.9"/><circle class="dot" cx="${x + sx * 12.2}" cy="${y + sy * 12.2}" r=".9"/>`).join('')}`;
+      const orn = `<g class="orn"><g class="hi" transform="translate(.5 .7)">${groove}</g><g class="lo">${groove}</g></g>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
       const lines = this.wrapName(label).map((l, n) => `<tspan x="${x}" dy="${n ? 11 : 0}">${esc(l)}</tspan>`).join('');
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
+        ${town ? `<g class="rim"><path d="M${x - 19},${y + 17} V${y - 4} L${x},${y - 22} L${x + 19},${y - 4} V${y + 17} Z"/><rect x="${x - 2.4}" y="${y - 24.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 22})"/></g>` : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/><rect x="${x - 2.4}" y="${y - 19.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 17})"/><rect x="${x - 2.4}" y="${y + 14.6}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y + 17})"/></g>`}
+        ${orn}
         ${shape}
+        ${town ? '' : `<circle class="inner" cx="${x}" cy="${y}" r="11.6"/>`}
         ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}
         ${st === 'missed' ? `<g class="miss"><circle cx="${x - 13}" cy="${y + 13}" r="6.5"/><text x="${x - 13}" y="${y + 13.5}">!</text></g>` : ''}
         ${tags.includes('waypoint') ? `<text class="wp" x="${x + 15}" y="${y - 13}">WP</text>` : ''}
@@ -1100,6 +1108,7 @@ const Campaign = {
     return a;
   },
   mapCard() {
+    if (MapRun.isFolded()) return ''; // marked done a few seconds ago: the card has folded away (the numbers stay in the line below and in History)
     const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
@@ -2500,11 +2509,15 @@ const Prices = {
 // ═════════════════════════════════════════════════════════════════════════
 // SETTINGS, HEADER
 // ═════════════════════════════════════════════════════════════════════════
+// the look: Fantasy (the Path of Exile menu style, fantasy.css) or Minimalist (the plain dark one; 'classic' was its first name)
+const applyLook = () => document.body.classList.toggle('fantasy', !['minimalist', 'classic'].includes(store.get('look', 'fantasy')));
+applyLook();
 async function initSettings() {
   S = await window.api.getSettings();
   $('#ver').textContent = 'v' + S.version;
   $('#logPath').value = S.logPath || '';
   const seeThrough = (v) => document.documentElement.style.setProperty('--alpha', v);
+  $('#look').value = ['minimalist', 'classic'].includes(store.get('look', 'fantasy')) ? 'minimalist' : 'fantasy'; $('#look').onchange = () => { store.set('look', $('#look').value); applyLook(); };
   $('#opacity').value = S.opacity || 0.94;
   seeThrough(S.opacity || 0.94);
   $('#ninjaBase').value = S.ninjaBase || '';
@@ -2893,7 +2906,7 @@ const MapRun = {
     const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(Xp.area?.id || ''))));
     const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap ? !!A : S.n > 0); // nothing to say: no line
     el.classList.toggle('hidden', !show);
-    document.body.classList.toggle('mapjoin', show); // the card or the last-map line above and this one are drawn as one box
+    document.body.classList.toggle('mapjoin', show && !this.isFolded()); // the card or the last-map line above and this one are drawn as one box (not once the card has folded away)
     if (!show) return;
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
@@ -2944,9 +2957,10 @@ const MapRun = {
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
-    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || ''));
+    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || '')) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
+    if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
     el.innerHTML = '<span class="lml">' + (over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
@@ -2962,6 +2976,19 @@ const MapRun = {
     this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
   },
   ask: false, // the Mark done button was clicked: Success / Failed is on offer
+  // 7 seconds after a map is marked done, its card slowly folds away; the numbers stay in the line below it and in History
+  folded: '', foldT: 0, folding: false,
+  key(r) { return r ? r.at + ':' + r.id : ''; },
+  isFolded() { const r = this.run; return !!r && !!r.done && !r.since && !this.ask && this.folded === this.key(r); },
+  scheduleFold() { clearTimeout(this.foldT); this.folded = ''; this.folding = false; const k = this.key(this.run); this.foldT = setTimeout(() => this.fold(k), 7000); },
+  fold(k) {
+    const r = this.run; if (!r || this.key(r) !== k || !r.done || this.ask) return;
+    const els = [$('#lastMap:not(.hidden)'), document.querySelector('#nextStep .nx.mapnow')].filter(Boolean);
+    if (els.some((e) => e.matches(':hover'))) { this.foldT = setTimeout(() => this.fold(k), 3000); return; } // not while the mouse is on it
+    if (!els.length) { this.folded = k; this.drawStats(); return; }
+    this.folding = true; els.forEach((e) => { e.style.maxHeight = e.offsetHeight + 'px'; void e.offsetHeight; e.classList.add('folding'); });
+    this.foldT = setTimeout(() => { this.folding = false; if (this.key(this.run) !== k) return; this.folded = k; this.redrawCard(); }, 1700);
+  },
   doneChip(r) { return !r?.done || this.ask ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed ▾</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success ▾</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done ▾</span>'; },
   // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel) and History
   btns(r, over) {
@@ -2983,10 +3010,10 @@ const MapRun = {
   complete(result) {
     const r = this.run; if (!r) return;
     r.result = result === 'fail' ? 'fail' : 'win'; this.ask = false;
-    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); return; } // already done: only the choice changes
+    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); return; } // already done: only the choice changes
     if (r.since) { r.spent += Math.max(0, Date.now() - r.since); r.since = 0; }
     r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
-    this.save(); this.redrawCard();
+    this.save(); this.redrawCard(); this.scheduleFold();
   },
   onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
   n: 0,
@@ -3191,6 +3218,10 @@ const CharPage = {
       const a = b.dataset.act;
       if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
+      else if (a === 'cycle') { // the next or the previous character, round and round
+        const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp), i = names.indexOf(Chars.active);
+        if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
+      }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
@@ -3321,13 +3352,14 @@ const CharPage = {
       hero = '<section class="cp-card cp-empty"><span class="cp-badge"><b>?</b></span><div><b>No character yet</b></div><div class="small">It appears here after your first level-up shows in the game log.</div></section>';
     } else {
       const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
-      hero = '<section class="cp-card cp-hero">'
+      hero = '<section class="cp-card cp-hero' + (others.length ? ' has-sw' : '') + '"><div class="cp-main">'
         + '<div class="cp-top"><span class="cp-badge">' + this.badge(c.cls, name) + '</span>'
         + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
-        + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '')
-        + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch to</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + '">' + esc(n) + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
+        + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '') + '</div>'
+        // the other characters sit in a column on the right (about a third of the card): a medallion with the class symbol each, and arrows to cycle through all of them
+        + (others.length ? '<div class="cp-chars"><div class="cp-lbl"><span><span aria-hidden="true">⇄</span> Switch character</span><span class="cp-cyc"><button data-act="cycle" data-dir="-1" title="Previous character" aria-label="Previous character">‹</button><button data-act="cycle" data-dir="1" title="Next character" aria-label="Next character">›</button></span></div><div class="cp-medals">' + others.map((n) => { const o = Chars.list[n]; return '<button class="cp-medal" data-act="switch" data-name="' + esc(n) + '" title="' + esc(n) + (o.level ? ' · Lv ' + o.level : '') + (o.cls ? ' · ' + esc(o.cls) : '') + ' (click to switch)"><span class="mb">' + this.badge(o.cls, n) + '</span><b>' + esc(n) + '</b><small>' + (o.level ? 'Lv ' + o.level : '') + '</small></button>'; }).join('') + '</div></div>': '')
         + '</section>';
     }
 

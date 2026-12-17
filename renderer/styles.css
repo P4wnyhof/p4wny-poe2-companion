@@ -49,7 +49,7 @@ section input { margin: 4px 0; }
 #tabs button { flex: 1 1 auto; min-width: 0; padding-left: 3px; padding-right: 3px; border-radius: 6px 6px 0 0; border-bottom: none; background: transparent; color: var(--text); font-weight: 600; }
 #tabs button.on { background: var(--panel); color: var(--gold2); border-color: var(--line); }
 @media (max-width: 380px) { #tabs { gap: 1px; padding-left: 4px; padding-right: 4px; } #tabs button { font-size: 11.5px; padding-left: 1px; padding-right: 1px; } }
-main { flex: 1; overflow-y: auto; padding: 8px 10px; background: rgb(46 39 31 / calc(var(--alpha) * .45)); margin: 0 8px 8px; border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; user-select: text; }
+main { flex: 1; overflow-y: auto; padding: 8px 10px; background: rgb(46 39 31 / calc(var(--alpha) * .45)); margin: 0 8px 8px; border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; user-select: none; }
 main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 .tab { display: none; } .tab.on { display: block; }
 
@@ -96,6 +96,7 @@ body.compact #actEmpty { display: none; }
 #map .edge { stroke: #6b5530; stroke-width: 2.2; fill: none; stroke-dasharray: 5 4; }
 #map .edge.passed { stroke: #8a7447; stroke-dasharray: none; }
 #map .node { cursor: pointer; }
+#map .rim, #map .inner, #map .halo, #map .orn { display: none; pointer-events: none; } /* the Fantasy look draws these (fantasy.css) */
 #map .node circle.body, #map .node path.body { fill: #2b2318; stroke: #7d6537; stroke-width: 2; stroke-linejoin: round; }
 /* towns are told apart by their house shape only; they use the same colours as every other zone */
 #map .star { fill: var(--gold2); pointer-events: none; filter: drop-shadow(0 0 3px rgba(243,207,122,.7)); }
@@ -768,7 +769,7 @@ body.compact #lvTip { top: 30px; padding: 4px 9px; line-height: 1.25; }
 #rxTip::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; } /* so the pointer can cross from the button to the tooltip (it must not cover the button itself) */
 #btnRx:not(.hidden):hover + #rxTip, #btnRx:not(.hidden):focus-visible + #rxTip, #btnRx:not(.hidden) + #rxTip:hover { display: block; }
 #rxTip b { font-size: 13px; }
-#rxTip code { display: block; margin: 6px 0; padding: 6px 8px; background: color-mix(in srgb, #0d0b08 var(--solid), transparent); border: 1px solid var(--line); border-radius: 5px; color: #f1e6c8; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#rxTip code { display: block; margin: 6px 0; padding: 6px 8px; background: color-mix(in srgb, #0d0b08 var(--solid), transparent); border: 1px solid var(--line); border-radius: 5px; color: #f1e6c8; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; user-select: none; }
 #rxTip p { margin: 3px 0 6px; color: var(--muted); }
 #rxTip .rxgo { width: 100%; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); background: color-mix(in srgb, #2f2312 var(--solid), transparent); border: 1px solid var(--gold2); border-radius: 6px; cursor: pointer; }
 #rxTip .rxgo:hover { background: color-mix(in srgb, #46331a var(--solid), transparent); border-color: var(--gold); color: #ffe7a6; }
@@ -829,11 +830,22 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character .cp-next > svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--gold2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #character .cp-next small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .09em; color: var(--gold); }
 #character .cp-next p { margin: 1px 0 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
-#character .cp-chars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-#character .cp-lbl { font-size: 11px; color: var(--muted); margin-right: 2px; }
-#character .cp-chip { padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); background: rgb(0 0 0 / .2); font-size: 12px; }
-#character .cp-chip small { color: var(--muted); margin-left: 4px; }
-#character .cp-chip:hover { border-color: var(--gold); }
+/* the other characters: a column on the right, about a third of the card, one button each (it scrolls when there are many) */
+#character .cp-hero.has-sw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, 36%); gap: 12px; }
+#character .cp-main { min-width: 0; }
+#character .cp-chars { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-height: 176px; overflow-y: auto; overflow-x: hidden; padding-left: 10px; border-left: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: #6e5a32 transparent; }
+#character .cp-lbl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
+#character .cp-cyc { display: inline-flex; gap: 4px; } #character .cp-cyc button { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--gold); background: color-mix(in srgb, #2a2012 var(--solid), transparent); color: var(--gold2); font-size: 15px; line-height: 1; cursor: pointer; } #character .cp-cyc button:hover { border-color: var(--gold2); background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
+/* one medallion per other character: the class symbol in fine gold line art inside a hairline double ring with two small diamonds, like the corners of the window frame */
+#character .cp-medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 12px 4px; padding: 6px 0 2px; }
+#character .cp-medal { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 0 0 2px; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
+#character .cp-medal .mb { position: relative; display: grid; place-items: center; width: 40px; height: 40px; margin: 3px 0 5px; border-radius: 50%; border: 1px solid #a08a52; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, #2c2113 var(--solid), transparent), color-mix(in srgb, #120d07 var(--solid), transparent)); box-shadow: 0 0 0 3px transparent, 0 0 0 4px rgb(160 138 82 / .6); color: var(--gold2); transition: box-shadow .15s, border-color .15s; }
+#character .cp-medal .mb::before, #character .cp-medal .mb::after { content: ""; position: absolute; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; background: #a08a52; transform: rotate(45deg); }
+#character .cp-medal .mb::before { top: -7.5px; } #character .cp-medal .mb::after { bottom: -7.5px; }
+#character .cp-medal .mb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; } #character .cp-medal .mb b { font: 600 16px Georgia, serif; }
+#character .cp-medal > b { max-width: 100%; font-size: 11.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#character .cp-medal small { font-size: 10.5px; color: var(--muted); }
+#character .cp-medal:hover .mb { border-color: var(--gold2); box-shadow: 0 0 0 3px transparent, 0 0 0 4px rgb(243 207 122 / .85), 0 0 12px rgb(243 207 122 / .35); } #character .cp-medal:hover .mb::before, #character .cp-medal:hover .mb::after { background: var(--gold2); } #character .cp-medal:hover > b { color: var(--gold2); }
 /* the build */
 #character .cp-bhead { display: flex; align-items: flex-start; gap: 8px; }
 #character .cp-bmain { flex: 1; min-width: 0; }
@@ -1029,3 +1041,6 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 #ptable thead th { padding: 2px 4px; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; text-align: left; cursor: default; } #ptable thead th:nth-child(3) { text-align: center; } #ptable thead th:nth-child(n+4) { text-align: right; }
 #ptable .rowchart .rd { fill: var(--muted); font-size: 9px; } #ptable td.ch small { font-size: 9px; white-space: nowrap; }
 #ptable td.ch { width: 56px; }
+
+/* a map marked done: after a few seconds its card slowly folds away */
+#lastMap.folding, #nextStep .nx.mapnow.folding { max-height: 0 !important; opacity: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0; overflow: hidden; transition: max-height 1.6s ease, opacity 1.2s ease, padding 1.6s ease, margin 1.6s ease, border-width 1.6s ease; }

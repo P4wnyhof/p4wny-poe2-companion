@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: p4icon: p4data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>PoE2 Trailguide</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fantasy.css">
 </head>
 <body>
 <div id="bubble" class="mini" title="Click to open · drag to move · right-click to pin"><img src="icon.svg" alt="PoE2 Trailguide" draggable="false"><b class="pin">📌</b></div>
@@ -206,7 +207,8 @@
         <div class="row"><button id="logAuto">Auto-detect</button><button id="logPick">Browse…</button><button id="logApply" class="primary">Use</button></div>
       </details>
       <details class="checkcard foldcard" id="setOverlay">
-        <summary><span class="hd"><b>Overlay</b><small>How see-through the overlay is</small></span></summary>
+        <summary><span class="hd"><b>Overlay</b><small>The look, and how see-through the overlay is</small></span></summary>
+        <label class="row">Look <select id="look"><option value="fantasy">Fantasy</option><option value="minimalist">Minimalist</option></select></label>
         <label class="row">Background opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
         <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
       </details>
@@ -293,6 +295,7 @@
   <div id="toast" class="hidden"></div>
   <div id="stepCard" class="hidden" role="tooltip"></div>
   <div id="lightbox" class="hidden"><img alt=""><div class="cap"></div></div>
+  <div id="frameFx"></div>
 </div>
 <script src="app.js"></script>
 </body>
