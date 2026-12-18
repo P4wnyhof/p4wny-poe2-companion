@@ -14,7 +14,7 @@
 
 <br>
 
-**PoE2 Trailguide** sits on top of Path of Exile 2 and tells you where to go and what to do next. It reads the game's own log file, so it knows which zone you are in, ticks off what you have done, and walks you through every act, and then through your maps in the endgame. Prices, a vendor search builder and a speedrun timer are one click away.
+**PoE2 Trailguide** sits on top of Path of Exile 2 and tells you where to go and what to do next. It reads the game's own log file, so it knows which zone you are in, ticks off what you have done, and walks you through every act, and then through your maps in the endgame. Market prices, a vendor search builder and a speedrun timer are one click away.
 
 It is not a bot and it never touches the game. It only reads `Client.txt` and public web data.
 
@@ -98,9 +98,9 @@ Once the campaign is done, the overlay follows your **maps**. It times each one 
 
 <br clear="right">
 
-### Prices that make sense
+### A market that makes sense
 
-<img align="left" src="docs/screenshots/prices.webp" width="300" alt="The prices tab with small charts in every row">
+<img align="left" src="docs/screenshots/prices.webp" width="300" alt="The Market tab with small charts in every row">
 
 Live data from [poe.ninja](https://poe.ninja), with a chart in every row, the period written out, and the list ordered from the biggest gain to the biggest fall.
 

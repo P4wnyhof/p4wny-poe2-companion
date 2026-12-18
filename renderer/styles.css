@@ -457,7 +457,10 @@ body.ct main, body.ct #tabs { opacity: .92; }
 body.compact :is(#charBar, #tabs, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #routeBox, #logState) { display: none !important; }
 body.compact #tab-campaign { display: flex; flex-direction: column; }
 body.compact .split { display: block; }
-body.compact main { flex: none; margin: 6px 8px 8px; padding: 6px 10px 8px; border-top: 1px solid var(--line); border-radius: 8px; }
+body.compact main { flex: none; margin: 1px 0 0; padding: 4px 4px 4px; border-top: 1px solid var(--line); border-left: 0; border-right: 0; border-radius: 0; } /* the small window has no room to spare: just a thin edge on the sides and the bottom */
+body.compact .nowbar { padding: 0 7px; } /* so the zone name lines up with the text inside the cards (their border and padding) */
+body.compact #bar { padding-top: 2px; padding-bottom: 2px; } /* a slimmer top bar */
+body.compact #bar :is(#lvPill, #xpPill, #buffPill, #btnRx, .ctrl button:not(.upd)) { height: 20px; }
 body.compact .nowbar { margin: 0; }
 body:not(.compact) #compactTimer { display: none; }
 #compactTimer { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -793,6 +796,41 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .alert .alok { color: #7fd07f; }
 .alert .alb { display: flex; gap: 4px; } .alert .alb button { padding: 3px 8px; }
 .alempty { padding: 14px 4px; }
+/* 📋 Saved items: pasted item text, drawn like the game's tooltip */
+#psaved #svq { width: 100%; box-sizing: border-box; margin: 4px 0; }
+#psaved .svf { margin: 4px 0 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, #1e1912 var(--solid), transparent); }
+#psaved .svf .row { margin: 4px 0; } #psaved .svf .row input { flex: 1; min-width: 0; } #psaved .svf .row input[type=number]:not(#sfp) { flex: 0 0 90px; }
+#psaved .svf input, #psaved .svf select, .sv .svprice input, .sv .svprice select { padding: 4px 8px; font: inherit; font-size: 12px; color: var(--text); background: color-mix(in srgb, #14110c var(--solid), transparent); border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; }
+.svprice { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .svprice label { font-size: 12px; color: var(--muted); white-space: nowrap; } #psaved .svprice input, .sv .svprice input { flex: 0 0 110px; width: 110px; } #psaved .svprice select, .sv .svprice select { flex: 1; min-width: 0; width: auto; }
+#psaved #sfr { flex: 0 0 110px; width: 110px; }
+#svtotal { margin: 6px 0 2px; color: #7fd07f; }
+#pview button { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.svta { position: relative; }
+.sv .svpic { width: 36px; height: 36px; flex: none; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+.sv-card .svbig { display: block; margin: 2px auto 6px; max-width: 110px; max-height: 110px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
+#sfsug { color-scheme: dark; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; max-height: 190px; overflow-y: auto; margin-top: -2px; background: #17130d; border: 1px solid var(--gold2); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
+#sfsug div { padding: 4px 8px; font-size: 12.5px; cursor: pointer; color: #8f9bff; } #sfsug div:hover, #sfsug div.on { background: #2e2616; color: #c8d0ff; }
+
+#psaved textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 40px; margin: 4px 0; padding: 6px 8px; font: inherit; font-size: 12.5px; color: var(--text); background: color-mix(in srgb, #14110c var(--solid), transparent); border: 1px solid var(--gold2); border-radius: 6px; }
+#psaved textarea::placeholder { color: var(--muted); }
+#psaved .row { margin: 4px 0; } #psaved #svq { flex: 1; min-width: 0; }
+.sv { margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, #1e1912 var(--solid), transparent); --rar: #c8c8c8; }
+.sv.r-magic { --rar: #8888ff; } .sv.r-rare { --rar: #ffff77; } .sv.r-unique { --rar: #d98a3c; } .sv.r-currency { --rar: #aa9e82; } .sv.r-gem { --rar: #1ba29b; }
+.sv summary { display: flex; align-items: center; gap: 4px; padding: 5px 8px; cursor: pointer; list-style: none; border-left: 3px solid var(--rar); border-radius: 8px; }
+.sv summary::-webkit-details-marker { display: none; }
+.sv .svn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sv .svn b { color: var(--rar); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv .svn small { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv .svn .svnote { color: #7fd07f; }
+.sv summary button { padding: 1px 6px; background: none; border-color: transparent; color: var(--muted); } .sv summary button:hover { color: var(--text); border-color: #6b5530; }
+.sv .svfav.on { color: var(--gold2); }
+.sv .svb { padding: 0 8px 8px; }
+.sv-card { padding: 6px 4px; text-align: center; font-size: 12.5px; line-height: 1.45; background: rgba(0, 0, 0, .3); border: 1px solid #3a3226; border-radius: 6px; }
+.si-sec + .si-sec { margin-top: 5px; padding-top: 5px; border-top: 1px solid #3a3226; }
+.si-p { color: #8c8c8c; } .si-p b { color: #d8d8e8; font-weight: 600; }
+.si-m { color: #8888ff; } .si-m.implicit, .si-m.enchant { color: #b1b1ff; } .si-m.rune { color: #c9a35a; } .si-m.desecrated { color: #9ee08a; } .si-m.fractured { color: #d6c68a; }
+.si-bad { color: #d20000; } .si-flav { color: #af6025; font-style: italic; }
+.sv .svnoteIn { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 4px 8px; font: inherit; font-size: 12px; color: var(--text); background: color-mix(in srgb, #14110c var(--solid), transparent); border: 1px solid var(--line); border-radius: 6px; }
 .alsnd { display: flex; align-items: center; gap: 4px; margin-left: 8px; } .alsnd input { margin: 0; } #alMin { flex: none; width: auto; }
 .res { white-space: nowrap; margin-right: 8px; }
 .res .resi { width: 17px; height: 17px; vertical-align: -4px; margin-right: 4px; }
@@ -1044,3 +1082,131 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 
 /* a map marked done: after a few seconds its card slowly folds away */
 #lastMap.folding, #nextStep .nx.mapnow.folding { max-height: 0 !important; opacity: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0; overflow: hidden; transition: max-height 1.6s ease, opacity 1.2s ease, padding 1.6s ease, margin 1.6s ease, border-width 1.6s ease; }
+
+/* Tools: the start page with cards, and the little switch (Overview / Regex / Timer) on each of its three pages */
+.toolsnav { margin-bottom: 10px; } .toolsnav button { padding: 3px 6px; font-size: 12px; }
+.tgroup { margin: 10px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); } .toolsnav + .tgroup { margin-top: 2px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tcard { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; text-align: left; border-radius: 8px; border: 1px solid var(--line); background: color-mix(in srgb, #2b2318 var(--solid), transparent); color: var(--text); cursor: pointer; }
+.tcard:hover { border-color: var(--gold2); background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
+.tcard .tc-i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--gold); background: color-mix(in srgb, #2b2318 var(--solid), transparent); color: var(--gold2); font: 800 13px "Segoe UI", sans-serif; }
+.tcard .tc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; } .tcard .tc-t b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tcard .tc-t small { font-size: 11px; color: var(--muted); }
+.tcard .tc-go { flex: none; color: var(--gold2); font-size: 15px; }
+
+/* a build file is being dragged over the Character page */
+#character.dropping { outline: 2px dashed var(--gold2); outline-offset: -6px; }
+#character.dropping::after { content: 'Drop the build file to import it'; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border: 1px solid var(--gold); border-radius: 6px; background: var(--solid-bg, #15120e); color: var(--gold2); font-weight: 600; pointer-events: none; z-index: 50; }
+
+/* the Build card: a clear Import button, and an empty state that says what to do */
+#character .cp-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; font-size: 12px; }
+#character .cp-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#character .cp-btn.main { padding: 9px 16px; font-size: 13px; font-weight: 600; border-color: var(--gold); color: var(--gold2); }
+#character .cp-imp { position: relative; display: flex; flex-direction: column; gap: 9px; padding: 14px 14px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+#character .cp-it { font-size: 14px; padding-right: 22px; }
+#character .cp-x { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; line-height: 1; font-size: 12px; }
+#character .cp-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; flex-direction: column; gap: 8px; }
+#character .cp-steps li { counter-increment: st; display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.4; }
+#character .cp-steps li::before { content: counter(st); flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold2); font-size: 11px; font-weight: 600; }
+#character .cp-steps li > span { flex: 1; min-width: 0; }
+#character .cp-wait { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted, #9c9482); padding: 4px 0; }
+#character .cp-wait i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold2); animation: cpwait 1.4s ease-in-out infinite; }
+@keyframes cpwait { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+#character .cp-alt { font-size: 11.5px; color: var(--muted, #9c9482); }
+#character .cp-alt .cp-link { font-size: 11.5px; display: inline; }
+#character .cp-imp .cp-found { margin: 0; }
+#character .cp-or { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 11px; color: var(--muted, #9c9482); }
+#character .cp-or::before, #character .cp-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* build files found in Downloads */
+#character .cp-found { margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--gold); border-radius: 8px; }
+#character .cp-fl { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold2); margin-bottom: 6px; }
+#character .cp-frow { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+#character .cp-frow > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#character .cp-frow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+#character .cp-frow small { font-size: 11px; opacity: .7; }
+#character .cp-frow .cp-btn.main { padding: 6px 14px; font-size: 12px; }
+
+/* ── juice: a step that turns done gets a short flourish (see Juice in app.js) ─────────────────────────────── */
+/* the circle flips over from its number to a tick (edge-on in the middle, where the two faces swap), with a ring that spreads */
+#route li.just { animation: tkRow 1.2s ease var(--d, 0s) both; }
+@keyframes tkRow { 0% { background-color: rgba(108, 191, 106, .32); transform: translateX(3px); } 30% { transform: translateX(0); } 100% { background-color: transparent; } }
+#route li.just::before { animation: tkFlip .8s cubic-bezier(.3, 1.35, .5, 1) var(--d, 0s) both; }
+@keyframes tkFlip {
+  0%   { transform: perspective(80px) rotateY(0) scale(1); content: counter(t); background: #1e1912; border-color: #6b5530; color: var(--gold2); box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); }
+  38%  { transform: perspective(80px) rotateY(90deg) scale(1.3); content: counter(t); background: #1e1912; border-color: #6b5530; color: var(--gold2); }
+  39%  { transform: perspective(80px) rotateY(-90deg) scale(1.3); content: "✓"; background: #3f7a3b; border-color: #9af09a; color: #f0fff0; }
+  68%  { transform: perspective(80px) rotateY(0) scale(1.22); content: "✓"; background: #3f7a3b; border-color: #9af09a; color: #f0fff0; box-shadow: 0 0 0 0 rgba(139, 224, 138, .75); }
+  100% { transform: perspective(80px) rotateY(0) scale(1); content: "✓"; background: #29402a; border-color: #4e7a4c; color: var(--green); box-shadow: 0 0 0 11px rgba(139, 224, 138, 0); }
+}
+/* six sparks fly out from the circle */
+.tkburst { position: absolute; left: 15px; top: 18px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.tkburst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold2); opacity: 0; animation: tkDot .62s ease-out calc(var(--d, 0s) + .3s) both; box-shadow: 0 0 5px currentColor; color: var(--gold2); }
+.tkburst i:nth-child(even) { background: #9af09a; color: #9af09a; }
+@keyframes tkDot { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(27px) scale(.25); } }
+/* the permanent-buff lists: the tick pops */
+.blist li.just::before { animation: tkPop .6s cubic-bezier(.3, 1.6, .5, 1) var(--d, 0s) both; }
+@keyframes tkPop { 0% { transform: scale(.4) rotate(-40deg); box-shadow: 0 0 0 0 rgba(139, 224, 138, .7); } 55% { transform: scale(1.35) rotate(6deg); } 100% { transform: scale(1) rotate(0); box-shadow: 0 0 0 10px rgba(139, 224, 138, 0); } }
+.blist li.just { animation: tkRow 1.2s ease var(--d, 0s) both; }
+/* a map node that is finished: it pops, flashes, and a ring leaves it */
+#map .node.just .body, #map .node.just .inner, #map .node.just .num { transform-box: fill-box; transform-origin: center; animation: tkNode .85s cubic-bezier(.3, 1.5, .5, 1) var(--d, 0s) both; }
+@keyframes tkNode { 0% { transform: scale(.72); filter: brightness(2.4); } 55% { transform: scale(1.22); filter: brightness(1.5); } 100% { transform: scale(1); filter: brightness(1); } }
+#map .tkring { fill: none; stroke: #9af09a; pointer-events: none; animation: tkRing .9s ease-out calc(var(--d, 0s) + .12s) both; }
+@keyframes tkRing { 0% { r: 14px; opacity: .95; stroke-width: 3px; } 100% { r: 36px; opacity: 0; stroke-width: .5px; } }
+/* the step card at the top (what compact mode shows): it slides up with a green glow, a tick badge pops on it, sparks leave it */
+#nextStep .nx.nxjust { position: relative; animation: tkCard 1.1s ease both; }
+@keyframes tkCard {
+  0%   { transform: translateY(8px) scale(.97); opacity: .35; box-shadow: 0 0 0 0 rgba(139, 224, 138, .65), inset 0 0 20px rgba(139, 224, 138, .5); }
+  35%  { transform: none; opacity: 1; }
+  100% { box-shadow: 0 0 0 9px rgba(139, 224, 138, 0), inset 0 0 0 rgba(139, 224, 138, 0); }
+}
+.tkchk { position: absolute; right: 8px; top: 50%; width: 22px; height: 22px; margin-top: -11px; display: grid; place-items: center; border-radius: 50%; background: #3f7a3b; border: 1px solid #9af09a; color: #f0fff0; font-size: 13px; font-weight: 700; pointer-events: none; z-index: 3; animation: tkChk 1.05s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes tkChk { 0% { transform: scale(.2) rotate(-90deg); opacity: 0; } 25% { transform: scale(1.3) rotate(0); opacity: 1; } 42% { transform: scale(1); } 78% { opacity: 1; } 100% { transform: translateY(-5px) scale(1); opacity: 0; } }
+#nextStep .nx > .tkburst { left: auto; right: 19px; top: 50%; }
+/* the count */
+#routeN.bump { display: inline-block; animation: tkBump .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tkBump { 0% { transform: scale(1); } 40% { transform: scale(1.35); color: var(--gold2); } 100% { transform: scale(1); } }
+/* every step of the zone done: the whole list glows once */
+#routeBox.celebrate { animation: tkCele 1.6s ease; }
+@keyframes tkCele { 0% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } 25% { box-shadow: 0 0 22px 3px rgba(139, 224, 138, .55); } 100% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } }
+@media (prefers-reduced-motion: reduce) { #route li.just, #route li.just::before, .blist li.just, .blist li.just::before, #map .node.just *, .tkburst, #map .tkring, #routeN.bump, #routeBox.celebrate, #nextStep .nx.nxjust, .tkchk { animation: none !important; } }
+
+/* ── favorite maps: the ☆ on the map card / the last-map line / the lists, the gold look of a map you like, and the flourish when you pick one ── */
+.mhbtn.mfav { position: relative; margin-left: 0; padding: 0 5px; font-size: 14px; line-height: 1.25; color: var(--muted); flex: none; }
+.mhbtn.mfav.on { color: #ffd966; border-color: var(--gold); text-shadow: 0 0 7px rgba(255, 200, 80, .75); }
+.lml.favl, #nextStep .nx.mapnow .lml.favl, #lastMap .lml.favl { color: #ffd966; text-shadow: 0 0 6px rgba(255, 200, 80, .55); }
+.mfavlbl { color: #ffd966; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 0 6px rgba(255, 200, 80, .55); }
+#nextStep .nx.mapnow.fav, #lastMap.fav { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(243, 207, 122, .22), inset 0 0 16px rgba(243, 207, 122, .1); }
+.mfavx, .mhbtn.mfav { font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+.mfavx { font-style: normal; cursor: pointer; margin-right: 5px; color: var(--muted); display: inline-block; }
+.mfavx:hover { color: #ffd966; } .mfavx.on { color: #ffd966; text-shadow: 0 0 6px rgba(255, 200, 80, .6); }
+.mfav.fxon, .mfavx.fxon { animation: favStar .95s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes favStar { 0% { transform: scale(.3) rotate(-220deg); } 50% { transform: scale(1.5) rotate(14deg); text-shadow: 0 0 16px #ffd966, 0 0 4px #fff; } 100% { transform: scale(1) rotate(0); } }
+.favburst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.favburst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #ffd966; box-shadow: 0 0 6px #ffd966; opacity: 0; animation: favDot .75s ease-out .12s both; }
+.favburst i:nth-child(even) { background: #fff3c4; width: 4px; height: 4px; }
+@keyframes favDot { 0% { opacity: 1; transform: rotate(var(--a)) translateX(6px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(30px) scale(.2); } }
+#nextStep .nx.mapnow, #lastMap { position: relative; overflow: hidden; }
+#nextStep .nx.mapnow.fxshine, #lastMap.fxshine { animation: favGlow 1.3s ease; }
+#nextStep .nx.mapnow.fxshine::after, #lastMap.fxshine::after { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 38%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 233, 160, .6), transparent); transform: skewX(-20deg); animation: favShine 1s ease-out .05s both; }
+@keyframes favShine { from { left: -45%; } to { left: 120%; } }
+@keyframes favGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0); } 30% { box-shadow: 0 0 18px 3px rgba(255, 217, 102, .6); border-color: #ffd966; } 100% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0); } }
+@media (prefers-reduced-motion: reduce) { .mfav.fxon, .mfavx.fxon, .favburst i, #nextStep .nx.mapnow.fxshine, #lastMap.fxshine, #nextStep .nx.mapnow.fxshine::after, #lastMap.fxshine::after { animation: none !important; } }
+
+/* compact: less padding inside the cards */
+body.compact #nextStep :is(.nx, .nx.mapnow), body.compact :is(#lastMap, #mapStats) { padding-left: 6px; padding-right: 6px; }
+body.compact #compactTimer { padding-left: 7px; padding-right: 7px; }
+.mfavx:not(.on), .mhbtn.mfav:not(.on) { opacity: .55; } .mfavx:not(.on):hover, .mhbtn.mfav:not(.on):hover { opacity: 1; }
+
+/* ── marking a map done: a banner across the card, confetti for a success, a quiet red shake for a failure ── */
+#nextStep .nx.mapnow.fxwin, #lastMap.fxwin { animation: doneWin 1.6s ease; }
+@keyframes doneWin { 0% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } 20% { box-shadow: 0 0 22px 4px rgba(139, 224, 138, .7); border-color: #9af09a; background-color: rgba(60, 120, 56, .45); } 100% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } }
+#nextStep .nx.mapnow.fxfail, #lastMap.fxfail { animation: doneFail .9s ease; }
+@keyframes doneFail { 0%, 100% { transform: none; } 15% { transform: translateX(-5px); } 30% { transform: translateX(5px); } 45% { transform: translateX(-3px); } 60% { transform: translateX(3px); } 0% { box-shadow: 0 0 0 0 rgba(224, 96, 80, 0); } 25% { box-shadow: 0 0 16px 2px rgba(224, 96, 80, .55); border-color: #e06050; } 100% { box-shadow: 0 0 0 0 rgba(224, 96, 80, 0); } }
+.mbanner { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 0 8px; text-align: center; font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #c8f7c0; background: linear-gradient(90deg, rgba(24, 58, 26, .94), rgba(36, 80, 38, .94), rgba(24, 58, 26, .94)); text-shadow: 0 0 10px rgba(154, 240, 154, .8); pointer-events: none; animation: bannerIn 2.2s ease both; }
+.mbanner.gold { color: #ffe9a0; background: linear-gradient(90deg, rgba(70, 48, 12, .95), rgba(110, 78, 20, .95), rgba(70, 48, 12, .95)); text-shadow: 0 0 10px rgba(255, 217, 102, .9); }
+.mbanner.bad { color: #ffc4b8; background: linear-gradient(90deg, rgba(64, 22, 18, .94), rgba(90, 30, 24, .94), rgba(64, 22, 18, .94)); text-shadow: none; font-weight: 600; }
+@keyframes bannerIn { 0% { opacity: 0; transform: scale(.7); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; } }
+.mconf { position: absolute; left: 50%; top: 55%; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.mconf i { position: absolute; left: 0; top: 0; width: var(--s); height: calc(var(--s) * 1.6); background: var(--c); border-radius: 1px; opacity: 0; animation: confBurst 1.25s cubic-bezier(.15, .7, .3, 1) var(--t) both; }
+@keyframes confBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(540deg) translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { #nextStep .nx.mapnow.fxwin, #lastMap.fxwin, #nextStep .nx.mapnow.fxfail, #lastMap.fxfail, .mbanner, .mconf i { animation: none !important; } .mbanner, .mconf { display: none; } }

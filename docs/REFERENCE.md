@@ -91,10 +91,10 @@ A short warning pops up when you walk into an area that costs XP. You can type o
 ## Regex tab
 Pick options; the string updates live. **Act presets** replace the current button selection (click the active one again to clear it); the buttons a preset uses glow gold, and you can add or remove single buttons afterwards. Press **Copy**, then paste into the vendor, stash or relic search box. PoE2 allows 250 characters.
 
-## Economy tracker (Ctrl+Shift+E, or ⤢ Full in the Prices tab)
+## Economy tracker (Ctrl+Shift+E, or ⤢ Full in the Market tab)
 A full-size window styled like poe.ninja. It has a category sidebar (all currency-exchange categories and unique items), a sortable table (value, 7-day chart and change, trade volume, most-traded-against currency), a **Show in** unit picker (Divine/Exalted/Chaos), a detail panel with a bigger chart and conversions, a ★ watchlist and 📌 keep-on-top. It refreshes every 15 minutes.
 
-## Prices tab
+## Market tab
 Live data from poe.ninja, cached for 10 minutes. There are three views:
 - **List**: prices with 7-day trend lines. Click two rows to compare them (e.g. "1 Divine = 312 Exalted"). **⇄** switches the price unit.
 - **Heatmap**: one tile per item, coloured by 7-day change and sized by trade volume.

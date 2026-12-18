@@ -145,7 +145,7 @@ const PC = {
     const r = await window.api.alertAdd({ name: this.item.name || this.item.base || 'Item', icon, query: q, league: this.last?.league || '', max: parseFloat($('#alMax').value) || 0, option: $('#alCur').value });
     $('#alGo').disabled = false;
     if (!r.ok) return set(r.error, true);
-    set('Alert started — you will get a notification when a new one is listed. Manage alerts in the app: Prices → Alerts.');
+    set('Alert started — you will get a notification when a new one is listed. Manage alerts in the app: Market → Alerts.');
   },
 
   // A search when an item arrives starts a moment later, so checking several items quickly sends one search, for the last.

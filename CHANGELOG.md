@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.16.32
+
+### Mapping
+- **Favorite maps.** The map card (the small one in compact mode, and the same one in the full window) and the "Current / Last" line now start with a ★ button. Press it to mark the kind of map you are in as one you like. A favorite shows up as a gold card that says **Favorite** instead of "Current", and when you walk into a favorite map later, the card shines once as you arrive. Pressing the star plays a short flourish: the star spins in and throws gold sparks, and a shine sweeps across the card. The Mapping tab has the stars too, in both the Maps list and By map, and favorites come first in By map. They are saved per kind of map (the same one By map groups by). The flourish is off when Windows is set to reduce motion.
+
+- **Finishing a map feels like something.** When you press **Success**, a banner sweeps across the map card ("✓ Map complete · 1:41") with a burst of confetti and a green glow. A run with no deaths says **Flawless**, and beating your best time in that map says **★ New best time** in gold, with more confetti. **Failed** gets a short red shake and a quiet "✗ Map failed" banner, with no confetti. It plays on the card in the compact window and in the full one, and it is off when Windows is set to reduce motion.
+
+### Compact mode
+- **A tighter small window.** The side margin and padding are mostly gone: the step and map cards, the Today / statistics lines and the timer use nearly the whole width, with just a thin 4 px edge on the left, right and bottom. The top bar is about 9 px slimmer (slimmer buttons and less space above and below them), so the window needs less height. The buttons in the top bar sit in the middle of it (the same space above and below), the zone name lines up with the text inside the cards, and the map statistics box no longer has a second outline inside it (in the Fantasy look).
+
+## 0.16.31
+
+### Market
+- **A place to keep items you want to remember: Market → ★ Favorites.** In the game, point at an item and press Ctrl+C, then paste it into the box (or press "Paste from clipboard"). It is kept and drawn the way the game shows it: the name in its rarity colour, the properties, requirements and mods. It works for rare items too, which poe.ninja does not price. Each one has a **Sold for** price (Divine, Exalted, Chaos or Mirror), a note, a star that pins it to the top, and an ✕ to remove it; the page adds up what you have sold so far. **✍ Build one by hand** is for things you can no longer copy, like an item that already sold: choose the rarity, name, what it is, item level, mods and price. The name and "what it is" boxes suggest as you type, from every base item (Rattling Sceptre…) and unique the app knows, plus what poe.ninja prices; picking a unique sets the rarity. The mods box suggests too: type a few words ("max mana"), pick a line (arrow keys and Enter, or a click), and it fills in the mod with the number selected so you can type it; Tab jumps to the next number. If you type the number first ("122 max mana"), it is filled in for you. It covers "Grants Skill: Level # …" lines too, and forgives a typo in a long word. Every item shows its picture (a unique by its name, anything else by what it is) when the app knows it, and has a **✎** to change it: the form opens with the item filled in, for pasted items too. The game does not write shop sales to its log, so nothing is added by itself. The Market buttons now sit on two rows to make room for the new one.
+
+## 0.16.30
+
+### Feel
+- **Ticking a step off now feels good.** Whether you click it or the game log ticks it by itself, a step that turns done gets a short flourish: its circle flips over from the number to a tick with a ring and a few sparks, and the row flashes green and settles. A finished map node pops, flashes and sends out a ring. The count ("3 of 8 done") bumps. When the last step of a zone is ticked, the whole list glows once. The permanent-buff lists get a popping tick too. **Compact mode gets it as well** (it hides the list, so the step card is where you see it): when a step is ticked, by click or by the log, the card slides up with a green glow, and a tick badge pops on it with a few sparks. If the game log ticks many steps at once (catching up), the first few play one after another and the rest just appear. Nothing plays when you open a zone that is already ticked, or when the overlay is collapsed. It is switched off if Windows is set to reduce motion.
+
+## 0.16.29
+
+### Character
+- **Import a build file.** On the Character tab, the Build card now says what to do. With no build yet, it shows a plain box: "No build picked for <name> yet", a short explanation, a **Choose a build file…** button and a note that you can also drop the file anywhere on the page; builds the game already has are listed below it. With a build picked, a labelled **Import** button sits beside the build’s name. It takes a `.build` file as Maxroll and Mobalytics export it, checks that it is a build, copies it into the game’s build planner folder (so the game lists it too) and picks it for your character. No more finding the folder in Explorer. A file with the same name but different content gets a number after the name instead of overwriting yours; the same file again is not copied twice. Anything that is not a build is refused with a plain message.
+- **Adding a build no longer starts with a file picker.** The Build card (and the **Import** button next to a picked build) now opens a small guide: 1) open a build guide and press **Download Build File**, with a button that opens the Mobalytics builds for your character’s class (or the Mobalytics builds page while the game log has not named your class yet); 2) the file turns up in the card by itself, and you press **Add**. While it waits it says "Waiting for a download…". The file picker is still there as **Choose a file…** for a file saved somewhere else, and dropping a file on the page still works.
+- **Build files you download are picked up by themselves.** When a `.build` file lands in your Downloads folder (for example from Mobalytics’ **Download Build File** button), the app shows a message with **Add to my builds**, and the Build card lists recent downloads under **Found in your Downloads** with an **Add** button each, so you never need the file picker. Files that are not builds are ignored, and so are the temporary names a browser uses while a download is still running.
+- A file dropped anywhere else on the window no longer makes the window try to open it.
+
+## 0.16.28
+
+### Market
+- **The Prices tab is now called Market.** Only the name changed; everything in it works as before.
+- **Search now looks in every category.** Before, the search box only filtered the list on screen, so an item from another category (for example the Idol of Ralakesh while viewing Currency) never showed up. Now it searches all categories at once and shows the category under each result. The search waits until you stop typing (300 ms) before it does anything, and only reaches for the other lists from three letters on, so typing never sends a request per key. Lists already on screen are reused, and the others come from the app’s own saved copy; poe.ninja is asked only when that copy is over a day old, and then at most once per list. Several words work too: every word has to match. Changing league starts the search again for the new league, and nothing from the old league is mixed in. If nothing matches, the list says so and points you to the in-game price check, because poe.ninja does not track rare items.
+
+## 0.16.27
+
+### Tools
+- **A new Tools tab.** Regex and Timer now live under it, so the tab bar is shorter. Tools opens on a start page with two switches on every page (Overview, Regex, Timer). The start page has cards for the in-app tools and for the sites everyone uses: Craft of Exile, poe.ninja (prices and builds), Mobalytics, PoE2DB, the PoE2 wiki, Maxroll, FilterBlade, Path of Building and the official trade site. They open in your normal browser. Everything that used to open the Timer or Regex tab still does.
+
 ## 0.16.26
 
 ### Look

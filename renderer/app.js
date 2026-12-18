@@ -39,10 +39,18 @@ function toast(msg, ms = 2200, act) { // act = { label, fn }: a button in the me
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+  // Regex and Timer are pages of the Tools tab: its button stays lit on all three, and the little switch on each page shows where you are
+  $('#toolsTab').classList.toggle('on', ['tools', 'regex', 'timer'].includes(b.dataset.tab));
+  $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
   if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
+// the switch on the Tools pages, and the cards on its start page
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-tool]'); if (g) { $('#tabs [data-tab="' + g.dataset.tool + '"]')?.click(); return; }
+  const u = e.target.closest('.tcard[data-url]'); if (u) window.api.open(u.dataset.url);
+});
 
 // ═════════════════════════════════════════════════════════════════════════
 // CAMPAIGN
@@ -90,14 +98,14 @@ const FINALE_ARTS = (() => {
   return { laurel: `<svg class="finale-art" viewBox="0 0 64 64" aria-hidden="true">${leaves.join('')}<circle cx="32" cy="32" r="14.5" fill="#1e1912" stroke="#6b5530" stroke-width="1.6"/><path d="M32 18.5l3.3 10.2 10.2 3.3-10.2 3.3L32 45.5l-3.3-10.2L18.5 32l10.2-3.3z" fill="#f3cf7a" stroke="#a9812f" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="32" r="2.4" fill="#1e1912"/></svg>`,
     helper: (() => {
       // the helper's functions, each as a small gold badge like the clock: vendor reminders (a bell), Timer, Regex (a magnifier),
-      // Prices (a coin) and news about the endgame (a sparkle)
+      // Market (a coin) and news about the endgame (a sparkle)
       const badge = (label, glyph) => `<span class="fi"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#1e1912" stroke="#d9a441" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="none" stroke="#6b5530" stroke-width="1"/>${glyph}</svg><small>${label}</small></span>`;
       const G = '#f3cf7a';
       return `<span class="finale-art finale-icons">${[
         badge('Vendors', `<path d="M32 15c-7.500 0-11.500 5.500-11.500 12.500V35l-3.500 4.500h30L43.500 35v-7.500C43.500 20.500 39.500 15 32 15z" fill="${G}" stroke="#a9812f" stroke-width="1" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.200" fill="${G}"/><path d="M32 11.500V15" stroke="${G}" stroke-width="2.400" stroke-linecap="round"/>`),
         badge('Timer', `<circle cx="32" cy="34" r="15" fill="none" stroke="${G}" stroke-width="2.600"/><path d="M32 34V25M32 34l6 3.500" stroke="${G}" stroke-width="2.600" stroke-linecap="round" fill="none"/><path d="M27 15.500h10" stroke="${G}" stroke-width="2.600" stroke-linecap="round"/>`),
         badge('Regex', `<circle cx="28" cy="28" r="12" fill="none" stroke="${G}" stroke-width="3"/><path d="M37 37l11 11" stroke="${G}" stroke-width="4" stroke-linecap="round"/><path d="M28 22v12M22.800 25l10.400 6M33.200 25l-10.400 6" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`),
-        badge('Prices', `<circle cx="32" cy="32" r="14" fill="${G}" stroke="#a9812f" stroke-width="1.200"/><circle cx="32" cy="32" r="10" fill="none" stroke="#a9812f" stroke-width="1.400"/><path d="M32 25.500l4.500 6.500-4.500 6.500-4.500-6.500z" fill="#1e1912"/>`),
+        badge('Market', `<circle cx="32" cy="32" r="14" fill="${G}" stroke="#a9812f" stroke-width="1.200"/><circle cx="32" cy="32" r="10" fill="none" stroke="#a9812f" stroke-width="1.400"/><path d="M32 25.500l4.500 6.500-4.500 6.500-4.500-6.500z" fill="#1e1912"/>`),
         badge('News', `<path d="M32 12l4.500 14.500L51 32l-14.500 5.500L32 52l-4.500-14.500L13 32l14.500-5.500z" fill="${G}" stroke="#a9812f" stroke-width="1" stroke-linejoin="round"/>`),
       ].join('')}</span>`;
     })() };
@@ -1114,7 +1122,8 @@ const Campaign = {
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
-    return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
+    const fav = MapRun.isFav(a.id);
+    return `<div class="nx mapnow${fav ? ' fav' : ''}">${MapRun.favBtn(a.id)}<span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -2163,8 +2172,9 @@ const Prices = {
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ex:Currency');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
-    $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
-    $('#psearch').oninput = () => this.draw();
+    $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
+    // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
+    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
@@ -2193,14 +2203,14 @@ const Prices = {
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
     return { at: r.at, rows: (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
-      return { id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
+      return { cat: pretty(t), id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
         ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
     }) };
   },
   // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
   async load(force) {
     const league = $('#league').value, sel = $('#ptype').value;
-    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; }
+    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
     $('#pstatus').textContent = 'Loading…'; this.rows = [];
     try {
       const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
@@ -2212,6 +2222,7 @@ const Prices = {
       this.rows.sort((a, b) => b.v - a.v);
       this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
+    if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
     this.draw();
   },
   fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
@@ -2243,9 +2254,34 @@ const Prices = {
     const last = pts[pts.length - 1];
     return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
   },
+  // a search looks through every category, not only the one on show: the other lists are fetched once (poe.ninja is asked at most once a day per list) and kept
+  all: { league: '', rows: [], done: 0, total: 0 },
+  async loadAll(league) {
+    const A = this.all;
+    if (A.league === league) return; // already loaded, or on its way
+    const jobs = [...EXCHANGE_TYPES.map((t) => ['ex', t]), ...STASH_TYPES.map((t) => ['st', t])];
+    const mine = (this.all = { league, rows: [], done: 0, total: jobs.length });
+    for (const [k, t] of jobs) {
+      if (this.all !== mine) return;
+      // lists already on screen are reused as they are; the others come from the app's own copy (kept up to a day, and asked of poe.ninja only when older)
+      const have = this.rows.filter((r) => r.cat === pretty(t));
+      try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
+      mine.done++;
+      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') this.draw();
+    }
+  },
   // search, then the order chosen: price, or by the 7-day change (items with no change come last)
+  pool() {
+    const A = this.all; if (A.league !== $('#league').value || !A.rows.length) return this.rows;
+    const seen = new Set(this.rows.map((r) => r.id + '|' + r.name)), more = A.rows.filter((r) => !seen.has(r.id + '|' + r.name));
+    return [...this.rows, ...more];
+  },
   filtered() {
-    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price', rows = q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows;
+    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price';
+    // every word has to appear; an item whose name has the words comes before one that only matches its category
+    const ws = q.split(/s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
+    let rows = this.rows;
+    if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
     if (by === 'price') return rows;
     const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
@@ -2257,28 +2293,28 @@ const Prices = {
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
-    const al = this.view === 'alerts';
-    $('#palerts').classList.toggle('hidden', !al); $('#psearch').classList.toggle('hidden', al); $('#pstatus').classList.toggle('hidden', al);
-    $('#pseason').classList.toggle('hidden', al || !this.seasonHtml);
-    if (al) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
+    const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
+    $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
+    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
+    if (away) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
     $('#pstatus').classList.remove('hidden');
     this.drawCompare();
 
     if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
     if (this.view === 'heat') return this.drawHeat();
     if (this.view === 'flip') return this.drawFlip();
-    const rows = this.filtered().slice(0, 250);
+    const rows = this.filtered().slice(0, 250), q = $('#psearch').value.trim(), A = this.all, left = q && A.league === $('#league').value && A.done < A.total;
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
-      <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
+      <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${q && r.cat && r.cat !== r.sub ? ' · ' + esc(r.cat) : ''}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
       <td class="cht">${this.rowChart(r)}</td>
       <td class="v">${this.money(r.v)}</td>
       <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>in 7 days</small>' : ''}</td>
-    </tr>`).join('') || `<tr><td class="muted">${this.rows.length ? 'No match.' : ''}</td></tr>`;
+    </tr>`).join('') + (left ? `<tr class="more"><td colspan="5" class="muted small">Searching the other categories… ${A.done}/${A.total}</td></tr>` : '') || `<tr><td class="muted">${this.rows.length ? 'No match in any category. Rare items, and items with random mods, are not tracked here: price check them in the game instead.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
   },
   pick(key) {
-    const [id, ...n] = key.split('|'), name = n.join('|'), r = this.rows.find((x) => x.id === id && x.name === name); if (!r) return;
+    const [id, ...n] = key.split('|'), name = n.join('|'), r = this.pool().find((x) => x.id === id && x.name === name); if (!r) return;
     const i = this.picks.findIndex((p) => p === r);
     if (i >= 0) this.picks.splice(i, 1); else { this.picks.push(r); if (this.picks.length > 2) this.picks.shift(); }
     this.draw();
@@ -2312,6 +2348,215 @@ const Prices = {
     })));
     this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
   },
+  // ★ Favorites (the view is called 'saved' inside): paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
+  // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
+  saved: store.get('saved.items', []), svOpen: null,
+  svSave() { store.set('saved.items', this.saved); },
+  // the item text as a card: name in the rarity's colour, then each block of the copied text (properties, requirements, mods)
+  itemHtml(text) {
+    const clean = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1').replace(/(\d)\(-?[\d.]+\)/g, '$1').trim();
+    const secs = String(text).replace(/\r/g, '').split(/\n-{4,}\n?/).map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean)).filter((s) => s.length);
+    return secs.slice(1).map((sec) => '<div class="si-sec">' + sec.map((line) => {
+      if (/^\{.*\}$/.test(line)) return ''; // the headers of the advanced copy (Ctrl+Alt+C): "Prefix Modifier …"
+      let s = clean(line), tag = '', m;
+      if ((m = s.match(/ \((implicit|enchant|rune|desecrated|fractured|crafted|augmented)\)$/))) { s = s.slice(0, -m[0].length); tag = m[1]; }
+      if (/^(Corrupted|Unidentified|Mirrored|Split)$/.test(s)) return `<div class="si-bad">${esc(s)}</div>`;
+      if (/^(Note|Place into|Right click|Can be|This item|Travel to|Shift click)/i.test(s)) return `<div class="si-flav">${esc(s)}</div>`;
+      if ((m = s.match(/^([A-Za-z' ]+): (.+)$/))) return `<div class="si-p">${esc(m[1])}: <b>${esc(m[2])}</b></div>`;
+      return `<div class="si-m ${tag === 'augmented' ? '' : tag}">${esc(s)}</div>`;
+    }).join('') + '</div>').join('');
+  },
+  // the name lines and rarity of the copied text
+  itemHead(text) {
+    const head = String(text).replace(/\r/g, '').split(/\n-{4,}\n?/)[0].split('\n').map((l) => l.trim()).filter(Boolean);
+    const rarity = (head.find((l) => /^Rarity:/.test(l)) || '').replace(/^Rarity:\s*/, '');
+    const names = head.filter((l) => !/^(Item Class|Rarity):/.test(l)).map((l) => l.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2'));
+    return { rarity, name: names[0] || 'Item', base: names[1] || '' };
+  },
+  // what a sale can be paid in
+  SV_CUR: [['divine', 'Divine Orb'], ['exalted', 'Exalted Orb'], ['chaos', 'Chaos Orb'], ['mirror', 'Mirror of Kalandra']],
+  // an item written by hand, in the same layout the game copies, so it is drawn like any other
+  svText(f) {
+    const L = ['Rarity: ' + f.rarity, f.name || f.base || 'Item']; if (f.name && f.base) L.push(f.base);
+    const out = [L.join('\n')];
+    const props = f.mods.filter((l) => /^[A-Za-z' ]+: /.test(l)), mods = f.mods.filter((l) => !props.includes(l)); // "Spirit: 123" is a property, the rest are mods
+    if (props.length) out.push(props.join('\n'));
+    if (f.ilvl) out.push('Item Level: ' + f.ilvl);
+    if (mods.length) out.push(mods.join('\n'));
+    return out.join('\n--------\n');
+  },
+  svAdd(text, extra) {
+    text = String(text || '').replace(/\r/g, '').trim();
+    if (!/^(Item Class|Rarity):/m.test(text)) return false;
+    const old = extra ? -1 : this.saved.findIndex((x) => x.text === text); // an item built by hand is always new
+    if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
+    else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already in your favorites', 3000); }
+    else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
+    this.svSave(); return true;
+  },
+  drawSaved() {
+    const box = $('#psaved');
+    if (!box.firstChild) {
+      box.innerHTML = `<div class="alhead">Keep the items you want to remember, like a rare you sold or one you want to price later. In the game, point at an item and press <b>Ctrl+C</b>, then paste it here.</div>
+        <textarea id="svpaste" rows="2" placeholder="Paste an item here (Ctrl+V)" spellcheck="false"></textarea>
+        <div class="row"><button id="svclip" title="Paste whatever you last copied">📋 Paste from clipboard</button><button id="svbuild" title="Write an item in yourself: which item, its mods and what it sold for">✍ Build one by hand</button></div>
+        <div id="svform" class="hidden"></div>
+        <input id="svq" type="search" placeholder="Find a favorite" class="hidden">
+        <div id="svmsg" class="small err hidden"></div><div id="svtotal" class="small hidden"></div><div id="svlist"></div>`;
+      $('#svbuild').onclick = () => this.svForm();
+      const take = (t) => { const ok = this.svAdd(t); $('#svmsg').classList.toggle('hidden', ok || !String(t).trim()); $('#svmsg').textContent = ok || !String(t).trim() ? '' : 'That does not look like an item copied in the game. Point at an item in the game, press Ctrl+C, then paste.'; if (ok) { $('#svpaste').value = ''; this.drawSaved(); } };
+      $('#svpaste').oninput = () => take($('#svpaste').value);
+      $('#svclip').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; } take(t); };
+      $('#svq').oninput = () => this.drawSaved();
+    }
+    const q = $('#svq'), list = $('#svlist'); q.classList.toggle('hidden', this.saved.length < 5);
+    const w = q.value.trim().toLowerCase();
+    const curName = (id) => (this.SV_CUR.find((c) => c[0] === id) || [id, id])[1], priceTxt = (p) => (p && p.n > 0 ? 'Sold for ' + p.n + ' ' + curName(p.cur) : '');
+    const rows = this.saved.filter((x) => !w || (x.text + ' ' + x.note + ' ' + priceTxt(x.price)).toLowerCase().includes(w)).sort((a, b) => (b.fav - a.fav) || b.at - a.at);
+    // what the sold ones came to, per currency
+    const sums = {}; for (const x of this.saved) if (x.price && x.price.n > 0) sums[x.price.cur] = (sums[x.price.cur] || 0) + x.price.n;
+    const tot = $('#svtotal'), keys = Object.keys(sums); tot.classList.toggle('hidden', !keys.length);
+    tot.textContent = keys.length ? 'Sold so far: ' + keys.map((k) => Math.round(sums[k] * 100) / 100 + ' ' + curName(k)).join(' + ') + ' (' + this.saved.filter((x) => x.price && x.price.n > 0).length + ' items)' : '';
+    if (!this.svNames && !this.svKick) { this.svKick = true; this.svNameList().then(() => this.view === 'saved' && this.drawSaved()); } // the pictures come from the same file as the names
+    list.innerHTML = rows.length ? rows.map((x) => {
+      const h = this.itemHead(x.text), pic = this.svPic(h), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
+      const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
+      return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
+        <summary>${pic ? `<img class="svpic" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
+          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="edit" title="Change this item">✎</button><button data-a="del" title="Remove from the list">✕</button></summary>
+        <div class="svb"><div class="sv-card">${pic ? `<img class="svbig" src="${esc(pic)}" alt="" loading="lazy">` : ''}${this.itemHtml(x.text)}</div>
+          <div class="svprice"><label>Sold for</label><input class="svpn" type="number" min="0" step="any" value="${x.price && x.price.n > 0 ? x.price.n : ''}" placeholder="amount"><select class="svpc">${this.SV_CUR.map((c) => `<option value="${c[0]}"${(x.price ? x.price.cur : 'divine') === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
+          <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: where it was listed, who bought it…"></div></details>`;
+    }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'No favorites yet.'}</div>`;
+    list.querySelectorAll('.sv').forEach((d) => {
+      const x = this.saved.find((s) => s.id === d.dataset.id);
+      d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (b.dataset.a === 'edit') { this.svForm(x.id); return; }
+        if (b.dataset.a === 'fav') x.fav = !x.fav; else this.saved.splice(this.saved.indexOf(x), 1);
+        this.svSave(); this.drawSaved();
+      }));
+      d.ontoggle = () => { if (d.open) this.svOpen = x.id; else if (this.svOpen === x.id) this.svOpen = null; };
+      d.querySelector('.svnoteIn').onchange = (e) => { x.note = e.target.value.trim(); this.svSave(); this.drawSaved(); };
+      const setPrice = () => { const n = parseFloat(d.querySelector('.svpn').value); x.price = n > 0 ? { n, cur: d.querySelector('.svpc').value } : null; this.svSave(); this.drawSaved(); };
+      d.querySelector('.svpn').onchange = setPrice; d.querySelector('.svpc').onchange = () => { if (x.price) setPrice(); };
+    });
+  },
+  // every base item and unique the app has art for, as names to pick from (the file keeps them in lower case)
+  async svNameList() {
+    if (this.svNames) return this.svNames;
+    const a = (await window.api.data('item-art')) || {}, small = /^(of|the|and|for|to|in|on|a)$/;
+    const tc = (k) => k.split(' ').map((w, i) => (i && small.test(w) ? w : w.replace(/(^|-)([a-z])/g, (m, p, c) => p + c.toUpperCase()))).join(' ');
+    const bases = Object.keys(a.bases || {}).map(tc).sort(), uniques = Object.keys(a.uniques || {}).map(tc).sort();
+    return (this.svNames = { bases: [...new Set(bases)], uniques: [...new Set(uniques)], art: { bases: a.bases || {}, uniques: a.uniques || {} } });
+  },
+  // the picture of an item: a unique by its name, anything else by its base type (a magic item's name has the base inside it)
+  svPic(h) {
+    const A = this.svNames && this.svNames.art; if (!A) return '';
+    const n = h.name.toLowerCase(), b = h.base.toLowerCase();
+    let p = (h.rarity === 'Unique' && A.uniques[n]) || A.bases[b] || A.bases[n] || A.uniques[n];
+    if (!p) { let best = ''; for (const k in A.bases) if (k.length > best.length && k.length >= 8 && (n.includes(k) || b.includes(k))) best = k; if (best) p = A.bases[best]; }
+    return p ? iconUrl('https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp') : '';
+  },
+  // an item's text back as the form's fields (for editing): the lines of every block after the name, in order
+  svFields(text) {
+    const clean = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1').replace(/(\d)\(-?[\d.]+\)/g, '$1').trim();
+    const h = this.itemHead(text), f = { rarity: h.rarity || 'Rare', name: h.base ? h.name : '', base: h.base || h.name, ilvl: 0, mods: [] };
+    if (!h.base && h.rarity === 'Unique') { f.name = h.name; f.base = ''; }
+    for (const sec of String(text).replace(/\r/g, '').split(/\n-{4,}\n?/).slice(1)) for (const raw of sec.split('\n')) {
+      const l = clean(raw.trim()).replace(/ \(augmented\)$/, ''), m = l.match(/^Item Level: (\d+)/);
+      if (!l || /^\{.*\}$/.test(l)) continue;
+      if (m) f.ilvl = +m[1]; else f.mods.push(l);
+    }
+    return f;
+  },
+  // properties that are not mods
+  SV_PROPS: ['Spirit: #', 'Armour: #', 'Evasion: #', 'Energy Shield: #', 'Physical Damage: #-#', 'Critical Hit Chance: #%', 'Attacks per Second: #', 'Reload Time: # sec', 'Block chance: #%', 'Quality: +#%', 'Requires: Level #', 'Charm Slots: #'],
+  // every mod text the game has (data/mods.json, from the trade site's list), written the way the item shows it: "+# to maximum Mana"
+  async svMods() {
+    if (this.svModList) return this.svModList;
+    const m = (await window.api.data('mods')) || [];
+    return (this.svModList = m.map((t) => (/^#%? to /.test(t) ? '+' + t : t)).concat(this.SV_PROPS).map((t) => ({ t, l: t.toLowerCase().replace(/[#+%:]/g, ' ') })));
+  },
+  // suggestions under the mods box for the line you are typing. Numbers you typed go in place of the #; what is left is selected,
+  // and Tab jumps to the next one. Arrow keys + Enter (or a click) pick one.
+  svSuggest(ta, box) {
+    let list = [], sel = -1, shown = [];
+    this.svMods().then((m) => (list = m));
+    const line = () => { const v = ta.value, p = ta.selectionStart, a = v.lastIndexOf('\n', p - 1) + 1; let b = v.indexOf('\n', p); if (b < 0) b = v.length; return { a, b, text: v.slice(a, b) }; };
+    const hide = () => { box.classList.add('hidden'); sel = -1; shown = []; };
+    const mark = () => [...box.children].forEach((c, i) => { c.classList.toggle('on', i === sel); if (i === sel) c.scrollIntoView({ block: 'nearest' }); });
+    const show = () => {
+      const q = line().text.replace(/[+\-]?\d+(?:\.\d+)?%?/g, ' ').replace(/[#:]/g, ' ').toLowerCase().split(/\s+/).filter(Boolean);
+      if (q.join('').length < 2) return hide();
+      const rank = (a) => a.sort((x, y) => (y.l.trim().startsWith(q[0]) - x.l.trim().startsWith(q[0])) || x.t.length - y.t.length).slice(0, 8);
+      shown = rank(list.filter((x) => q.every((w) => x.l.includes(w))));
+      // a typo ("warror"): a word of five or more letters also matches a word that starts with its first four
+      if (!shown.length) shown = rank(list.filter((x) => { const ws = x.l.split(/\s+/); return q.every((w) => x.l.includes(w) || (w.length >= 5 && ws.some((t) => t.startsWith(w.slice(0, 4))))); }));
+      if (!shown.length) return hide();
+      sel = -1; box.innerHTML = shown.map((x, i) => '<div data-i="' + i + '">' + esc(x.t) + '</div>').join(''); box.classList.remove('hidden');
+    };
+    const pick = (i) => {
+      const x = shown[i]; if (!x) return; const { a, b, text } = line(), nums = text.match(/\d+(?:\.\d+)?/g) || []; let k = 0;
+      const out = x.t.replace(/#/g, () => (k < nums.length ? nums[k++] : '#'));
+      ta.value = ta.value.slice(0, a) + out + ta.value.slice(b); ta.focus();
+      const first = out.indexOf('#'); if (first >= 0) ta.setSelectionRange(a + first, a + first + 1); else ta.setSelectionRange(a + out.length, a + out.length);
+      hide();
+    };
+    ta.addEventListener('input', show);
+    ta.addEventListener('keydown', (e) => {
+      const open = !box.classList.contains('hidden');
+      if (open && e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % shown.length; mark(); }
+      else if (open && e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % shown.length; mark(); }
+      else if (open && sel >= 0 && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); pick(sel); }
+      else if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hide(); }
+      else if (e.key === 'Tab' && !e.shiftKey) { const { a, text } = line(), j = text.indexOf('#', ta.selectionEnd - a); if (j >= 0) { e.preventDefault(); ta.setSelectionRange(a + j, a + j + 1); } }
+    });
+    ta.addEventListener('blur', () => setTimeout(hide, 150));
+    box.addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(+d.dataset.i); } });
+  },
+  // the "build one by hand" form: which item it was, its mods, what it sold for
+  svForm(editId) {
+    const f = $('#svform'), ed = editId ? this.saved.find((x) => x.id === editId) : null;
+    if (!ed && !f.classList.contains('hidden')) { f.classList.add('hidden'); return; }
+    f.innerHTML = `<div class="svf">
+      <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80" autocomplete="off"><datalist id="svnames"></datalist></div>
+      <div class="row"><input id="sfb" list="svbases" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80" autocomplete="off"><datalist id="svbases"></datalist><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
+      <div class="svta"><textarea id="sfm" rows="4" placeholder="Properties and mods, one per line. Start typing a mod, e.g. &quot;max mana&quot;, and pick it from the list&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana" spellcheck="false" autocomplete="off"></textarea><div id="sfsug" class="hidden"></div></div>
+      <div class="row svprice"><label>Sold for</label><input id="sfp" type="number" min="0" step="any" placeholder="amount" title="Leave empty if it has not sold"><select id="sfc">${this.SV_CUR.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
+      <div class="row"><button id="sfok" class="main">${ed ? 'Save changes' : 'Add to favorites'}</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
+    f.classList.remove('hidden'); $('#sfn').focus();
+    if (ed) { // editing: the fields start as the item is now
+      const v = this.svFields(ed.text); if (![...$('#sfr').options].some((o) => o.value === v.rarity)) $('#sfr').add(new Option(v.rarity));
+      $('#sfr').value = v.rarity; $('#sfn').value = v.name; $('#sfb').value = v.base; $('#sfi').value = v.ilvl || ''; $('#sfm').value = v.mods.join(String.fromCharCode(10));
+      if (ed.price) { $('#sfp').value = ed.price.n; $('#sfc').value = ed.price.cur; }
+      f.scrollIntoView({ block: 'nearest' });
+    }
+    // the names to pick from: every base item and unique the app knows (data/item-art.json), and what poe.ninja prices
+    this.svNameList().then((L) => {
+      const opt = (arr) => arr.map((n) => `<option value="${esc(n)}">`).join('');
+      const priced = [...new Set(this.pool().map((r) => r.name))].filter((n) => !L.uniques.includes(n) && !L.bases.includes(n));
+      if ($('#svbases')) { $('#svbases').innerHTML = opt(L.bases); $('#svnames').innerHTML = opt(L.uniques) + opt(L.bases) + opt(priced.slice(0, 1500)); }
+    });
+    $('#sfn').onchange = async () => { // a unique's name: the rarity follows; a base item's name typed in the name box: it moves to "what it is"
+      const L = await this.svNameList(), v = $('#sfn').value.trim().toLowerCase();
+      if (L.uniques.some((u) => u.toLowerCase() === v)) $('#sfr').value = 'Unique';
+    };
+    this.svSuggest($('#sfm'), $('#sfsug'));
+    $('#sfno').onclick = () => f.classList.add('hidden');
+    $('#sfok').onclick = async () => {
+      let name = $('#sfn').value.trim(), base = $('#sfb').value.trim();
+      const L = await this.svNameList(); // "Rattling Sceptre" typed as the name is the item it is, not a name a rare was given
+      if (name && !base && L.bases.some((b) => b.toLowerCase() === name.toLowerCase()) && $('#sfr').value !== 'Unique') { base = L.bases.find((b) => b.toLowerCase() === name.toLowerCase()); name = ''; }
+      if (!name && !base) { $('#sfmsg').textContent = 'Give the item a name or say what it is.'; return; }
+      const mods = $('#sfm').value.split('\n').map((l) => l.trim()).filter(Boolean), n = parseFloat($('#sfp').value);
+      const text = this.svText({ rarity: $('#sfr').value, name, base, ilvl: parseInt($('#sfi').value) || 0, mods });
+      const price = n > 0 ? { n, cur: $('#sfc').value } : null;
+      if (ed) { ed.text = text; ed.price = price; ed.manual = true; this.svOpen = ed.id; this.svSave(); toast('Changed', 2000); }
+      else this.svAdd(text, { manual: true, price });
+      f.classList.add('hidden'); this.drawSaved();
+    };
+  },
   drawCompare() {
     const el = $('#pcompare'), [a, b] = this.picks;
     if (!a) { el.classList.add('hidden'); $('#pdetail').classList.add('hidden'); return; }
@@ -2340,7 +2585,7 @@ const Prices = {
     if ($('#league').value !== league || !se) { this.paintStatus(); return; }
     const when = new Date(se.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     this.seasonTxt = 'season day ' + se.day; this.season = se; this.seasonHtml = this.seasonBox(se, when);
-    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts');
+    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
   },
   seasonBox(se, when) {
     const d = se.day, stage = d <= 7 ? ['First week', 'Prices swing a lot while few players trade. Exalted and Chaos fall fastest, because they drop in the biggest numbers. Do not hold a pile of them: spend them, or convert them into Divines. One day\u2019s price means little.']
@@ -2364,7 +2609,7 @@ const Prices = {
   },
   async drawDetail() {
     const box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null;
-    if (!r || this.view === 'alerts') { box.classList.add('hidden'); return; }
+    if (!r || this.view === 'alerts' || this.view === 'saved') { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
     const token = (this.dtok = (this.dtok || 0) + 1); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
@@ -2565,7 +2810,7 @@ const Hotkeys = {
   },
   draw(h) {
     // the other way to price check starts with the game's own copy key: listed under it, but not one you can change
-    const copy = '<span>Copy an item, then “Check copied item” in Prices</span><span class="fixed" title="This is the game’s own copy key, so it can’t be changed">Control+C</span><b></b>';
+    const copy = '<span>Copy an item, then “Check copied item” in Market</span><span class="fixed" title="This is the game’s own copy key, so it can’t be changed">Control+C</span><b></b>';
     $('#hkList').innerHTML = this.LABELS.map(([k, label]) => `<span>${esc(label)}</span><input readonly data-k="${k}" value="${esc(h[k] || '')}" placeholder="— none —"><b class="hs" data-k="${k}"></b>${k === 'priceCheck' ? copy : ''}`).join('');
     $$('#hkList input').forEach((inp) => (inp.onkeydown = (e) => {
       e.preventDefault();
@@ -2796,6 +3041,7 @@ const MapRun = {
     if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since && !r.done) { if (r.left && !catchup) r.spent += Math.max(0, Date.now() - r.left); r.left = 0; r.since = Date.now(); } if (!r.done) r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
     else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.raw ?? d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
     this.save(); this.draw(); this.drawLast();
+    if (!catchup && this.isFav(d.id) && !(r && r.id === d.id && String(r.seed) === String(d.seed))) setTimeout(() => this.favFx(d.id, false), 600); // a map you like: the card shines once as you walk in
   },
   // a finished map goes into the history (the last 40), unless you were barely in it
   hist: store.get('mapHist', []),
@@ -2924,9 +3170,9 @@ const MapRun = {
     const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
     const S = this.stats(range), { everyone, rows, ms, n, total, dead, ups, perHour, st } = S;
     const done = rows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
-    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
+    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
     const tg = this.tiers();
-    const groups = Object.values(by).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    const groups = Object.values(by).sort((a, b) => (this.isFav(b.id) - this.isFav(a.id)) || b.n - a.n || a.name.localeCompare(b.name));
     const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
     const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier']], view) + tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range) + '</div>';
     const tiles = this.tilesHtml(S);
@@ -2936,11 +3182,11 @@ const MapRun = {
       let last = '';
       list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, 25).map((h) => {
         const tr = this.rowTrend(h), dl = range === 'all' ? day0(h) : '', head = dl && dl !== last ? '<li class="day">' + esc(dl) + '</li>' : ''; last = dl || last;
-        return head + '<li' + (h.now ? ' class="now"' : '') + '><span class="mn">' + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
+        return head + '<li' + (h.now ? ' class="now"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
       }).join('') + '</ul>'
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
-      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>' + groups.map((g) => '<li><span class="mn">' + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + f(g.total / g.n) + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + r1(g.dead / g.n) + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>').join('') + '</ul>';
+      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>' + groups.map((g) => '<li><span class="mn">' + this.starHtml(g.id) + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + f(g.total / g.n) + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + r1(g.dead / g.n) + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>').join('') + '</ul>';
     } else {
       list = tg.rows.length
         ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span title="Deaths a map">Deaths</span><span>Success</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now. Under 75% success counts as risky, under 50% as too hard.">' + r1(r.dpm) + '</span><span class="ms' + (r.sr.m ? (r.sr.pct < 50 ? ' bad' : r.sr.pct < 75 ? ' warn' : ' good') : '') + '" title="' + (r.sr.m ? r.sr.w + ' of ' + r.sr.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (r.sr.m ? r.sr.pct + '%' : '–') + '</span><span class="mx ' + (r.xp ? Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
@@ -2962,9 +3208,35 @@ const MapRun = {
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
-    el.innerHTML = '<span class="lml">' + (over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+    el.classList.toggle('fav', this.isFav(r.id));
+    el.innerHTML = this.favBtn(r.id) + '<span class="lml' + (this.isFav(r.id) ? ' favl' : '') + '">' + (this.isFav(r.id) ? 'Favorite' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
       + '<span class="mbtns">' + this.doneChip(r) + this.btns(r, over) + '</span>';
+  },
+  // ★ favorite maps: the kinds of map you like (by the game's id for the map, the same one By map groups by). { id: name }
+  favs: store.get('mapFavs', {}),
+  isFav(id) { return !!id && !!this.favs[id]; },
+  favName(id) { const r = this.run, a = Xp.area; return (r && r.id === id && r.name) || (a && a.id === id && a.name) || (this.hist.find((h) => h.id === id && h.name) || {}).name || this.favs[id] || ''; },
+  starHtml(id) { const on = this.isFav(id); return id ? '<i class="mfavx' + (on ? ' on' : '') + '" data-mapfav="' + esc(id) + '" title="' + (on ? 'A map you like. Click to take it off your favorites' : 'Click to make this map a favorite') + '">' + '★' + '</i>' : ''; },
+  favBtn(id) { const on = this.isFav(id); return '<button class="mhbtn mfav' + (on ? ' on' : '') + '" data-mapfav="' + esc(id) + '" title="' + (on ? 'A map you like. Click to take it off your favorites' : 'Like this map? Click to make it a favorite') + '">' + '★' + '</button>'; },
+  toggleFav(id) {
+    if (!id) return;
+    const on = !this.favs[id];
+    if (on) this.favs[id] = this.favName(id) || 'Map'; else delete this.favs[id];
+    store.set('mapFavs', this.favs);
+    this.redrawCard(); this.drawStats();
+    if (on) requestAnimationFrame(() => this.favFx(id, true));
+  },
+  // the flourish: the star spins in and sends out gold sparks, and a shine sweeps across the card (the shine alone when you walk into a favorite)
+  favFx(id, sparks) {
+    if (document.hidden || document.body.classList.contains('collapsed') || Juice.reduced()) return;
+    document.querySelectorAll('[data-mapfav]').forEach((b) => {
+      if (b.dataset.mapfav !== id || !sparks) return;
+      b.classList.add('fxon');
+      { const s = document.createElement('span'); s.className = 'favburst'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<i style="--a:' + a + 'deg"></i>').join(''); b.appendChild(s); setTimeout(() => s.remove(), 900); }
+      setTimeout(() => b.classList.remove('fxon'), 1000);
+    });
+    for (const c of [$('#lastMap:not(.hidden)'), document.querySelector('#nextStep .nx.mapnow')]) if (c) { c.classList.remove('fxshine'); void c.offsetWidth; c.classList.add('fxshine'); setTimeout(() => c.classList.remove('fxshine'), 1400); }
   },
   // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
   off() { return store.get('mapLvOff', 1); }, // levels the log's area level is above the waystone's: your Tier 6 waystone logged level 71, so 1 until you say otherwise
@@ -3010,10 +3282,33 @@ const MapRun = {
   complete(result) {
     const r = this.run; if (!r) return;
     r.result = result === 'fail' ? 'fail' : 'win'; this.ask = false;
-    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); return; } // already done: only the choice changes
+    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); requestAnimationFrame(() => this.doneFx(r)); return; } // already done: only the choice changes
     if (r.since) { r.spent += Math.max(0, Date.now() - r.since); r.since = 0; }
     r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
-    this.save(); this.redrawCard(); this.scheduleFold();
+    this.save(); this.redrawCard(); this.scheduleFold(); requestAnimationFrame(() => this.doneFx(r));
+  },
+  // the reward for marking a map done: a banner across the card says how it went, with a burst of confetti for a success
+  // (a new best time and a death-free run get their own words), or a quiet red shake for a failure
+  doneFx(r) {
+    if (!r || document.hidden || document.body.classList.contains('collapsed') || Juice.reduced()) return;
+    const win = r.result !== 'fail', t = this.f(r.spent);
+    const earlier = this.hist.filter((x) => x.id === r.id && x.at !== r.at && x.spent >= 30000), best = earlier.length ? Math.min(...earlier.map((x) => x.spent)) : 0;
+    const text = !win ? '✗ Map failed · ' + t : best && r.spent >= 30000 && r.spent < best ? '★ New best time · ' + t : r.spent >= 30000 && !r.deaths ? '✓ Flawless · ' + t : '✓ Map complete · ' + t;
+    const gold = win && /^★/.test(text);
+    for (const c of [$('#lastMap:not(.hidden)'), document.querySelector('#nextStep .nx.mapnow')]) {
+      if (!c) continue;
+      c.querySelectorAll('.mbanner, .mconf').forEach((x) => x.remove());
+      c.classList.remove('fxwin', 'fxfail'); void c.offsetWidth; c.classList.add(win ? 'fxwin' : 'fxfail');
+      const b = document.createElement('span'); b.className = 'mbanner' + (win ? '' : ' bad') + (gold ? ' gold' : ''); b.textContent = text; b.setAttribute('aria-hidden', 'true'); c.appendChild(b);
+      let conf = null;
+      if (win) {
+        conf = document.createElement('span'); conf.className = 'mconf'; conf.setAttribute('aria-hidden', 'true');
+        const cols = gold ? ['#ffd966', '#fff3c4', '#ffb347', '#ffe9a0'] : ['#9af09a', '#ffd966', '#fff3c4', '#7fe0f5', '#6cbf6a'];
+        conf.innerHTML = Array.from({ length: gold ? 26 : 18 }, (_, i) => { const a = (Math.random() < 0.5 ? -38 : 142) + Math.random() * 76, d = 60 + Math.random() * 130; return '<i style="--a:' + a.toFixed(0) + 'deg;--d:' + d.toFixed(0) + 'px;--c:' + cols[i % cols.length] + ';--s:' + (4 + Math.random() * 5).toFixed(1) + 'px;--t:' + (Math.random() * 0.18).toFixed(2) + 's"></i>'; }).join('');
+        c.appendChild(conf);
+      }
+      setTimeout(() => { c.classList.remove('fxwin', 'fxfail'); b.remove(); if (conf) conf.remove(); }, 2300);
+    }
   },
   onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
   n: 0,
@@ -3031,7 +3326,7 @@ setInterval(() => MapRun.tick(), 1000);
 // the Mapping tab draws when you open it (and then every second with the map clock)
 $('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
 $('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
-document.addEventListener('click', (e) => { if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
+document.addEventListener('click', (e) => { const fv = e.target.closest?.('[data-mapfav]'); if (fv) { e.stopPropagation(); MapRun.toggleFav(fv.dataset.mapfav); return; } if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
 // "History" in the map card: the full window, on the Mapping tab
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('[data-maphist]')) return;
@@ -3209,6 +3504,7 @@ const CharPage = {
     pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
     go: 'M5 12h14M13 6l6 6-6 6',
     out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    dl: 'M12 4v10M7.500 10l4.500 4.500L16.500 10M5 19h14',
   },
   svg: (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>',
   init() {
@@ -3223,11 +3519,28 @@ const CharPage = {
         if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
       }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
+      else if (a === 'importbuild') this.importBuild({ download: b.dataset.dl });
+      else if (a === 'addbuild') { this.impOpen = true; this.pollDl(true); this.draw(); }
+      else if (a === 'closeimp') { this.impOpen = false; this.draw(); }
+      else if (a === 'pickbuild') this.importBuild();
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
         const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
         store.set('homeBuild', mine); this.draw();
       }
+    });
+    // a build file just downloaded (from Mobalytics, say): offer it at once
+    window.api.onBuildFound && window.api.onBuildFound((b) => { this.load(); toast('Build file downloaded: “' + b.name + '”', 15000, { label: 'Add to my builds', fn: () => this.importBuild({ download: b.file }) }); });
+    // a file dropped anywhere else must not make the window open it
+    addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => e.preventDefault());
+    // drop a build file anywhere on the page to import it
+    let depth = 0; const hasFile = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    el.addEventListener('dragenter', (e) => { if (hasFile(e)) { depth++; el.classList.add('dropping'); } });
+    el.addEventListener('dragleave', (e) => { if (hasFile(e) && --depth <= 0) { depth = 0; el.classList.remove('dropping'); } });
+    el.addEventListener('dragover', (e) => { if (hasFile(e)) e.preventDefault(); });
+    el.addEventListener('drop', async (e) => {
+      if (!hasFile(e)) return; e.preventDefault(); depth = 0; el.classList.remove('dropping');
+      for (const f of [...e.dataTransfer.files].slice(0, 5)) { if (f.size > 2e6) { toast('“' + f.name + '” is too big for a build file.', 4000); continue; } await this.importBuild({ name: f.name, text: await f.text() }); }
     });
     // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
@@ -3252,13 +3565,46 @@ const CharPage = {
     el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
     el.addEventListener('scroll', () => tip.classList.add('hidden'), true);
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
-    setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
+    setInterval(() => { if ($('#tab-character').classList.contains('on')) { this.pollDl(); this.draw(); } }, 2000);
     this.draw();
+  },
+  // build files waiting in the Downloads folder that are not in the planner yet, each with an Add button
+  dlList(d) { const have = (x) => d.builds.some((b) => b.name === x.name && b.asc === x.asc); return (this.dl || []).filter((x) => !have(x)); },
+  dlRows(list) { return list.map((x) => '<div class="cp-frow"><span><b>' + esc(x.name) + '</b><small>' + esc(this.className(x.asc)) + ' · ' + new Date(x.time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</small></span><button class="cp-btn main" data-act="importbuild" data-dl="' + esc(x.file) + '">Add</button></div>').join(''); },
+  foundHtml(d) { const list = this.dlList(d); return list.length ? '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + this.dlRows(list) + '</div>' : ''; },
+  // the way to add a build: get the file from a guide, it turns up here by itself (the file picker is the last resort)
+  importPanel(d, title, closable) {
+    this.panel = true;
+    const list = this.dlList(d), cls = Builds.mine(), ent = cls && Builds.CLASSES.find((c) => c[0] === cls); // the guides for your class, when the game log has named it
+    const url = MOBA + (ent ? ent[2] : ''), label = ent ? 'Mobalytics: ' + ent[0] + ' builds' : 'Open Mobalytics builds';
+    return '<div class="cp-imp">' + (closable ? '<button class="cp-x" data-act="closeimp" aria-label="Close" title="Close">✕</button>' : '') + '<b class="cp-it">' + title + '</b>'
+      + '<ol class="cp-steps"><li><span>Open a build guide and press <b>Download Build File</b> (on Mobalytics it is under “Build Planner Export”).</span><button class="cp-btn" data-act="open" data-url="' + esc(url) + '" title="Opens in your browser">' + label + ' ' + this.svg(this.ICON.out) + '</button></li>'
+      + '<li><span>The file turns up here by itself. Press <b>Add</b>.</span></li></ol>'
+      + (list.length ? '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + this.dlRows(list) + '</div>' : '<div class="cp-wait"><i></i>Waiting for a download…</div>')
+      + '<div class="cp-alt">Have the file somewhere else? <button class="cp-link" data-act="pickbuild">Choose a file…</button> or drop it on this page.</div></div>';
+  },
+  // look in Downloads again (only while the add panel is on screen), and redraw when something new arrived
+  async pollDl(force) {
+    if (this.polling || !window.api.buildDownloads || !(force || this.panel)) return;
+    this.polling = true;
+    try { const l = (await window.api.buildDownloads()) || []; if (JSON.stringify(l) !== JSON.stringify(this.dl)) { this.dl = l; this.draw(); } } catch {}
+    this.polling = false;
+  },
+  // bring a build file into the game's BuildPlanner folder (a file you pick, or one dropped on the page) and use it for this character
+  async importBuild(given) {
+    const r = await window.api.buildImport(given);
+    if (!r || r.canceled) return;
+    if (!r.ok) { toast(r.error || 'The build could not be imported.', 6000); return; }
+    this.impOpen = false;
+    if (Chars.active) { const mine = store.get('homeBuild', {}); mine[Chars.active] = r.file; store.set('homeBuild', mine); }
+    await this.load();
+    toast(r.existed ? '“' + r.name + '” was already in the build planner' + (Chars.active ? '; it is now picked for ' + Chars.active + '.' : '.') : 'Imported “' + r.name + '”' + (Chars.active ? ' and picked it for ' + Chars.active + '.' : '.') + ' The game shows it in its build planner too.', 5000);
   },
   // the build planner's files change rarely: look again at most every 20 seconds
   async load() {
     this.busy = true;
     try { this.data = window.api.builds ? await window.api.builds() : { builds: [], active: [] }; } catch { this.data = { builds: [], active: [] }; }
+    try { this.dl = (window.api.buildDownloads && await window.api.buildDownloads()) || []; } catch { this.dl = []; }
     this.got = Date.now(); this.busy = false; this.draw();
   },
   // what the build says to wear at your level: the newest entry of each slot whose level range holds it
@@ -3364,7 +3710,7 @@ const CharPage = {
     }
 
     // ── the build you picked in the game's build planner
-    const d = this.data;
+    const d = this.data; this.panel = false;
     let build = '';
     if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
     else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>Documents\\My Games\\Path of Exile 2\\BuildPlanner</code>).</div>';
@@ -3379,11 +3725,13 @@ const CharPage = {
         : '<div class="cp-bname">' + esc(cur.name) + '</div>';
       if (sel) {
         const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
-        build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
+        build = (this.impOpen ? this.importPanel(d, 'Add a build', true) : this.foundHtml(d)) + '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
+          + '<button class="cp-btn" data-act="addbuild" title="Add another build">' + this.svg(this.ICON.dl) + 'Import</button>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
           + (gear.length ? this.gearHtml(gear, names, lv) : '') + this.skillsHtml(sel, lv);
-      } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
+      } else build = this.importPanel(d, name ? 'No build picked for ' + esc(name) + ' yet' : 'No build yet', false)
+        + (d.builds.length ? '<div class="cp-or"><span>or use one the game already has</span></div>' + pickerOf(null) : '');
     }
 
     // ── preferences: the same switches as in Settings
@@ -3393,6 +3741,85 @@ const CharPage = {
       + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
       + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
+  },
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// JUICE — ticking a step off should feel good. Whatever ticks it (a click, or the game log by itself), a step that turns
+// done gets a short flourish: its circle flips over to a tick with a ring and a few sparks, the row flashes green, a map
+// node pops and sends out a ring, the count ("3 of 8 done") bumps, and finishing a zone's steps gives the whole list a glow.
+// It watches the page instead of being called from every place that ticks, so nothing can be forgotten. A list that is
+// drawn for the first time, or another zone's list, plays nothing: only a change in front of you does.
+// ═════════════════════════════════════════════════════════════════════════
+const Juice = {
+  reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  // watch the done state of the items under root; opt.burst(el) adds the extras, opt.after(count, sameList) runs after each look
+  watch(root, pick, opt = {}) {
+    if (!root) return;
+    let seen = new Set(), ids = null, queued = false;
+    const key = (e) => (e.dataset.id !== undefined ? e.dataset.id : 'g' + e.dataset.gi);
+    const isDone = opt.done || ((e) => e.classList.contains('done'));
+    const sweep = () => {
+      queued = false;
+      const els = [...root.querySelectorAll(pick)], cur = new Set(els.map(key));
+      const same = !!ids && cur.size > 0 && [...cur].filter((k) => ids.has(k)).length >= Math.max(1, cur.size / 2);
+      ids = cur;
+      let popped = 0;
+      if (!same) seen = new Set(els.filter(isDone).map(key)); // another list: nothing to celebrate
+      else for (const e of els) { const k = key(e); if (!isDone(e)) seen.delete(k); else if (!seen.has(k)) { seen.add(k); if (this.pop(e, popped, opt)) popped++; } }
+      if (opt.after) opt.after(popped, same);
+    };
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(sweep); } }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    sweep();
+  },
+  pop(e, n, opt) {
+    if (document.hidden || document.body.classList.contains('collapsed') || this.reduced() || n > 7) return false; // a pile of ticks at once (the log catching up): the first few play, in turn
+    const d = n * 0.09;
+    e.style.setProperty('--d', d + 's'); e.classList.add('just');
+    const extra = opt.burst && opt.burst(e, d);
+    setTimeout(() => { e.classList.remove('just'); e.style.removeProperty('--d'); if (extra) extra.remove(); }, 1500 + d * 1000);
+    return true;
+  },
+  // six sparks flying out from the step's circle
+  sparks(li, d) {
+    const b = document.createElement('span'); b.className = 'tkburst'; b.style.setProperty('--d', d + 's'); b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = [0, 60, 120, 180, 240, 300].map((a) => '<i style="--a:' + (a + 15) + 'deg"></i>').join('');
+    li.appendChild(b); return b;
+  },
+  // a ring spreading out from a map node
+  ring(g, d) {
+    const r = g.querySelector('.ring'); if (!r) return null;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('class', 'tkring'); c.setAttribute('cx', r.getAttribute('cx')); c.setAttribute('cy', r.getAttribute('cy')); c.style.setProperty('--d', d + 's');
+    g.appendChild(c); return c;
+  },
+  // the step card at the top (the only place you see steps in compact mode, where the list is hidden): it slides up with a green
+  // glow, and a tick badge pops on it with sparks. Whether you clicked the card or the log ticked a step, the card you see now is the answer
+  card() {
+    const c = document.querySelector('#nextStep .nx:not(.opt):not(.mapnow)');
+    if (!c || document.hidden || document.body.classList.contains('collapsed') || this.reduced()) return;
+    c.querySelectorAll('.tkchk, .tkburst').forEach((x) => x.remove());
+    const chk = document.createElement('span'); chk.className = 'tkchk'; chk.textContent = '✓'; chk.setAttribute('aria-hidden', 'true');
+    c.classList.remove('nxjust'); void c.offsetWidth; c.classList.add('nxjust'); c.appendChild(chk);
+    const sp = this.sparks(c, 0);
+    setTimeout(() => { c.classList.remove('nxjust'); chk.remove(); sp.remove(); }, 1300);
+  },
+  init() {
+    let finished = null;
+    this.watch($('#route'), 'li[data-id]', {
+      burst: (li, d) => this.sparks(li, d),
+      after: (popped, same) => {
+        const box = $('#routeBox'), fin = !!box?.classList.contains('finished');
+        if (same && popped && fin && finished === false && !this.reduced()) { box.classList.add('celebrate'); setTimeout(() => box.classList.remove('celebrate'), 1700); }
+        if (same && popped) this.card();
+        finished = fin;
+      },
+    });
+    this.watch($('#buffs'), 'li[data-id]', {});
+    this.watch($('#map'), '.node[data-gi]', { done: (g) => /\b(done|recdone|complete)\b/.test(g.getAttribute('class') || ''), burst: (g, d) => this.ring(g, d) });
+    // the count bumps when it changes
+    const n = $('#routeN'); let last = n ? n.textContent : '';
+    if (n) new MutationObserver(() => { if (n.textContent !== last) { const had = last; last = n.textContent; if (had && n.textContent && !this.reduced()) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 500); } } }).observe(n, { childList: true, characterData: true, subtree: true });
   },
 };
 
@@ -3410,6 +3837,7 @@ const CharPage = {
   Setup.init();
   Wayfinding.init();
   CharPage.init();
+  Juice.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });

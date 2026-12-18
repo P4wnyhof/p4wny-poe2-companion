@@ -4859,7 +4859,7 @@
       "id": "act6-refuge-keep-helper",
       "needs": ["act6-refuge-endgame"],
       "finale": "helper",
-      "text": "{b:Keep the helper?} Keep it if you would like {hl:reminders to check vendors every 5 levels}, the {hl:Timer}, the {hl:Regex} tab (search filters for vendors and relics), the {hl:market checker} (Prices tab), and to {hl:stay up to date} with endgame functionality."
+      "text": "{b:Keep the helper?} Keep it if you would like {hl:reminders to check vendors every 5 levels}, the {hl:Timer}, the {hl:Regex} tab (search filters for vendors and relics), the {hl:market checker} (Market tab), and to {hl:stay up to date} with endgame functionality."
      }
     ],
     "notes": []

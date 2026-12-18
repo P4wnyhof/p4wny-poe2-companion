@@ -28,10 +28,12 @@
     <button data-tab="character" class="on">Character</button>
     <button data-tab="campaign">Campaign</button>
     <button data-tab="guides">Guides</button>
-    <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="mapping" id="mappingTab">Mapping</button>
-    <button data-tab="regex">Regex</button>
-    <button data-tab="prices">Prices</button>
+    <button data-tab="prices">Market</button>
+    <button data-tab="tools" id="toolsTab">Tools</button>
+    <!-- Timer and Regex live under Tools; their own buttons stay here, hidden, so the rest of the app can still open them -->
+    <button data-tab="timer" id="timerTab" class="hidden" tabindex="-1" aria-hidden="true">Timer</button>
+    <button data-tab="regex" class="hidden" tabindex="-1" aria-hidden="true">Regex</button>
     <button data-tab="settings" title="Settings">⚙</button>
   </nav>
 
@@ -126,7 +128,32 @@
     </section>
 
     <!-- SPEEDRUN TIMER -->
+    <!-- TOOLS: a start page with the in-app tools and links to the sites everyone uses; Regex and Timer are its other two pages -->
+    <section id="tab-tools" class="tab">
+      <div class="seg toolsnav" role="tablist" aria-label="Tools"><button data-tool="tools">Overview</button><button data-tool="regex">Regex</button><button data-tool="timer">Timer</button></div>
+      <div class="tgroup">In the app</div>
+      <div class="tgrid">
+        <button class="tcard" data-tool="regex"><span class="tc-i">.*</span><span class="tc-t"><b>Regex builder</b><small>Vendor, stash and relic searches</small></span><span class="tc-go" aria-hidden="true">›</span></button>
+        <button class="tcard" data-tool="timer"><span class="tc-i">⏱</span><span class="tc-t"><b>Speedrun timer</b><small>Split every act of your run</small></span><span class="tc-go" aria-hidden="true">›</span></button>
+      </div>
+      <div class="tgroup">On the web</div>
+      <div class="tgrid">
+        <button class="tcard" data-url="https://www.craftofexile.com/?game=poe2" title="https://www.craftofexile.com/?game=poe2"><span class="tc-i">CE</span><span class="tc-t"><b>Craft of Exile</b><small>Simulate crafting and see the chance of each mod</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://poe.ninja/poe2/economy" title="https://poe.ninja/poe2/economy"><span class="tc-i">PN</span><span class="tc-t"><b>poe.ninja prices</b><small>Live prices for currency and items</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://poe.ninja/poe2/builds" title="https://poe.ninja/poe2/builds"><span class="tc-i">PB</span><span class="tc-t"><b>poe.ninja builds</b><small>What the ladder is playing right now</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://mobalytics.gg/poe-2" title="https://mobalytics.gg/poe-2"><span class="tc-i">MO</span><span class="tc-t"><b>Mobalytics</b><small>Build guides and the build planner</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://poe2db.tw/us/" title="https://poe2db.tw/us/"><span class="tc-i">DB</span><span class="tc-t"><b>PoE2DB</b><small>Every item, skill and mod in one database</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.poe2wiki.net/" title="https://www.poe2wiki.net/"><span class="tc-i">WK</span><span class="tc-t"><b>PoE2 Wiki</b><small>The community wiki</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://maxroll.gg/poe2" title="https://maxroll.gg/poe2"><span class="tc-i">MX</span><span class="tc-t"><b>Maxroll</b><small>Guides and builds</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.filterblade.xyz/?game=Poe2" title="https://www.filterblade.xyz/?game=Poe2"><span class="tc-i">FB</span><span class="tc-t"><b>FilterBlade</b><small>Make your own loot filter</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" title="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2"><span class="tc-i">PoB</span><span class="tc-t"><b>Path of Building</b><small>Plan a build and check its damage (PoE2 version)</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.pathofexile.com/trade2" title="https://www.pathofexile.com/trade2"><span class="tc-i">TR</span><span class="tc-t"><b>Official trade site</b><small>Search what players are selling</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+      </div>
+      <div class="muted small" style="margin-top:8px">These open in your normal browser.</div>
+    </section>
+
     <section id="tab-timer" class="tab">
+      <div class="seg toolsnav" role="tablist" aria-label="Tools"><button data-tool="tools">Overview</button><button data-tool="regex">Regex</button><button data-tool="timer">Timer</button></div>
       <div id="tmRun">
       <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
       <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
@@ -144,6 +171,7 @@
 
     <!-- REGEX -->
     <section id="tab-regex" class="tab">
+      <div class="seg toolsnav" role="tablist" aria-label="Tools"><button data-tool="tools">Overview</button><button data-tool="regex">Regex</button><button data-tool="timer">Timer</button></div>
       <div class="seg" id="rxMode">
         <button data-m="vendor" class="on">Vendor</button>
         <button data-m="relic">Relics</button>
@@ -161,19 +189,19 @@
       <div class="row">
         <select id="league"></select>
         <select id="ptype"></select>
-      </div>
-      <div class="row">
-        <div class="seg" id="pview" style="margin:0;flex:2"><button data-v="list" class="on">List</button><button data-v="heat">Heatmap</button><button data-v="flip">Flips</button><button data-v="alerts">🔔 Alerts</button></div>
         <button id="punit" title="Switch price unit">⇄ unit</button>
         <button id="prefresh" title="Refresh now. Prices refresh by themselves once a day; this asks poe.ninja at most every 15 minutes.">↻</button>
         <button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">⤢ Full</button>
+      </div>
+      <div class="row">
+        <div class="seg" id="pview" style="margin:0;flex:1"><button data-v="list" class="on">List</button><button data-v="heat">Heatmap</button><button data-v="flip">Flips</button><button data-v="alerts">🔔 Alerts</button><button data-v="saved">★ Favorites</button></div>
       </div>
       <div class="pchint">
         <b>Price check an item</b>
         <div class="pcway">Point at it in the game and press <span id="pcKey" class="keys"><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
         <div class="pcway">Or copy it with <span class="keys"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>, then click <button id="pcClip">Check copied item</button></div>
       </div>
-      <div class="prow"><input id="psearch" type="search" placeholder="Search… e.g. divine, exalted, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
+      <div class="prow"><input id="psearch" type="search" placeholder="Search every category… e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
       <div id="pcompare" class="hidden"></div>
       <div id="pdetail" class="hidden"></div>
       <div id="pstatus" class="muted small"></div>
@@ -182,6 +210,7 @@
       <div id="pheat" class="hidden"></div>
       <div id="pflip" class="hidden"></div>
       <div id="palerts" class="hidden"></div>
+      <div id="psaved" class="hidden"></div>
     </section>
 
     <!-- SETTINGS -->
