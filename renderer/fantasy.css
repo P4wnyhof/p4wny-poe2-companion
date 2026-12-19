@@ -37,7 +37,7 @@ body.fantasy #tabs button { border-radius: 3px 3px 0 0; border-bottom: none; fon
 body.fantasy .seg button, body.fantasy .acts button { letter-spacing: .01em; }
 
 /* the big boxes: engraved panels */
-body.fantasy :is(.checkcard, #nextStep .nx, #nextStep .nx.mapnow, #lastMap, #mapStats, .mht, .mhtier, .pchint, #pdetail, #pcompare, .rxout, .xpcard, .guide, .warnbox, .updcard, #actEmpty, .mapwrap, #stepCard, #character .cp-card, #character .cp-hero, #character details, #pseason, .setup label.row, #toast, #zoneNotes .note, #tipTabs, #vendorTip, .alert, #charManage .mrow, #wayBody p) {
+body.fantasy :is(.checkcard, #nextStep .nx, #nextStep .nx.mapnow, #lastMap, #mapStats, .mht, .mhtier, .pchint, #pdetail, #pcompare, .rxout, .xpcard, .guide, .warnbox, .updcard, #actEmpty, .mapwrap, #stepCard, #pseason, .setup label.row, #toast, #zoneNotes .note, #tipTabs, #vendorTip, .alert, #charManage .mrow, #wayBody p) {
   background: var(--slab2); border: 1px solid #080604; border-radius: 3px; box-shadow: var(--edge-soft); }
 body.fantasy :is(#nextStep .nx.mapnow, #lastMap, .mhtier, #pdetail, #nextStep .nx:not(.opt)) { box-shadow: var(--edge-soft); } /* not the rows inside #mapStats: the box has its edge already, the rows had a second one inside it */
 body.fantasy .checkcard { border-left: 1px solid #080604; }
@@ -48,7 +48,7 @@ body.fantasy :is(.mhlist li.now, .mhlist li.sweet, #ptable tr.pick td) { box-sha
 body.fantasy #ptable { border-spacing: 0 3px; }
 body.fantasy #ptable td:first-child { border-radius: 3px 0 0 3px; } body.fantasy #ptable td:last-child { border-radius: 0 3px 3px 0; }
 /* headings and labels: serif small caps */
-body.fantasy :is(h3, .lml, .mht small, .mhlist li.hd, #nextStep .nx .lml, #mapStats .msl, .checkcard .hd b, #ptable thead th, .grp h4) { font-family: var(--serif); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+body.fantasy :is(h3, .lml, .mht small, .mhlist li.hd, #nextStep .nx .lml, #nextStep .nx > .nxl, #nowTitle .here, #mapStats .msl, .checkcard .hd b, #ptable thead th, .grp h4) { font-family: var(--serif); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
 body.fantasy :is(h3, .mht small, .mhlist li.hd, #ptable thead th, .grp h4) { color: #b9a572; font-size: 11px; }
 body.fantasy :is(.mht b, .mhlist .mn) { color: #f0dc9c; }
 body.fantasy .mhlist .mn { font-family: var(--serif); letter-spacing: 0; font-size: 13px; }
@@ -95,7 +95,6 @@ body.fantasy select { color-scheme: dark; }
 body.fantasy option, body.fantasy optgroup { background: #1b140d; color: #e6d9ae; font-family: var(--serif); }
 body.fantasy option:checked, body.fantasy option:hover { background: #8a3d12; color: #fff0cc; }
 
-body.fantasy #character .cp-cyc button { border-radius: 3px; background: var(--slab); border-color: #080604; box-shadow: var(--edge); }
 
 /* Tools: the cards are engraved slabs; the symbol sits in a fine double ring like the character medallions */
 body.fantasy .tcard { background: var(--slab2); border: 1px solid #080604; border-radius: 3px; box-shadow: var(--edge-soft); }

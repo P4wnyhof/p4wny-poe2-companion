@@ -1121,9 +1121,9 @@ const Campaign = {
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
-    const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
+    const pv = MapRun.avgFor(a.id);
     const fav = MapRun.isFav(a.id);
-    return `<div class="nx mapnow${fav ? ' fav' : ''}">${MapRun.favBtn(a.id)}<span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
+    return `<div class="nx mapnow${fav ? ' fav' : ''}"><span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="${pv ? 'Your average for this map: ' + MapRun.f(pv.avg) + ' (from ' + pv.n + ' runs). The clock turns amber when you are past it, red at one and a half times. ' : ''}Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -1320,21 +1320,16 @@ const Campaign = {
   // one step as a card: the label, the step, its rewards, whether it is worth it and how it gets ticked
   nxHtml(t, z, label, text, back, cls = '') {
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
-    // how the step gets ticked: a sentence in compact mode, a few words beside the label in the full window
-    const [icon, brief, full] = {
-      tick: ['⚡ ', 'Ticks itself', 'Ticks itself from the game log'],
-      suggest: ['⚡ ', 'Click when done', 'The game log may suggest it. If not, click once you have done it'],
-      manual: [TICK_ICON, 'Tick it yourself', "Can't be detected automatically: click here once you have done it"],
-    }[this.detection(t.id)];
-    const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
-      : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
+    // a Mark ✓ button ends the line (the same one as on the map line): the game log presses it by itself when it can see the step, otherwise you do (the tooltip says which)
+    const how = { tick: 'Ticks itself from the game log', suggest: 'Click when done. The game log may suggest it', manual: "Can't be detected automatically: click once you have done it" }[this.detection(t.id)];
+    const box = done ? `<span class="nxc mdone" title="Done: click to untick">✓ Done</span>` : `<button class="nxc mhbtn mdonebtn${hinted ? ' maybe' : ''}" title="${how}">Mark ✓</button>`;
     const more = this.moreHtml(t, z);
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}${t.finale ? ' finale' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
       ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
-      <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
+      ${more ? `<span class="nxi" title="${more.hint.slice(more.hint.indexOf(' ') + 1)}">${more.hint.slice(0, more.hint.indexOf(' '))}</span>` : ''}${box}${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
       ${more ? more.html : ''}
     </div>`;
   },
@@ -1965,7 +1960,7 @@ const Xp = {
     $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
     // your level, next to the XP badge in compact mode (the full window has it by your character's name)
     $('#lvPill').innerHTML = `${LV_ICON}<span>${esc(this.char?.level)}</span>`;
-    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your characters.</p>`;
+    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your Character page.</p>`;
     $('#lvPill').classList.toggle('hidden', !this.char?.level);
     const pill = $('#xpPill');
     if (!L || !A) { $('#xpPct').textContent = '—'; $('#xpCard').className = 'xpcard'; $('#xpVerdict').textContent = ''; pill.classList.add('hidden'); this.renderTables(L); return; }
@@ -2158,12 +2153,12 @@ const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'Uni
 const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
-  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
+  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, unitId: store.get('punitId', ''), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
     const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
-    pk(); this.pk = pk;
+    pk(); this.pk = pk; ItemTip.init();
     $('#pcClip').onclick = async () => {
       const r = await window.api.priceClip();
       if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
@@ -2178,7 +2173,7 @@ const Prices = {
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
-    $('#punit').onclick = () => { this.alt = !this.alt; store.set('palt', this.alt); this.draw(); };
+    $('#punit').onchange = () => { this.unitId = $('#punit').value; store.set('punitId', this.unitId); this.drawMovers(); this.draw(); }; // prices, changes and charts all follow this one currency
     $$('#pview button').forEach((b) => (b.onclick = () => { this.view = b.dataset.v; $$('#pview button').forEach((x) => x.classList.toggle('on', x === b)); this.draw(); }));
     $('#pstatus').textContent = 'Loading leagues…';
     const r = await window.api.ninja('/leagues');
@@ -2200,12 +2195,52 @@ const Prices = {
     const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
     for (const it of all) this.nm[it.id] = it.name;
     for (const it of all) if (it.image) this.icons.set(it.id, it.image);
-    if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
-    return { at: r.at, rows: (d.lines || []).map((l) => {
+    if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; this.rates = core.rates || {}; }
+    const rows = (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
       return { cat: pretty(t), id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
-        ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
-    }) };
+        chRaw: sp.totalChange, sparkRaw: Array.isArray(sp.data) ? sp.data : [], get ch() { return Prices.adj(this).ch; }, get spark() { return Prices.adj(this).data; }, n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
+    });
+    if (t === 'Currency') for (const x of rows) this.refRows[x.id] = x; // the currencies themselves, which other items' weekly change is measured in (see adj)
+    return { at: r.at, rows };
+  },
+  // poe.ninja gives the week's change in the currency an item trades most against (an Arcanist's Etcher in Exalted Orbs, say), not in Divine. When Exalted fell 80% in a week,
+  // an item that held its price in Exalted shows a big gain, while its price in Divine, and its chart, went down. So the change is converted through that currency's own week:
+  // (1 + the item's change in it) × (1 + its change in Divine), which makes the percentage agree with the price in the unit you see and with the chart.
+  refRows: {},
+  // the week's change in the chosen unit: an item's change in Divine, divided by that unit's own change in Divine (1 + a) / (1 + b)
+  adj(r) {
+    const p = this.adjP(r), u = this.uid, U = u !== this.primaryId ? this.refRows[u] : null;
+    if (!U) return p;
+    if (r.id === u) return { ch: 0, data: (p.data || []).map(() => 0) };
+    const ud = this.adjP(U).data;
+    if (!ud || !p.data || ud.length !== p.data.length || !ud.length) return p;
+    const data = p.data.map((x, i) => (x == null || ud[i] == null || 1 + ud[i] / 100 <= 0 ? null : ((1 + x / 100) / (1 + ud[i] / 100) - 1) * 100));
+    const last = data[data.length - 1];
+    return { ch: last == null ? p.ch : last, data };
+  },
+  adjP(r, depth = 0) {
+    const ref = r.mvc && r.mvc !== this.primaryId && depth < 3 ? this.refRows[r.mvc] : null;
+    if (!ref || ref === r) return { ch: r.chRaw, data: r.sparkRaw };
+    const rd = this.adjP(ref, depth + 1).data;
+    if (!rd || !r.sparkRaw || rd.length !== r.sparkRaw.length || !rd.length) return { ch: r.chRaw, data: r.sparkRaw };
+    const data = r.sparkRaw.map((p, i) => (p == null || rd[i] == null ? null : ((1 + p / 100) * (1 + rd[i] / 100) - 1) * 100));
+    const last = data[data.length - 1];
+    return { ch: last == null ? r.chRaw : last, data };
+  },
+  // the price history in a given currency. The list's price comes from the market the item trades most in; so when the chart is wanted in another unit (Divine), that market's
+  // history is converted through the currency's own history, instead of showing a thin direct market that can disagree with the price in the list.
+  async series(h, r, want) {
+    const main = r.mvc && r.mvc !== want ? h.find((p) => p.id === r.mvc) : null;
+    if (main) {
+      const ref = (this.curRows || []).find((x) => x.id === main.id && x.det);
+      const hr = ref ? await this.hist(ref).catch(() => null) : null, link = hr && hr.find((p) => p.id === want);
+      if (link) {
+        const k = new Map(link.pts.map((p) => [p.t, p.v])), pts = main.pts.filter((p) => k.has(p.t)).map((p) => ({ t: p.t, v: p.v * k.get(p.t), vol: p.vol }));
+        if (pts.length >= 3) return { id: want, pts };
+      }
+    }
+    return this.seriesFor(h, want);
   },
   // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
   async load(force) {
@@ -2218,7 +2253,7 @@ const Prices = {
       for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league, force); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
       this.fetchedAt = at || Date.now();
       // base currencies (for cross-rate checks) — cached, so cheap
-      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
+      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); this.curRows = c.rows; this.drawMovers(); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
       this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
@@ -2227,9 +2262,12 @@ const Prices = {
   },
   fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
   // value in the unit currently shown (primary or secondary)
-  val(v) { return this.alt && this.rate2 ? v * this.rate2 : v; },
-  get uname() { return this.alt && this.rate2 ? this.unit2 : this.unit; },
-  get uid() { return this.alt && this.rate2 ? this.secondaryId : this.primaryId; },
+  // the currency everything is shown in: the one picked at the top (Divine, Exalted, Chaos), else poe.ninja's own (Divine). A price is kept in Divine; it is converted when shown.
+  rateOf(id) { return id === this.primaryId ? 1 : (this.rates && this.rates[id]) || 0; },
+  val(v) { return v * (this.rateOf(this.uid) || 1); },
+  get uid() { return this.unitId && this.rateOf(this.unitId) ? this.unitId : this.primaryId; },
+  get uname() { return this.nm[this.uid] || (this.uid === this.primaryId ? this.unit : this.uid); },
+  units() { return [this.primaryId, ...Object.keys(this.rates || {})].filter((id, i, a) => id && this.rateOf(id) && a.indexOf(id) === i); },
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
   spark(data) {
@@ -2244,13 +2282,13 @@ const Prices = {
     const d = r.spark || [], pts = []; let lastPct = null;
     d.forEach((p, i) => { if (p != null && isFinite(p)) { pts.push({ i, p }); lastPct = p; } });
     if (pts.length < 2 || !(r.v > 0) || 1 + lastPct / 100 <= 0) return '';
-    const base = r.v / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
+    const base = this.val(r.v) / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
     const vals = pts.map((q) => base * (1 + q.p / 100)), mn = Math.min(...vals, base), mx = Math.max(...vals, base), k = mx - mn || 1;
     const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - 12 - py * 2);
     const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
     const bot = H - 12 - py, area = 'M' + X(pts[0].i).toFixed(1) + ',' + bot + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + bot + ' Z', d0 = new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(this.val(vals[j]))).join('\n') + '\nClick the row for the full chart.';
+    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(vals[j])).join('\n') + '\nClick the row for the full chart.';
     const last = pts[pts.length - 1];
     return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
   },
@@ -2287,15 +2325,15 @@ const Prices = {
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
   draw() {
-    const uic = this.icons.get(this.uid);
-    $('#punit').innerHTML = '⇄ ' + (uic ? iconHtml(uic, this.uname, 'ui') : esc(this.uname || 'unit'));
-    $('#punit').title = 'Prices in ' + (this.uname || '') + ' — click to switch';
+    const opts = this.units().map((id) => '<option value="' + esc(id) + '">' + esc((this.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
+    if ($('#punit').dataset.o !== opts) { $('#punit').innerHTML = opts; $('#punit').dataset.o = opts; }
+    $('#punit').value = this.uid; $('#punit').title = 'Show prices, changes and charts in this currency';
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
     const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
     $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
-    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
+    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
     if (away) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
     $('#pstatus').classList.remove('hidden');
     this.drawCompare();
@@ -2392,7 +2430,7 @@ const Prices = {
     if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
     else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already in your favorites', 3000); }
     else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
-    this.svSave(); return true;
+    this.svFx = { id: this.svOpen, kind: 'new' }; this.svSave(); return true;
   },
   drawSaved() {
     const box = $('#psaved');
@@ -2421,7 +2459,7 @@ const Prices = {
     list.innerHTML = rows.length ? rows.map((x) => {
       const h = this.itemHead(x.text), pic = this.svPic(h), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
       const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
-      return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
+      return `<details class="sv ${cls}${x.fav ? ' pinned' : ''}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
         <summary>${pic ? `<img class="svpic" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
           <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="edit" title="Change this item">✎</button><button data-a="del" title="Remove from the list">✕</button></summary>
         <div class="svb"><div class="sv-card">${pic ? `<img class="svbig" src="${esc(pic)}" alt="" loading="lazy">` : ''}${this.itemHtml(x.text)}</div>
@@ -2433,7 +2471,7 @@ const Prices = {
       d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
         e.preventDefault(); e.stopPropagation();
         if (b.dataset.a === 'edit') { this.svForm(x.id); return; }
-        if (b.dataset.a === 'fav') x.fav = !x.fav; else this.saved.splice(this.saved.indexOf(x), 1);
+        if (b.dataset.a === 'fav') { x.fav = !x.fav; if (x.fav) this.svFx = { id: x.id, kind: 'pin' }; } else this.saved.splice(this.saved.indexOf(x), 1);
         this.svSave(); this.drawSaved();
       }));
       d.ontoggle = () => { if (d.open) this.svOpen = x.id; else if (this.svOpen === x.id) this.svOpen = null; };
@@ -2441,6 +2479,20 @@ const Prices = {
       const setPrice = () => { const n = parseFloat(d.querySelector('.svpn').value); x.price = n > 0 ? { n, cur: d.querySelector('.svpc').value } : null; this.svSave(); this.drawSaved(); };
       d.querySelector('.svpn').onchange = setPrice; d.querySelector('.svpc').onchange = () => { if (x.price) setPrice(); };
     });
+    if (this.svFx) { const f = this.svFx; this.svFx = null; requestAnimationFrame(() => this.svPlay(f)); }
+  },
+  // the flourish for a favorite: a new one drops in with a gold glow, a pinned one glows and shines; the star spins and throws sparks
+  svPlay(f) {
+    if (document.hidden || Juice.reduced() || this.view !== 'saved') return;
+    const d = [...document.querySelectorAll('#svlist .sv')].find((x) => x.dataset.id === f.id); if (!d) return;
+    const cls = f.kind === 'new' ? 'fxnew' : 'fxpin', b = d.querySelector('.svfav');
+    d.classList.remove('fxnew', 'fxpin'); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.classList.remove(cls), 1500);
+    if (f.kind === 'new') d.scrollIntoView({ block: 'nearest' });
+    if (b) {
+      b.classList.add('fxon'); setTimeout(() => b.classList.remove('fxon'), 1000);
+      const sp = document.createElement('span'); sp.className = 'favburst'; sp.setAttribute('aria-hidden', 'true');
+      sp.innerHTML = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<i style="--a:' + a + 'deg"></i>').join(''); b.appendChild(sp); setTimeout(() => sp.remove(), 900);
+    }
   },
   // every base item and unique the app has art for, as names to pick from (the file keeps them in lower case)
   async svNameList() {
@@ -2567,6 +2619,72 @@ const Prices = {
     $('.x', el).onclick = () => { this.picks = []; this.draw(); };
     this.drawDetail();
   },
+  // the row (or currency) behind a "id|name" key, from the list on show or the currency list
+  rowByKey(key) {
+    const [id, ...n] = key.split('|'), name = n.join('|');
+    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || null;
+  },
+  // ── the three carousels on top: the eight currencies that rose most and fell most this week, for cheap, middle and expensive currency ──
+  // "Early / Mid / Late season" is by price: what you use while levelling and starting to craft, what you save for mid-league, and the late-league big spenders.
+  TIERS: [
+    ['Early season', 0, 0.03, 'Cheap everyday currency, the kind you use while levelling and starting to craft (worth under 0.03 Divine each).', 'Cheap everyday currency, used while levelling and starting to craft.'],
+    ['Mid season', 0.03, 1, 'Mid-priced currency (0.03 to 1 Divine each), what most crafting is spent on.', 'Mid-priced currency, what most crafting is spent on.'],
+    ['Late season', 1, Infinity, 'The expensive end: currency worth 1 Divine or more each.', 'The expensive end, saved for and spent late in a league.']
+  ],
+  // the season group of a currency and the reasons for it, specific to this item (the same price rule the carousels use)
+  tierIndex(v) { const d = this.divOf(v); return this.TIERS.findIndex(([, lo, hi]) => d >= lo && d < hi); },
+  tierOf(r, info) {
+    if (!r || r.ty !== 'Currency' || !(r.v > 0)) return '';
+    const i = this.tierIndex(r.v), t = this.TIERS[i]; if (!t) return '';
+    const d = this.divOf(r.v), short = (k) => this.TIERS[k][0].replace(' season', ''), div = (x) => this.fmt(x) + ' Divine';
+    const all = (this.curRows || []).filter((x) => x.ty === 'Currency' && x.v > 0), dear = all.filter((x) => x.v > r.v).length + 1; // 1 = the most expensive
+    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+    const range = t[1] === 0 ? 'under ' + div(t[2]) : t[2] === Infinity ? div(t[1]) + ' or more' : div(t[1]) + ' to ' + div(t[2]);
+    const why = [`Worth <b>${div(d)}</b> each, inside ${t[0]}\u2019s range (${range}). ${dear === 1 ? 'The most expensive' : 'The ' + ord(dear) + ' most expensive'} of ${all.length} currencies.`];
+    if (r.id === this.primaryId) why[0] = `Worth <b>1 Divine</b>: it is the unit every price here is measured in, and ${t[0]}\u2019s range starts at 1 Divine.`;
+    // close to a line: it can change group when the price moves
+    const near = [[t[1], i - 1], [t[2], i + 1]].find(([line, k]) => this.TIERS[k] && line > 0 && isFinite(line) && Math.max(d, line) / Math.min(d, line) <= 1.35);
+    if (near && r.id !== this.primaryId) why.push(`It is close to the ${short(i)} / ${short(near[1])} line (${div(near[0])}), so it can move between the two as its price changes.`);
+    // its family: Lesser / Greater / Perfect versions of one currency
+    const base = (n) => n.replace(/^(Lesser|Greater|Perfect) /, ''), rank = (n) => ['Lesser', 'Greater', 'Perfect'].indexOf(n.split(' ')[0]) + 1 || 1.5;
+    const fam = all.filter((x) => base(x.name) === base(r.name)).sort((a, b) => rank(a.name) - rank(b.name));
+    if (fam.length > 1) why.push('Same currency, stronger versions: ' + fam.map((x) => { const w = x === r || (x.id === r.id && x.name === r.name) ? 'b' : 'span', kind = /^(Lesser|Greater|Perfect) /.test(x.name) ? x.name.split(' ')[0] : 'Plain'; return `<${w}>${kind} ${short(this.tierIndex(x.v))}</${w}>`; }).join(' \u2192 ') + '. Each step up costs more, so the stronger the version, the later it belongs.');
+    if (info && info.l >= 2) why.push(`It starts dropping at area level <b>${info.l}</b>${info.l >= 70 ? ', so it mostly turns up in high-level endgame areas.' : '.'}`);
+    if (this.divOf(r.vol) < 3 && r.id !== this.primaryId) why.push('Hardly traded, so its price is shaky and it is left out of the carousels.');
+    return `<b>${t[0]}</b>${why.map((x) => '<span class="itwhy">' + x + '</span>').join('')}`;
+  },
+  divOf(v) { // a price in Divine, whatever unit poe.ninja uses
+    if (this.primaryId === 'divine') return v;
+    const k = this.rates && this.rates.divine; return k ? v * k : v;
+  },
+  pct(x) { const a = Math.abs(Math.round(x)); return (x > 0 ? '+' : x < 0 ? '−' : '') + (a >= 1000 ? (a / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : a) + '%'; },
+  drawMovers() {
+    const box = $('#pmovers'); if (!box) return;
+    clearInterval(this.mvT);
+    const cur = (this.curRows || []).filter((r) => r.ty === 'Currency' && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
+    if (cur.length < 6) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
+    box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
+      const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
+      const up = rows.filter((r) => r.ch > 0).sort((a, b) => b.ch - a.ch).slice(0, 8), dn = rows.filter((r) => r.ch < 0).sort((a, b) => a.ch - b.ch).slice(0, 8);
+      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl" title="${esc(tip + ' Top 8 gainers and losers over the last 7 days. Click to switch.')}"><b>${name.replace(' season', '<span class="ss"> season</span>')}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
+      return `<div class="mv" data-s="0" data-i="${i}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
+    }).join('');
+    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
+    this.mvTick = 0;
+    $$('#pmovers .mv').forEach((m) => (m.onclick = () => { m.dataset.s = m.dataset.s === '0' ? '1' : '0'; }));
+    // pressing an item opens its whole price history (the chart set to the whole season); pressing it again closes it
+    $$('#pmovers .mvc').forEach((c) => (c.onclick = (e) => {
+      e.stopPropagation();
+      const r = this.rowByKey(c.dataset.id); if (!r) return;
+      if (this.picks.length === 1 && this.picks[0].id === r.id && this.picks[0].name === r.name) this.picks = []; else { store.set('prange', 'all'); this.picks = [r]; }
+      this.draw();
+    }));
+    this.mvT = setInterval(() => { // one carousel turns every 2.5 s, so each one turns every 7.5 s and never all together
+      const on = $('#tab-prices').classList.contains('on'), ms = $$('#pmovers .mv'), m = ms[this.mvTick++ % ms.length];
+      if (on && m && !m.matches(':hover')) m.dataset.s = m.dataset.s === '0' ? '1' : '0';
+    }, 2500);
+  },
   paintStatus() { $('#pstatus').textContent = (this.stat || '') + (this.seasonTxt ? ' · ' + this.seasonTxt : ''); },
   // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
   async loadSeason(league) {
@@ -2616,7 +2734,8 @@ const Prices = {
     let h = null; try { h = await this.hist(r); } catch {}
     if (token !== this.dtok || this.picks[0] !== r) return;
     if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
-    const want = this.alt && this.secondaryId ? this.secondaryId : this.primaryId, S = this.seriesFor(h, want), ref = this.seriesFor(h, this.primaryId);
+    const want = this.uid, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
+    if (token !== this.dtok || this.picks[0] !== r) return;
     this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   },
   paintDetail(r, S, ref) {
@@ -2821,6 +2940,78 @@ const Hotkeys = {
       if (!mods.length && !/^F\d+$/.test(key)) { toast('Use Ctrl, Alt or Shift with that key (F-keys work alone), so typing in the game still works'); return; }
       inp.value = [...mods, key].join('+'); inp.blur(); this.save();
     }));
+  }
+};
+
+// ── the hover card on the Market tab: what an item does ──
+// The text comes from data/item-info.json (shipped with the app, so nothing is fetched when you hover). If an item turns up that the list does not know (a new league),
+// the app downloads the game data once, keeps it, and asks again at most once a month (main.js, itemInfo:refresh).
+const ItemTip = {
+  info: null, asked: false, el: null, timer: 0, over: null, x: 0, y: 0,
+  async lookup(r) {
+    if (!this.info) this.info = (await window.api.data('item-info')) || {};
+    const k = String(r.name).toLowerCase();
+    if (!this.info[k] && r.ty && !this.asked) { this.asked = true; if (await window.api.itemInfoRefresh()) this.info = (await window.api.data('item-info')) || this.info; }
+    return this.info[k] || null;
+  },
+  init() {
+    if (this.el) return;
+    this.el = document.createElement('div'); this.el.id = 'itip'; this.el.className = 'hidden'; document.body.appendChild(this.el);
+    const tab = $('#tab-prices');
+    // The row under the pointer is known by its key (id|name), not by the element: a search or a category change draws the list again (many times while the other
+    // categories load), and a card tied to the element would be shut and restarted by each redraw and never get to show.
+    const track = (e) => {
+      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]'), key = t ? t.dataset.id + (t.classList.contains('mvc') ? '#chip' : '') : null;
+      this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
+      if (key && key === this.over) { // same item: after a redraw, hold on to the new row; after a scroll closed the card, open it again
+        if (t !== this.row) { this.row = t; if (!this.el.classList.contains('hidden')) this.strip(t); }
+        if (this.el.classList.contains('hidden') && !this.timer && !this.busy) this.timer = setTimeout(() => this.open(t, key), 280);
+        else if (!this.el.classList.contains('hidden')) { const c = !!e.target.closest('.cht'); if (c !== this.chOn) { this.chOn = c; this.chart(c); } else this.place(); }
+        return;
+      }
+      this.hide(); this.over = key; this.row = t;
+      if (t) this.timer = setTimeout(() => this.open(t, key), 280);
+    };
+    tab.addEventListener('mouseover', track);
+    tab.addEventListener('mousemove', track);
+    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
+    document.addEventListener('scroll', () => this.hide(), true);
+    tab.addEventListener('mousedown', () => this.hide());
+  },
+  hide() { clearTimeout(this.timer); this.timer = 0; this.el.classList.add('hidden'); this.unstrip(); },
+  // the browser would show its own tooltip (the little chart's days, the change) on top of the card: take those texts out while the card is open, and restore them after
+  strip(t) {
+    this.unstrip(); this.held = [];
+    for (const e of [t, ...t.querySelectorAll('[title], svg title')]) {
+      if (e.localName === 'title') { this.held.push([e, e.textContent]); e.textContent = ''; }
+      else if (e.hasAttribute('title')) { this.held.push([e, e.getAttribute('title')]); e.removeAttribute('title'); }
+    }
+  },
+  unstrip() { for (const [e, v] of this.held || []) { if (e.localName === 'title') e.textContent = v; else e.setAttribute('title', v); } this.held = []; },
+  async open(t, key) {
+    this.timer = 0;
+    const r = Prices.rowByKey(t.dataset.id); if (!r) return;
+    this.busy = true; let info; try { info = await this.lookup(r); } finally { this.busy = false; }
+    if (this.over !== key) return; // moved away meanwhile
+    t = this.row || t; // the row as it is now, if the list was drawn again
+    const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
+    this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
+      + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
+      + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+    // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
+    const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
+    if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
+    if (t.classList.contains('mvc')) this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
+    this.strip(t);
+    this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
+  },
+  chart(on) { const d = this.el.querySelector('.itday'); if (d) { d.classList.toggle('hidden', !on); this.place(); } },
+  place() {
+    const el = this.el, w = el.offsetWidth, h = el.offsetHeight;
+    let x = this.x + 14, y = this.y + 18;
+    if (x + w > innerWidth - 6) x = Math.max(6, this.x - w - 14);
+    if (y + h > innerHeight - 6) y = Math.max(6, this.y - h - 12);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
   }
 };
 
@@ -3043,12 +3234,12 @@ const MapRun = {
     this.save(); this.draw(); this.drawLast();
     if (!catchup && this.isFav(d.id) && !(r && r.id === d.id && String(r.seed) === String(d.seed))) setTimeout(() => this.favFx(d.id, false), 600); // a map you like: the card shines once as you walk in
   },
-  // a finished map goes into the history (the last 40), unless you were barely in it
+  // a finished map goes into the history (the last 1000), unless you were barely in it
   hist: store.get('mapHist', []),
   archive(r) {
     if (!r || r.arch || (r.spent < 10000 && !r.deaths)) return;
     this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, result: r.result || '', at: r.at || Date.now() });
-    this.hist.length = Math.min(this.hist.length, 150); store.set('mapHist', this.hist);
+    this.hist.length = Math.min(this.hist.length, 1000); store.set('mapHist', this.hist);
   },
   // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
   xpAt(a) { const L = Xp.char?.level; return L && a ? Math.round(Xp.mult(L, a) * 100) : 0; },
@@ -3156,11 +3347,12 @@ const MapRun = {
     if (!show) return;
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
+    const pin = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500z"/><path d="M9 3.500v14.500M15 6v14.500"/></svg>'; // a folded map: the maps you have been to
     const small = Compact.on; // the small window: only the top numbers
-    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
-    const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
-      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
+    const name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = 'Stats', // the map and its tier are on the card above: the label does not repeat them
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', ['total ' + pin + ' ' + b(A.n), 'avg ⏱ ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : '']) : '';
     el.innerHTML = cur + map;
   },
   // the Mapping tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.
@@ -3209,9 +3401,9 @@ const MapRun = {
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
     el.classList.toggle('fav', this.isFav(r.id));
-    el.innerHTML = this.favBtn(r.id) + '<span class="lml' + (this.isFav(r.id) ? ' favl' : '') + '">' + (this.isFav(r.id) ? 'Favorite' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : '') + '">' + (this.isFav(r.id) ? 'Favorite' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
-      + '<span class="mbtns">' + this.doneChip(r) + this.btns(r, over) + '</span>';
+      + '<span class="mbtns">' + this.favBtn(r.id) + this.doneChip(r) + this.btns(r, over) + '</span>';
   },
   // ★ favorite maps: the kinds of map you like (by the game's id for the map, the same one By map groups by). { id: name }
   favs: store.get('mapFavs', {}),
@@ -3249,7 +3441,7 @@ const MapRun = {
   },
   ask: false, // the Mark done button was clicked: Success / Failed is on offer
   // 7 seconds after a map is marked done, its card slowly folds away; the numbers stay in the line below it and in History
-  folded: '', foldT: 0, folding: false,
+  folded: (() => { const r = store.get('mapRun', null); return r && r.done ? r.at + ':' + r.id : ''; })(), foldT: 0, folding: false, // a map that was already marked done when the app started has folded away long ago
   key(r) { return r ? r.at + ':' + r.id : ''; },
   isFolded() { const r = this.run; return !!r && !!r.done && !r.since && !this.ask && this.folded === this.key(r); },
   scheduleFold() { clearTimeout(this.foldT); this.folded = ''; this.folding = false; const k = this.key(this.run); this.foldT = setTimeout(() => this.fold(k), 7000); },
@@ -3262,13 +3454,12 @@ const MapRun = {
     this.foldT = setTimeout(() => { this.folding = false; if (this.key(this.run) !== k) return; this.folded = k; this.redrawCard(); }, 1700);
   },
   doneChip(r) { return !r?.done || this.ask ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed ▾</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success ▾</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done ▾</span>'; },
-  // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel) and History
+  // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel)
   btns(r, over) {
-    const hist = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button>';
-    if (!r || (!r.done && over)) return hist;
+    if (!r || (!r.done && over)) return '';
     if (this.ask) return '<button class="mhbtn mwin" data-mapres="win" title="You beat the map">✓ Success</button><button class="mhbtn mfail" data-mapres="fail" title="You died out, ran out of time or gave up">✗ Failed</button><button class="mhbtn" data-mapcancel title="' + (r.done ? 'Keep it as it is' : 'Not done yet') + '">×</button>';
-    if (r.done) return hist;
-    return '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>' + hist;
+    if (r.done) return '';
+    return '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">Mark ✓</button>';
   },
   // a click on the ✓ / ✗ of a map in the list: success becomes failed and the other way round
   flip(key) {
@@ -3450,10 +3641,11 @@ async function openInFull(go) {
 const Compact = {
   on: false,
   init() {
-    $('#lvPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Chars.open = true; Chars.draw(); });
+    $('#lvPill').onclick = () => openInFull(() => $('#tabs [data-tab="character"]').click());
     $('#buffPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Campaign.showBuffs = true; Campaign.render(); });
     $('#btnCompact').onclick = () => window.api.compact(!this.on);
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
+    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#toast')); // a notice grows the window by its own height, and it shrinks back when the notice goes
     let turned = 0, last = 0;
     window.addEventListener('wheel', (e) => {
       if (!this.on || e.ctrlKey) return;
@@ -3486,7 +3678,8 @@ const Compact = {
     if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
     const main = $('main'), c = getComputedStyle(main);
     const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
-    const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2; // 2 = the window border
+    const note = $('#toast'), noteH = note.offsetHeight ? note.offsetHeight + parseFloat(getComputedStyle(note).marginTop) + parseFloat(getComputedStyle(note).marginBottom) : 0; // a notice sits below the content, it does not cover it
+    const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around + noteH) + 2; // 2 = the window border
     // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
     // count towards that: it goes back to its size when the mouse leaves
     const details = $$('#nextStep .more, #trialCard ul, #fightCard ul').reduce((n, e) => n + e.offsetHeight, 0);
@@ -3499,7 +3692,7 @@ const Compact = {
 // CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
 // ═════════════════════════════════════════════════════════════════════════
 const CharPage = {
-  data: null, got: 0, busy: false, sig: '', open: { cpGear: true, cpSkills: true },
+  data: null, got: 0, busy: false, sig: '', tab: store.get('charTab', 'chars'), open: { cpGear: true, cpSkills: true },
   ICON: {
     pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
     go: 'M5 12h14M13 6l6 6-6 6',
@@ -3512,12 +3705,10 @@ const CharPage = {
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const a = b.dataset.act;
-      if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
+      if (a === 'campaign' || a === 'settings' || a === 'mapping') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
-      else if (a === 'cycle') { // the next or the previous character, round and round
-        const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp), i = names.indexOf(Chars.active);
-        if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
-      }
+      else if (a === 'newchar') Chars.newCharacter();
+      else if (a === 'ctab') { this.tab = b.dataset.t; store.set('charTab', this.tab); this.draw(); el.scrollTop = 0; }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
       else if (a === 'importbuild') this.importBuild({ download: b.dataset.dl });
       else if (a === 'addbuild') { this.impOpen = true; this.pollDl(true); this.draw(); }
@@ -3542,15 +3733,11 @@ const CharPage = {
       if (!hasFile(e)) return; e.preventDefault(); depth = 0; el.classList.remove('dropping');
       for (const f of [...e.dataTransfer.files].slice(0, 5)) { if (f.size > 2e6) { toast('“' + f.name + '” is too big for a build file.', 4000); continue; } await this.importBuild({ name: f.name, text: await f.text() }); }
     });
-    // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
       if (e.target.dataset.act === 'buildsel') {
         const mine = store.get('homeBuild', {}), v = e.target.value; if (v === '__game') delete mine[Chars.active]; else mine[Chars.active] = v;
         store.set('homeBuild', mine); this.draw(); return;
       }
-      const k = e.target.dataset.pref;
-      if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
-      const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
     });
     // point at an item: its name and the stats the build lists for it, in a small card by it
     const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cpFloat', className: 'hidden' }));
@@ -3684,6 +3871,154 @@ const CharPage = {
     const hit = Builds.CLASSES.find(([n, asc]) => [n, ...asc].some((x) => x.toLowerCase() === c));
     return hit ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + hit[3] + '"/></svg>' : '<b>' + esc(String(name || '?').charAt(0).toUpperCase()) + '</b>';
   },
+  // ── statistics: what the map history knows about you, the things you have earned, and what is worth doing next
+  // m:ss, or "2h 10m" for a long time
+  long(ms) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? h + 'h ' + String(m % 60).padStart(2, '0') + 'm' : Math.max(1, m) + 'm'; },
+  numbers() {
+    const MR = MapRun, H = MR.hist.filter((h) => h.spent >= 30000 || h.done); // newest first; barely-entered maps do not count
+    const n = H.length, ok = H.filter((h) => h.done && h.result !== 'fail'), fin = H.filter((h) => h.done).length, sr = MR.rate(H);
+    const time = H.reduce((a, h) => a + h.spent, 0), dead = H.reduce((a, h) => a + (h.deaths || 0), 0);
+    const flawless = H.filter((h) => h.result === 'win' && !h.deaths).length;
+    const res = H.filter((h) => h.result === 'win' || h.result === 'fail');
+    let streak = 0; for (const h of res) { if (h.result === 'win') streak++; else break; }
+    let best = 0, run = 0; for (const h of res.slice().reverse()) { run = h.result === 'win' ? run + 1 : 0; best = Math.max(best, run); }
+    const timed = H.filter((h) => h.spent >= 30000 && h.result !== 'fail');
+    const pick = (a, f) => a.reduce((x, h) => (x === null || f(h, x) ? h : x), null);
+    const fastest = pick(timed, (h, x) => h.spent < x.spent), longest = pick(timed, (h, x) => h.spent > x.spent), hardest = pick(H.filter((h) => h.deaths > 0), (h, x) => h.deaths > x.deaths || (h.deaths === x.deaths && h.spent > x.spent));
+    const by = {}; H.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, best: Infinity, w: 0, m: 0 }); if (h.name) g.name = h.name; g.n++; if (h.spent >= 30000 && h.result !== 'fail') g.best = Math.min(g.best, h.spent); if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; });
+    const most = Object.values(by).sort((a, b) => b.n - a.n)[0] || null;
+    const days = {}; H.forEach((h) => { const k = new Date(h.at).toDateString(); days[k] = (days[k] || 0) + 1; });
+    const today = days[new Date().toDateString()] || 0, bestDay = Math.max(0, ...Object.values(days));
+    const topTier = Math.max(0, ...ok.filter((h) => h.level >= 65 && h.level <= 80).map((h) => h.level - 64));
+    const favs = Object.entries(MR.favs).map(([id, name]) => ({ id, name: (by[id] && by[id].name) || name, n: by[id] ? by[id].n : 0, best: by[id] ? by[id].best : Infinity, w: by[id] ? by[id].w : 0, m: by[id] ? by[id].m : 0 }));
+    return { n, fin, sr, time, dead, flawless, streak, best, fastest, longest, hardest, most, today, bestDay, topTier, favs, ups: H.reduce((a, h) => a + (h.ups || 0), 0) };
+  },
+  // the things to earn: each kind has levels, in order. cur is where you are on that kind of thing.
+  achievements(S) {
+    const kinds = [
+      { k: 'Maps', ic: 'map', cur: S.n, show: (v) => v, steps: [[1, 'First Steps', 'Play your first map'], [10, 'Waystone Walker', 'Play 10 maps'], [25, 'Cartographer', 'Play 25 maps'], [50, 'Pathfinder', 'Play 50 maps'], [100, 'Centurion', 'Play 100 maps'], [250, 'Atlas Master', 'Play 250 maps']], left: (d) => d + (d === 1 ? ' map' : ' maps') },
+      { k: 'Flawless', ic: 'shield', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
+      { k: 'Streak', ic: 'flame', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
+      { k: 'Tier', ic: 'mountain', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], tag: (v) => 'T' + v, left: (d, need) => 'a clear at T' + need },
+      { k: 'Favorites', ic: 'star', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
+      { k: 'Time', ic: 'hourglass', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], tag: (v) => v + 'h', left: (d) => this.long(d * 3600000) + ' more' },
+    ];
+    let got = 0, total = 0; const next = [], shelf = [];
+    for (const [ci, kd] of kinds.entries()) {
+      let first = true; const row = [];
+      for (const [i, [need, name, desc]] of kd.steps.entries()) {
+        total++; const g = kd.cur >= need, isNext = !g && first;
+        if (g) got++; else if (first) { first = false; next.push({ name, desc, cur: kd.cur, need, p: kd.cur / need, kd }); }
+        row.push({ ci, ic: kd.ic, lv: Math.round((i * 5) / Math.max(1, kd.steps.length - 1)), need, name, desc, got: g, next: isNext, p: Math.min(1, kd.cur / need), tag: kd.tag ? kd.tag(need) : String(need) });
+      }
+      shelf.push({ k: kd.k, row });
+    }
+    next.sort((a, b) => b.p - a.p);
+    // your rank: the highest title for the number of maps you have played, and how far it is to the next one
+    const mk = kinds[0].steps, earned = mk.filter(([need]) => S.n >= need), nx = mk.find(([need]) => S.n < need), last = earned[earned.length - 1], prev = last ? last[0] : 0;
+    const rank = { name: last ? last[1] : 'Newcomer', next: nx ? nx[1] : '', left: nx ? nx[0] - S.n : 0, p: nx ? (S.n - prev) / (nx[0] - prev) : 1 };
+    return { got, next: next.slice(0, 3), total, shelf, rank };
+  },
+  // each picture is a path in a 24 × 24 box, drawn as a line
+  HOF: {
+    trophy: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8',
+    map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+    check: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l3 3 5-6',
+    clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+    skull: 'M12 3a8 8 0 00-5 14v3h10v-3a8 8 0 00-5-14zM9.5 12h.01M14.5 12h.01M10 17v3M14 17v3',
+    shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2.200 2.200L15 10',
+    bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
+    hourglass: 'M7 3h10M7 21h10M8 3c0 5 4 5 4 9s-4 4-4 9M16 3c0 5-4 5-4 9s4 4 4 9',
+    star: 'M12 3.500l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 17.300l-5.400 3 1.100-6.100L3.200 9.900l6.100-.8z',
+    mountain: 'M3 20l6-11 4 6 3-4 5 9z',
+    flame: 'M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z',
+    cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  },
+  ico: (n) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CharPage.HOF[n] + '"/></svg>',
+  // six badge shapes (in a 48 × 52 box) from the simplest to the grandest, and the metal each is made of
+  BADGE: [
+    'M24 4a20 20 0 1 0 .01 0z',
+    'M24 3l18 10.500v24L24 48 6 37.500v-24z',
+    'M7 8h34v18c0 11-8 18-17 22-9-4-17-11-17-22z',
+    'M7 13l6-8 5 6 6-9 6 9 5-6 6 8v14c0 11-8 17-17 21-9-4-17-10-17-21z',
+    'M24 2l19 14-7 30H12L5 16z',
+    'M24 1l4.500 14L41 7l-5.500 13.500L49 26l-13.500 5.500L41 45l-12.500-8L24 51l-4.500-14L7 45l5.500-13.500L-1 26l13.500-5.500L7 7l12.500 8z',
+  ],
+  // one colour for each kind of trophy (Maps gold, Flawless steel, Streak ember, Tier sapphire, Favorites ruby, Time amethyst): the shape says how far you got
+  BADGE_METAL: [['#ffe9a0', '#b27a1c'], ['#f1f4f8', '#7c8594'], ['#ffc27a', '#c4491a'], ['#9fdcff', '#2a64ad'], ['#ffa3b3', '#a42846'], ['#e3c4ff', '#6a3aa8']],
+  // the gradients are drawn once for all the badges
+  badgeDefs() { return '<svg class="bd-defs" width="0" height="0" aria-hidden="true"><defs>' + this.BADGE_METAL.map((m, i) => '<linearGradient id="bdm' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient>').join('') + '</defs></svg>'; },
+  trophy(m) {
+    const shape = this.BADGE[m.lv], st = m.got ? 'got' : m.next ? 'next' : 'lock';
+    return '<svg class="bd lv' + m.lv + ' cat' + m.ci + ' ' + st + '" viewBox="-2 0 52 52" aria-hidden="true"><path class="f" d="' + shape + '"' + (m.got ? ' fill="url(#bdm' + m.ci + ')"' : '') + '/>'
+      + '<path class="in" d="' + shape + '" transform="translate(24 26) scale(.78) translate(-24 -26)"/>'
+      + '<g class="ic" transform="translate(12 14)"><path d="' + this.HOF[m.ic] + '"/></g></svg>';
+  },
+  statsHtml() {
+    const S = this.numbers(), A = this.achievements(S), f = (ms) => MapRun.f(ms), r1 = (v) => Math.round(v * 10) / 10, R = A.rank;
+    // what to do next: the streak, then the day, then the goal that is nearest
+    const nudge = [];
+    if (!S.n) nudge.push('Enter your first map: your numbers, records and trophies start here.');
+    else {
+      if (S.streak >= 2) nudge.push('<b>' + S.streak + ' wins in a row.</b> Keep it going!');
+      if (S.today && S.bestDay > S.today) nudge.push('<b>' + (S.bestDay - S.today) + ' more map' + (S.bestDay - S.today === 1 ? '' : 's') + '</b> to match your best day (' + S.bestDay + ').');
+      else if (S.today > 1 && S.today === S.bestDay) nudge.push('<b>Your best day so far: ' + S.today + ' maps.</b> One more and it grows!');
+      const n0 = A.next[0]; if (n0) nudge.push('<b>' + n0.kd.left(Math.ceil(n0.need - n0.cur), n0.need) + '</b> to ' + esc(n0.name) + '.');
+    }
+    const ring = '<div class="cp-ring" role="img" aria-label="' + Math.round(R.p * 100) + ' percent of the way to ' + esc(R.next) + '" title="' + (R.next ? R.left + ' more map' + (R.left === 1 ? '' : 's') + ' to ' + esc(R.next) : 'Top rank') + '"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (R.p * 125.7).toFixed(1) + ' 125.7"/></svg><b>' + (R.next ? Math.round(R.p * 100) + '%' : '★') + '</b></div>';
+    const banner = '<div class="cp-rank"><span class="cp-rk">' + this.ico('trophy') + '</span><div class="cp-rkt"><small>Your rank</small><b>' + esc(R.name) + '</b>' + nudge.slice(0, 2).map((x) => '<p>' + x + '</p>').join('') + '</div>' + ring + '</div>';
+    const tile = (cls, icon, label, val, sub, tip) => '<div class="cp-t ' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + this.ico(icon) + '<small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
+    const tiles = '<div class="cp-tiles">'
+      + tile('', 'map', 'Maps', S.n, S.today ? S.today + ' today' : '')
+      + tile('', 'check', 'Finished', S.fin, S.sr.m ? S.sr.w + ' won · ' + (S.sr.m - S.sr.w) + ' lost' : 'marked done', 'Maps you marked as done (Success or Failed)')
+      + tile(S.sr.m ? (S.sr.pct >= 75 ? 'good' : S.sr.pct >= 50 ? 'warn' : 'bad') : '', 'shield', 'Success', S.sr.m ? S.sr.pct + '%' : '–', S.sr.m ? 'of ' + S.sr.m + ' marked' : 'mark a map', 'Maps you marked Success, out of the ones you marked Success or Failed')
+      + tile('', 'clock', 'Time', S.n ? this.long(S.time) : '–', S.n ? 'avg ' + f(S.time / S.n) : '')
+      + tile('', 'skull', 'Deaths', S.dead, S.n ? r1(S.dead / S.n) + ' a map' : '')
+      + tile('', 'star', 'Flawless', S.flawless, 'won, no deaths', 'Maps you won without dying')
+      + '</div>';
+    const goals = A.next.length ? '<div class="cp-sub2">Next goals</div><ul class="cp-goals">' + A.next.map((g) => '<li title="' + esc(g.desc) + '"><span><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small></span><em>' + g.kd.show(Math.floor(g.cur * 10) / 10) + ' / ' + g.kd.show(g.need) + '</em><div class="cp-bar"><i style="width:' + Math.round(g.p * 100) + '%"></i></div></li>').join('') + '</ul>' : '';
+    const nm = (h) => esc(h.name || 'Map') + (h.level ? ' <small>' + esc(MapRun.tierOf(h.level)) + '</small>' : '');
+    const best = (icon, label, val, sub) => val ? '<div class="cp-pb">' + this.ico(icon) + '<small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>' : '';
+    const pbs = [
+      best('bolt', 'Fastest map', S.fastest && f(S.fastest.spent), S.fastest && nm(S.fastest)),
+      best('hourglass', 'Longest map', S.longest && S.longest !== S.fastest && f(S.longest.spent), S.longest && nm(S.longest)),
+      best('skull', 'Toughest map', S.hardest && S.hardest.deaths + (S.hardest.deaths === 1 ? ' death' : ' deaths'), S.hardest && nm(S.hardest)),
+      best('star', 'Most played', S.most && '×' + S.most.n, S.most && esc(S.most.name)),
+      best('mountain', 'Highest tier', S.topTier && 'T' + S.topTier, S.topTier ? 'cleared' : ''),
+      best('flame', 'Best streak', S.best && S.best + (S.best === 1 ? ' win' : ' wins'), S.best && S.streak ? 'now ' + S.streak : 'in a row'),
+      best('cal', 'Best day', S.bestDay && S.bestDay + (S.bestDay === 1 ? ' map' : ' maps'), S.today ? 'today ' + S.today : ''),
+      best('bolt', 'Speedrun best', Timer.pb && Timer.pb.total >= 60000 ? Timer.fmt(Timer.pb.total) : '', 'whole campaign'),
+    ].join('');
+    const favs = '<div class="cp-sub2">Favorite maps</div>' + (S.favs.length
+      ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
+      : '<div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>');
+    const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div>' + this.badgeDefs() + '<div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row' + (r.row.every((m) => m.got) ? ' all' : '') + '"><span class="cp-rl">' + r.k + '<em>' + r.row.filter((m) => m.got).length + ' / ' + r.row.length + '</em></span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '">' + this.trophy(m) + '<b>' + esc(m.tag) + '</b>' + (m.next ? '<i class="pg"><u style="width:' + Math.round(m.p * 100) + '%"></u></i>' : '') + '<small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
+    return '<section class="cp-card cp-stats">' + banner + tiles + goals + (pbs ? '<div class="cp-sub2">Personal bests</div><div class="cp-pbs">' + pbs + '</div>' : '') + favs + shelf + '</section>';
+  },
+  // one colour for each class (r, g, b): it tints the emblem frames and the glow
+  TINT: { Warrior: '224 100 64', Mercenary: '196 168 92', Ranger: '112 186 92', Huntress: '66 190 172', Sorceress: '92 152 242', Witch: '176 106 232', Monk: '242 192 84', Druid: '128 194 112', Shadow: '146 126 206', Duelist: '226 116 96' },
+  tint(cls) { const c = String(cls || '').toLowerCase(), hit = Builds.CLASSES.find(([n, asc]) => [n, ...asc].some((x) => x.toLowerCase() === c)); return (hit && this.TINT[hit[0]]) || '217 164 65'; },
+  // where a character is in the campaign, and how far: the live one from the Campaign, the others from the progress saved when you switched away
+  whereIs(n) {
+    const snap = n === Chars.active ? Campaign.snapshot() : Chars.progress[n]; if (!snap) return null;
+    const z = Campaign.flat[snap.cur]; if (!z) return null;
+    const steps = Campaign.flat.flatMap((x) => x.tasks).filter((x) => !x.optional && !x.league && !x.finale);
+    return { act: Campaign.acts[z.act].label, zone: z.name, pct: steps.length ? Math.round((100 * steps.filter((x) => (snap.done || {})[x.id]).length) / steps.length) : 0 };
+  },
+  roster() {
+    const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp || n === Chars.active).sort((a, b) => (b === Chars.active) - (a === Chars.active) || (Chars.list[b].seen || 0) - (Chars.list[a].seen || 0));
+    const row = (n) => {
+      const o = Chars.list[n], on = n === Chars.active, w = this.whereIs(n), cls = o.cls ? this.className(o.cls) : '';
+      return '<button class="cp-rc' + (on ? ' on' : '') + '" style="--cc:' + this.tint(o.cls) + '" data-act="switch" data-name="' + esc(n) + '" aria-pressed="' + on + '" title="' + esc(n) + (on ? ' (selected)' : ' (click to switch)') + '">'
+        + '<span class="pt">' + this.badge(o.cls, n) + '</span>'
+        + '<span class="ri"><b>' + esc(n) + '</b>'
+        + '<em>' + (o.level ? 'Level ' + o.level : 'New') + (cls ? ' <i>' + esc(cls) + '</i>' : '') + '</em>'
+        + (w ? '<span class="wh">' + this.svg(this.ICON.pin) + esc(w.act) + ' · ' + esc(w.zone) + '</span><span class="pb" title="' + w.pct + '% of the campaign steps done"><u style="width:' + w.pct + '%"></u></span>' : '<span class="wh">No steps yet</span>') + '</span>'
+        + (on ? '<span class="sel">Selected</span>' : '<span class="go" aria-hidden="true">›</span>')
+        + '</button>';
+    };
+    return '<div class="cp-h"><span>Your characters <small>' + names.length + '</small></span><button class="cp-link" data-act="newchar">＋ New character</button></div><div class="cp-roster">' + names.map(row).join('') + '</div>';
+  },
   draw() {
     const el = $('#character'); if (!el) return;
     if (!this.busy && (!this.data || Date.now() - this.got > 20000)) this.load();
@@ -3697,15 +4032,12 @@ const CharPage = {
     if (!name) {
       hero = '<section class="cp-card cp-empty"><span class="cp-badge"><b>?</b></span><div><b>No character yet</b></div><div class="small">It appears here after your first level-up shows in the game log.</div></section>';
     } else {
-      const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
-      hero = '<section class="cp-card cp-hero' + (others.length ? ' has-sw' : '') + '"><div class="cp-main">'
+      hero = '<section class="cp-card cp-hero" style="--cc:' + this.tint(c.cls) + '"><div class="cp-main">'
         + '<div class="cp-top"><span class="cp-badge">' + this.badge(c.cls, name) + '</span>'
         + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
         + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '') + '</div>'
-        // the other characters sit in a column on the right (about a third of the card): a medallion with the class symbol each, and arrows to cycle through all of them
-        + (others.length ? '<div class="cp-chars"><div class="cp-lbl"><span><span aria-hidden="true">⇄</span> Switch character</span><span class="cp-cyc"><button data-act="cycle" data-dir="-1" title="Previous character" aria-label="Previous character">‹</button><button data-act="cycle" data-dir="1" title="Next character" aria-label="Next character">›</button></span></div><div class="cp-medals">' + others.map((n) => { const o = Chars.list[n]; return '<button class="cp-medal" data-act="switch" data-name="' + esc(n) + '" title="' + esc(n) + (o.level ? ' · Lv ' + o.level : '') + (o.cls ? ' · ' + esc(o.cls) : '') + ' (click to switch)"><span class="mb">' + this.badge(o.cls, n) + '</span><b>' + esc(n) + '</b><small>' + (o.level ? 'Lv ' + o.level : '') + '</small></button>'; }).join('') + '</div></div>': '')
         + '</section>';
     }
 
@@ -3734,12 +4066,13 @@ const CharPage = {
         + (d.builds.length ? '<div class="cp-or"><span>or use one the game already has</span></div>' + pickerOf(null) : '');
     }
 
-    // ── preferences: the same switches as in Settings
-    const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
-    const html = hero
-      + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
-      + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
-      + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
+    // three pages under the Character tab: who you are, the build, the Hall of Fame
+    const tabs = [['chars', 'Characters'], ['build', 'Build'], ['fame', 'Hall of Fame']], at = tabs.some((x) => x[0] === this.tab) ? this.tab : 'chars';
+    const bar = '<div class="seg cp-tabs" role="tablist" aria-label="Character">' + tabs.map((x) => '<button role="tab" aria-selected="' + (x[0] === at) + '" class="' + (x[0] === at ? 'on' : '') + '" data-act="ctab" data-t="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+    const page = at === 'build' ? '<section class="cp-card">' + build + '</section>'
+      : at === 'fame' ? '<div class="cp-h"><span>Your mapping</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
+      : hero + this.roster();
+    const html = bar + page;
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };

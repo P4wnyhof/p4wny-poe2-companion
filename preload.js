@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('api', {
   logScan: () => ipcRenderer.invoke('log:scan'),
   startLog: (p) => ipcRenderer.invoke('log:start', p),
   data: (name) => ipcRenderer.invoke('data:get', name),
+  itemInfoRefresh: () => ipcRenderer.invoke('itemInfo:refresh'),
   builds: () => ipcRenderer.invoke('builds:get'),
   buildImport: (given) => ipcRenderer.invoke('builds:import', given),
   buildDownloads: () => ipcRenderer.invoke('builds:downloads'),

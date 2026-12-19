@@ -697,6 +697,26 @@ ipcMain.handle('data:get', (_e, name) => {
   }
   return null;
 });
+// The hover card on the Market tab (data/item-info.json, shipped with the app). When an item turns up that the shipped list does not know (a new league),
+// the app downloads the game data once and keeps the result in <userData>/data/item-info.json, which data:get prefers. It asks at most once a month, so nothing is fetched while you hover.
+try { // a newer list shipped with an update replaces an older downloaded copy
+  const mine = path.join(app.getPath('userData'), 'data', 'item-info.json');
+  if (fs.statSync(mine).mtimeMs < fs.statSync(path.join(__dirname, 'data', 'item-info.json')).mtimeMs) fs.unlinkSync(mine);
+} catch {}
+ipcMain.handle('itemInfo:refresh', async () => {
+  const dir = path.join(app.getPath('userData'), 'data'), stamp = path.join(dir, 'item-info.at');
+  try { if (Date.now() - Number(fs.readFileSync(stamp, 'utf8')) < 30 * 24 * 60 * 60 * 1000) return false; } catch {}
+  try {
+    fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(stamp, String(Date.now())); // marked first, so a failed try is not repeated until next month
+    const { compact, SOURCE } = require('./iteminfo');
+    const res = await fetch(SOURCE, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } });
+    if (!res.ok) return false;
+    const out = compact(await res.json());
+    if (Object.keys(out).length < 200) return false; // not the list we expected
+    fs.writeFileSync(path.join(dir, 'item-info.json'), JSON.stringify(out));
+    return true;
+  } catch { return false; }
+});
 // The game's build planner: <Documents>\\My Games\\Path of Exile 2\\BuildPlanner\\*.build (JSON, made by the game or imported from a guide site),
 // and which build each character has picked: poe2_production_Config.ini, "active_builds=[{"character":…,"path":"file:…x.build"}]".
 // Everything in a .build file is somebody else's text: the renderer escapes it.
