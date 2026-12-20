@@ -1,0 +1,2566 @@
+{
+  "maps": [
+    {
+      "id": "core",
+      "name": "Core",
+      "intro": "The main Atlas tree: 80 passives, 40 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
+      "theme": {
+        "ac": "#6aa6d8",
+        "ac2": "#b6d6ee",
+        "deep": "#080c10",
+        "mid": "#111b26",
+        "bone": "#dde8f0",
+        "hi": "#e0a040",
+        "line": "#46688a"
+      },
+      "nodes": [
+        {
+          "name": "Content chances",
+          "kind": "Atlas passives",
+          "text": "Each one makes one kind of map content far more likely (300% increased chance) and adds a small bonus.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Serle’s Legacy",
+              "note": "300% increased chance of Summoning Circles. 10% chance to upgrade the boss of a nearby Map into a Powerful Map Boss when completing Summoning Circles. (poe2db)"
+            },
+            {
+              "name": "Edict’s Aftermath",
+              "note": "300% increased chance of Essences. Essence Monsters have a 15% chance to have an additional Essence. (poe2db)"
+            },
+            {
+              "name": "Fellow Outcasts",
+              "note": "300% increased chance of Rogue Exiles. 10% chance for Rogue Exiles to drop an additional Waystone. (poe2db)"
+            },
+            {
+              "name": "Delwyn’s Tracking",
+              "note": "300% increased chance of Azmeri Spirits. 10% increased Rarity of Items dropped by Spirit-Influenced Monsters. (poe2db)"
+            },
+            {
+              "name": "Scattered Relics",
+              "note": "300% increased chance of Shrines. 15% increased Rarity of Items dropped by Shrine Worshippers. (poe2db)"
+            },
+            {
+              "name": "Treasured Caches",
+              "note": "300% increased chance of Strongboxes. Strongboxes are guarded by 1 additional monster pack. (poe2db)"
+            },
+            {
+              "name": "The Chosen Path",
+              "note": "Choose one content type (Strongboxes, Shrines, Azmeri Spirits, Rogue Exiles, Essences or Summoning Circles) for 300% increased chance. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Precursors and Waystones",
+          "kind": "Atlas passives",
+          "text": "The passives about Ancient Modifiers, Precursor Towers and Tablets, and the Waystones that Map Bosses drop.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Precursor Influence",
+              "note": "50% chance to add an Ancient Modifier to a nearby Map when completing Ancient Modifier Maps. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "outputlag (1.0 guide) names it among the first points to take."
+              }
+            },
+            {
+              "name": "Spires of the Precursors",
+              "note": "33% increased Precursor Tower reveal radius. Completing Precursor Towers adds 3 Ancient Modifiers to 3 different nearby Maps. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "outputlag (1.0 guide) names it among the first points to take."
+              }
+            },
+            {
+              "name": "Eons of Domination",
+              "note": "20% increased Rarity of Items dropped by Map Bosses. Overseer Precursor Tablets can drop from Powerful Map Bosses. 10% increased Quantity of Waystones dropped by Map Bosses. 15% increased Rarity of Items dropped by Unique Monsters. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              },
+              "drops": [
+                {
+                  "name": "Overseer Tablet",
+                  "src": "allthings.how (updated Dec 12, 2026, patch 1.0): Overseer Precursor Tablets can drop from Powerful Map Bosses."
+                }
+              ]
+            },
+            {
+              "name": "Eons of Contamination",
+              "note": "Irradiated Precursor Tablets may now be found. 5% increased Rarity of Items dropped by Magic Monsters per Monster Modifier. 10% increased Quantity of Waystones dropped by Map Bosses. 110% increased Magic Monsters. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              },
+              "drops": [
+                {
+                  "name": "Irradiated Tablet",
+                  "src": "allthings.how (updated Dec 12, 2026, patch 1.0): Irradiated Precursor Tablets may now be found."
+                }
+              ]
+            },
+            {
+              "name": "Eons of Escalation",
+              "note": "1 Rare Monster per Area is Duplicated. 10% increased Quantity of Waystones dropped by Map Bosses. Tablets also provide 10% increased Rarity of Items dropped by monsters from their mechanic. 75% increased Rare Monsters. (poe2db)"
+            },
+            {
+              "name": "Environment of the Exceptional",
+              "note": "Your Tablets may be upgraded to Rare and have +1 Maximum Modifier. Weapons and Armour may be found as Exceptional Items. 15% increased Quantity of Waystones dropped by Map Bosses. (poe2db)"
+            },
+            {
+              "name": "Divine Power",
+              "note": "Your Tablets may be upgraded to Rare and have +1 Maximum Modifier. 8% chance to not consume Tablet uses when opening Maps. 15% chance Anomaly Map Bosses drop an extra Lineage Support found in a different Anomaly Map. (poe2db)"
+            },
+            {
+              "name": "Patriarch’s Power",
+              "note": "3% increased effect of Explicit Modifiers on your Waystones for each Tablet affecting the Map area. 2% increased Rarity of Items dropped by Monsters per Explicit Modifier on the Map. 18% increased Rarity of Items dropped by Unique Monsters. Unique Monsters have 20% increased chance to drop Exceptional Items in your Maps. (poe2db)"
+            },
+            {
+              "name": "Matriarch’s Power",
+              "note": "15% increased Quantity of Items dropped by Map Bosses. 12% increased Rarity of Items found. 5% increased effect of Explicit Modifiers on Tablets for each Tablet affecting the Map area. (poe2db)"
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Monsters",
+          "kind": "Atlas passives",
+          "text": "Passives that make the monsters of your maps tougher or richer. Three of them make you choose.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Mutating Monsters",
+              "note": "+1 to maximum Monster Modifiers on Rare Monsters. Each Monster Modifier grants at least 100% increased Rarity of Items dropped. Rare Monsters have 65% increased chance of Monster Modifiers. 10% increased Quantity of Waystones dropped by Map Bosses. 10% increased Quantity of Tablets found. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              }
+            },
+            {
+              "name": "Adaptive Biology",
+              "note": "The same effects as Mutating Monsters. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              }
+            },
+            {
+              "name": "The Journey Ahead",
+              "note": "Choose one: 10% increased Pack Size, 25% increased Effectiveness of Monsters in your Maps, or 15% item drop rarity. (outputlag suggests Rarity early and Effectiveness once your build is strong.) (poe2db)"
+            },
+            {
+              "name": "Nemesis Rising",
+              "note": "Choose one for Rare Monsters: 25% increased Effectiveness; 50% increased chance of Monster Modifiers; 75% increased chance of an Additional Rare Monster in packs; or 15% increased Rarity of Items they drop. (poe2db)"
+            },
+            {
+              "name": "Evolving Throngs",
+              "note": "Choose one for Magic packs: 25% chance of an additional Modifier, or 30% increased Magic Pack Size. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Map Bosses",
+          "kind": "Atlas passives",
+          "text": "More content at Powerful Map Bosses, and what they can bring.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Overlord’s Domain",
+              "note": "Add additional content to areas with Powerful Map Bosses: 1 additional Essence, a Summoning Circle with Reactivation Runes, or 1 additional Rogue Exile. (poe2db)"
+            },
+            {
+              "name": "Overlord’s Influence",
+              "note": "Add additional content to areas with Powerful Map Bosses: 1 additional Strongbox, Shrine or Azmeri Spirit. (poe2db)"
+            },
+            {
+              "name": "Fabled Showdown",
+              "note": "Choose one: 25% chance Shrine Buffs are reapplied when entering the Boss arena, or 25% chance Shrine Buffs are applied to the Boss when activated, granting an additional reward. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Summoning Circles",
+          "kind": "Atlas passives",
+          "text": "Passives for Summoning Circle bosses.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Blood on the Stones",
+              "note": "Summoning Circles summon packs or a more powerful Boss: Summoning Circle Bosses are Powerful, or the Runes are guarded by 2 packs of random monsters. (poe2db)"
+            },
+            {
+              "name": "Energised Runes",
+              "note": "Summoning Circle Bosses have a 25% chance to have an additional Monster Modifier. Summoning Circles have a 10% chance to summon an additional boss. (poe2db)"
+            },
+            {
+              "name": "Irregular Stones",
+              "note": "Summoning Circles have a 10% chance to be encrusted with Essences, adding multiple Essences to the boss. Overseer Tablets also provide 20% increased Effectiveness to Summoning Circle Bosses. Summoning Circles in non-City Areas have a 5% chance to summon a random Deadly Map Boss. (poe2db)"
+            },
+            {
+              "name": "Lord of the Runes",
+              "note": "Ezomyte Cities contain a Summoning Circle and Reactivation Runes. City Areas have 100% increased chance to contain Summoning Circles; 5% chance for them to summon a random Citadel Boss. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Essences",
+          "kind": "Atlas passives",
+          "text": "Essence Monsters and which Essences you find.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Essence Dowsing",
+              "note": "150% increased chance to find certain Essence types: choose Body, Mind, Enhancement, Abrasion, Flames/Insulation, Ice/Thawing, Electricity/Grounding or Ruin (Greater and Perfect). (poe2db)",
+              "drops": [
+                {
+                  "name": "Perfect Essence of the Body",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of the Mind",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Enhancement",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Abrasion",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Flames",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Insulation",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Ice",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Thawing",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Electricity",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Grounding",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Ruin",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                }
+              ]
+            },
+            {
+              "name": "Crystalline Patterns",
+              "note": "150% increased chance to find certain Essence types: choose Battle, Sorcery, Haste/Alacrity, Infinite, Seeking, Opulence or Command (Greater and Perfect). (poe2db)",
+              "drops": [
+                {
+                  "name": "Perfect Essence of Battle",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Sorcery",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Haste",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Alacrity",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of the Infinite",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Seeking",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Opulence",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Command",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                }
+              ]
+            },
+            {
+              "name": "Multi-Dimensional Lattice",
+              "note": "Essence Monster Packs have 50% increased chance to have an Additional Rare Monster. Rare Essence Monsters have 40% increased chance of Monster Modifiers. Exalted Orbs may be used to add 1 additional Essence to Essence Monsters. (poe2db)"
+            },
+            {
+              "name": "Crystalline Overgrowth",
+              "note": "25% chance for Essence Monsters to have double Pack Size. 30% increased chance to find Perfect Essences. 2% chance for their minions to drop a random Greater Essence. Their minions are Empowered. (poe2db)"
+            },
+            {
+              "name": "Corrupted Lattices",
+              "note": "Choose one when Corrupting Essence Monsters: they can’t be released immediately and always change their Essences; released monsters have 25% chance to be Duplicated; Corrupting adds an additional time; or released Rare Monsters are killed instead. (poe2db)"
+            },
+            {
+              "name": "Intensifying Energies",
+              "note": "Vaal Cities contain 1 additional Essence. 37% chance when Corrupting Essences to Corrupt them an additional time. Essence Monsters have a 10% Surpassing chance for an additional Essence per Explicit Modifier on the Map. Possessed Essence Monsters have 0.5% chance per empowerment to release Spirits on death. (poe2db)"
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Rogue Exiles",
+          "kind": "Atlas passives",
+          "text": "Passives that change which Rogue Exiles appear and what they drop.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Well-equipped Opponents",
+              "note": "Rogue Exiles have 100% increased chance to use items requiring a certain attribute, and 20% increased Rarity of items they drop. Choose Strength, Dexterity or Intelligence. (poe2db)"
+            },
+            {
+              "name": "Dressed in Fineries",
+              "note": "15% increased Rarity of Items dropped by Rogue Exiles. Their items have maximum Sockets. 20% increased chance to have equipped Unique Items. (poe2db)"
+            },
+            {
+              "name": "Legendary Duels",
+              "note": "Rogue Exiles have 200% increased chance to have certain types of uniques. Choose Weapons, Armour or Jewellery. (poe2db)"
+            },
+            {
+              "name": "Uncommon Alliances",
+              "note": "5% chance for Rogue Exiles to drop an additional Tablet. 5% chance to flee to an adjacent Map and upgrade their equipment. 10% chance to appear in Pairs. (poe2db)"
+            },
+            {
+              "name": "Famous Locals",
+              "note": "City Areas have 100% increased chance of Rogue Exiles. 15% chance for them to appear in Pairs. 6% increased Rarity of Items dropped per Explicit Modifier on the Map. 100% increased chance to drop Exceptional Items. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Azmeri Spirits",
+          "kind": "Atlas passives",
+          "text": "Passives for Azmeri Spirits and the monsters they possess.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Unseen Rivers",
+              "note": "100% increased chance to encounter certain Azmeri Spirits (choose Primal, Wild or Vivid; Sacred Spirits unaffected). 15% increased Rarity of Items dropped by monsters possessed by that type. (poe2db)"
+            },
+            {
+              "name": "Light of the Draíocht",
+              "note": "Azmeri Spirits may Possess Map Bosses and may be Sacred Spirits. 20% increased Rarity of Items dropped by Possessed Monsters. (poe2db)"
+            },
+            {
+              "name": "On the Wind",
+              "note": "Choose one: Azmeri Spirits have 50% increased Movement Speed, or no longer dematerialise when no players are nearby. (poe2db)"
+            },
+            {
+              "name": "Viridi’s Sacrifice",
+              "note": "50% increased maximum empowerment and Influence Area of Azmeri Spirits. More empowerment from defeating Spirit-Influenced Monsters (25%, 50% for Magic ones). (poe2db)"
+            },
+            {
+              "name": "Sacred Sap",
+              "note": "Choose one: 25% increased chance for Spirits to be Sacred; Sacred-Possessed monsters also get another random Spirit; or 50% increased empowerment from defeating Spirit-Influenced Monsters. (poe2db)"
+            },
+            {
+              "name": "Spirit-Touched Spoils",
+              "note": "Possessed Monsters have 50% increased chance to drop Idols and Rites of Passage, and 0.1% chance per empowerment to release Spirits on death. +50% to minimum empowerment of Azmeri Spirits. (poe2db)"
+            },
+            {
+              "name": "Symbiotic Strongboxes",
+              "note": "Azmeri Spirits may seek out and Possess Strongboxes. Strongboxes have a 15% chance to be openable twice, may roll Greater suffixes and cannot be Basic. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Shrines and Strongboxes",
+          "kind": "Atlas passives",
+          "text": "Shrine buffs and Strongbox contents.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Divined Blessing",
+              "note": "100% increased chance to encounter a chosen Shrine (Seeking, Enlightening or Gloom), which also gives all Shrine Worshippers a bonus: 15% Rarity, 15% Experience or 15% of damage as extra Chaos. (poe2db)"
+            },
+            {
+              "name": "Seasonal Blessing",
+              "note": "50% increased Duration and 50% increased Effect of Buffs granted by Shrines. 33% chance for Shrine Worshippers to be Magic. (poe2db)"
+            },
+            {
+              "name": "Curious Spirits",
+              "note": "Shrines have 10% chance to manifest an Azmeri Spirit. Shrines are Worshipped by 1 additional pack. 25% chance for an additional Effect. (poe2db)"
+            },
+            {
+              "name": "Gathered Masses",
+              "note": "Faridun Cities contain 1 additional Shrine. Shrines have 10% chance to be Worshipped by a Rogue Exile and are Worshipped by at least one Rare pack. (poe2db)"
+            },
+            {
+              "name": "Craftsman’s Creed",
+              "note": "20% increased Quantity of Items in Blacksmith’s, Armourer’s and Basic Strongboxes; choose Strength, Dexterity, Intelligence or no additional prefixes for the items they hold. (poe2db)"
+            },
+            {
+              "name": "Bardiyan Craftsmanship",
+              "note": "+1 maximum Prefixes and Suffixes (and total Modifiers) on Rare Strongboxes. Arcane, Cartographer’s, Jeweller’s and Researcher’s Strongboxes can roll more prefixes. 50% increased chance to be guarded by Magic packs. (poe2db)"
+            },
+            {
+              "name": "Adversary’s Hoard",
+              "note": "+1 maximum Suffixes on Rare Strongboxes. 20% chance for Secured Strongboxes. 25% increased chance to be guarded by Rare packs. 2% increased Item Quantity per Modifier. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Biome masteries",
+          "kind": "Atlas passives, choose one in each",
+          "text": "One bonus for each kind of area. Each of these passives makes you choose one of three.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Forest Mastery",
+              "note": "Choose one: 60% increased chance to find Uncut Gems; 60% increased chance to find Lineage Supports; or 18% increased Rare Monsters. (poe2db)"
+            },
+            {
+              "name": "Swamp Mastery",
+              "note": "Choose one: 30% chance Chaos Orbs drop as Exalted Orbs; 15% chance Exalted Orbs drop as Chaos Orbs; or 8% increased Pack Size. (poe2db)",
+              "drops": [
+                {
+                  "name": "Chaos Orb",
+                  "src": "The two currencies the choices turn into each other."
+                },
+                {
+                  "name": "Exalted Orb",
+                  "src": "The two currencies the choices turn into each other."
+                }
+              ]
+            },
+            {
+              "name": "Mountain Mastery",
+              "note": "Choose one: 60% increased Quantity of Tablets; 60% increased Quantity of Runes; or 8% increased Rarity of Items. (poe2db)"
+            },
+            {
+              "name": "Grass Mastery",
+              "note": "Choose one: 12% chance Basic Currencies upgrade to Greater; 6% chance Greater Currencies upgrade to Perfect; or 20% increased Effectiveness of Monsters. (poe2db)"
+            },
+            {
+              "name": "Water Mastery",
+              "note": "Choose one: Chests contain 20% increased Currency; Chests contain 20% increased Jewellery; or 60% increased Gold found. (poe2db)"
+            },
+            {
+              "name": "Desert Mastery",
+              "note": "Choose one: 20% chance base Regal Orbs drop as Alchemy Orbs; 20% chance Alchemy Orbs drop as base Regal Orbs; or 10% increased Effectiveness of Monsters. (poe2db)",
+              "drops": [
+                {
+                  "name": "Regal Orb",
+                  "src": "The two currencies the choices turn into each other."
+                },
+                {
+                  "name": "Orb of Alchemy",
+                  "src": "The two currencies the choices turn into each other."
+                }
+              ]
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Biome adepts",
+          "kind": "Atlas passives",
+          "text": "Each makes one kind of content far more likely in one kind of area.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Forest Adept",
+              "note": "100% increased chance of Rogue Exiles in Forest Areas. 10% chance for Forest Areas to be a Rogue Exile Hunting Ground. 30% increased Rare Monsters. Possessed Beasts may release Spirits on death. (poe2db)"
+            },
+            {
+              "name": "Swamp Adept",
+              "note": "100% increased chance of Summoning Circles in Swamp Areas. 1 Rare Monster has 15% chance to become a random Map Boss. More Rarity from Unique Monsters (12%, plus 5% per Monster Modifier). (poe2db)"
+            },
+            {
+              "name": "Mountain Adept",
+              "note": "100% increased chance of Strongboxes in Mountain Areas. 20% increased Quantity of Items in Chests. 60% increased Effect of Shrine Buffs. Strongboxes grant a random Shrine Buff. (poe2db)"
+            },
+            {
+              "name": "Grass Adept",
+              "note": "100% increased chance of Azmeri Spirits in Grass Areas. 6% increased Pack Size. 20% increased chance for Spirits to be Sacred. Summoning Circles have a 10% chance to also summon a Spirit. (poe2db)"
+            },
+            {
+              "name": "Water Adept",
+              "note": "100% increased chance of Shrines in Water Areas. Magic packs have a 25% chance of an additional Modifier. 20% increased Magic Monsters. Shrines are Worshipped by 1 additional pack. (poe2db)"
+            },
+            {
+              "name": "Desert Adept",
+              "note": "100% increased chance of Essences in Desert Areas. 15% increased chance of an Additional Rare Monster in Rare packs. 30% increased chance for Essences to be Perfect. 20% increased chance of Monster Modifiers on Rare Monsters. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Corruption and cleansing",
+          "kind": "Atlas passives",
+          "text": "Corrupted and Cleansed areas.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Heart of Corruption",
+              "note": "Choose one for Corruption Areas: Rogue Exiles (100% more, Corrupted); Essences (100% more, an additional Essence on Essence Monsters); or Strongboxes (100% more, Rare, Corrupted, maximum Modifiers, 2% Item Quantity per Modifier). (poe2db)"
+            },
+            {
+              "name": "Cataclysm’s Wake",
+              "note": "Areas with Powerful Map Bosses have 20% chance to contain Corruption when entered. Rare Monsters in Corrupted Nexuses and Corruption Areas have 35% and 65% increased chance of Monster Modifiers. (poe2db)"
+            },
+            {
+              "name": "Gift of the Cleansed",
+              "note": "Choose one content type for Cleansed Areas: Shrines, Summoning Circles (5% chance for a Fracturing Orb on bosses with extra Modifiers) or Azmeri Spirits, each with 100% increased chance and a bonus. (poe2db)",
+              "drops": [
+                {
+                  "name": "Fracturing Orb",
+                  "src": "The Summoning Circles choice gives a chance at one."
+                }
+              ]
+            },
+            {
+              "name": "Healing the Land",
+              "note": "Cleansed Areas contain 8 additional packs of Cleansed Monsters. Cleansed Monsters have a chance to drop Fracturing Orbs. (poe2db)",
+              "drops": [
+                {
+                  "name": "Fracturing Orb",
+                  "src": "Cleansed Monsters have a chance to drop it."
+                }
+              ]
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Cities",
+          "kind": "Atlas passives",
+          "text": "City Areas, the Citadels and their Bosses.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "History of the Precursors",
+              "note": "Choose one Precursor energy bonus for City Areas: an additional Tablet may be used, or 25% reduced effect of Explicit Modifiers on Tablets, plus Citadel Boss effects. (poe2db)"
+            },
+            {
+              "name": "Civil Contentment",
+              "note": "City Areas have 20% chance to be Invaded; Invaded Cities have 20% chance to include an invading Citadel Boss. Humanoids have 30% increased chance to drop Exceptional Items. 20% increased chance of Monster Modifiers on Rare Monsters. (poe2db)"
+            },
+            {
+              "name": "Civil Turmoil",
+              "note": "75% increased chance of an Additional Rare Monster in Rare packs in City Areas. 6% increased Pack Size. 15% chance for City Areas to be Abandoned and occupied by the Undead. (poe2db)"
+            },
+            {
+              "name": "History of the Vaal",
+              "note": "Vaal Cities are also considered to be another Biome: choose Forest or Water. (poe2db)"
+            },
+            {
+              "name": "History of the Ezomytes",
+              "note": "Ezomyte Cities are also considered to be another Biome: choose Grass or Swamp. (poe2db)"
+            },
+            {
+              "name": "History of the Faridun",
+              "note": "Faridun Cities are also considered to be another Biome: choose Desert or Mountain. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Unique maps",
+          "kind": "Atlas passives",
+          "text": "One passive for each of a few unique maps.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Distant Origins",
+              "note": "10% chance to reveal a distant The Ezomyte Megaliths Map when completing Summoning Circles. (poe2db)"
+            },
+            {
+              "name": "Shattered Questions",
+              "note": "Rare Monsters in The Fractured Lake Map have 1% chance to drop an additional Fragmented Mirror Jewellery item. (poe2db)"
+            },
+            {
+              "name": "Verdant Growth",
+              "note": "15% increased number of Monster Packs in Untainted Paradise. (poe2db)"
+            },
+            {
+              "name": "Mysteries of Silence",
+              "note": "Essence Monsters in the Silent Cave Unique Maps have 20% Surpassing chance to have an additional Essence. (poe2db)"
+            },
+            {
+              "name": "Greater Gifts",
+              "note": "35% increased Unique item options from the Nameless Seer in the Moment of Zen. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "outputlag: Atlas tree",
+          "https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/"
+        ],
+        [
+          "bo3.gg: Atlas points",
+          "https://bo3.gg/games/articles/how-to-get-atlas-passive-points-in-poe-2-10-and-what-to-take-first"
+        ]
+      ],
+      "lists": [
+        "ex:Essences",
+        "st:PrecursorTablets"
+      ]
+    },
+    {
+      "id": "abyss",
+      "name": "Abyss",
+      "intro": "The Atlas passives that change what the Abyss drops. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "nodes": [
+        {
+          "name": "Vile Treasures",
+          "kind": "Atlas passive, pick one",
+          "text": "50% increased chance to find Abyssal Items. The option you pick says which kind. You can change it at any time.",
+          "options": [
+            {
+              "name": "Abyssal Eyes",
+              "note": "The Gazes you socket into gear. They come from the Abyssal Depths. Which boss drops which Gaze is not settled in the sources I found.",
+              "drops": [
+                {
+                  "name": "Amanamu's Gaze",
+                  "src": "Can be socketed in: helmet, body armour, boots."
+                },
+                {
+                  "name": "Kurgal's Gaze",
+                  "src": "Can be socketed in: helmet, gloves, boots."
+                },
+                {
+                  "name": "Ulaman's Gaze",
+                  "src": "Can be socketed in: helmet, gloves, body armour."
+                },
+                {
+                  "name": "Tecrod's Gaze",
+                  "src": "Can be socketed in: body armour, gloves, boots."
+                }
+              ],
+              "rec": {
+                "rank": 2,
+                "guess": true,
+                "why": "No guide argues for it. My guess for second: Gazes are worth more than Lineage Supports, but an older guide (patch 0.5.5) says Kurgal’s Gaze only drops in the Abyssal Depths."
+              }
+            },
+            {
+              "name": "Omens",
+              "note": "The Abyss omens, used with desecration. Which ones drop from which faction is under Balance of Power.",
+              "drops": [
+                {
+                  "name": "Omen of the Liege"
+                },
+                {
+                  "name": "Omen of the Blackblooded"
+                },
+                {
+                  "name": "Omen of the Sovereign"
+                },
+                {
+                  "name": "Omen of Abyssal Echoes"
+                },
+                {
+                  "name": "Omen of Light"
+                },
+                {
+                  "name": "Omen of Putrefaction"
+                },
+                {
+                  "name": "Omen of Sinistral Necromancy"
+                },
+                {
+                  "name": "Omen of Dextral Necromancy"
+                }
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "Every guide that names a Vile Treasures pick chooses Omens. Maxroll (updated Dec 18, 2026) calls Omens plus Ulaman “crucial to enable efficient Omen farming”."
+              }
+            },
+            {
+              "name": "Lineage Supports",
+              "note": "Support gems named for the Abyss lords. The end-of-Depths chests can rarely drop them (poe2db). One guide ties Kurgal's Leash to Large Abyssal Troves in the Depths. No source says which faction or boss drops which.",
+              "drops": [
+                {
+                  "name": "Amanamu's Tithe"
+                },
+                {
+                  "name": "Kurgal's Leash"
+                },
+                {
+                  "name": "Tecrod's Revenge"
+                },
+                {
+                  "name": "Kulemak's Dominion"
+                }
+              ],
+              "rec": {
+                "rank": 3,
+                "guess": true,
+                "why": "No guide argues for it. My guess for last: they mostly come from the chests at the end of the Abyssal Depths and sell for little."
+              }
+            }
+          ],
+          "does": "Pick one kind of Abyssal loot to find 50% more often. The other kinds still drop, just less often."
+        },
+        {
+          "name": "Balance of Power",
+          "kind": "Atlas passive, pick one",
+          "text": "Select the Abyss Faction you encounter in non-Fissure Abysses. You can change it at any time.",
+          "options": [
+            {
+              "name": "Amanamu",
+              "note": "Armour chests with Strange Aversions.",
+              "drops": [
+                {
+                  "name": "Omen of the Liege",
+                  "src": "Rare monsters with the “Amanamu’s Void” modifier. The wiki says it only drops if the monster dies inside the modifier’s cloud; another wiki page says the opposite."
+                },
+                {
+                  "name": "Omen of Light",
+                  "src": "Amanamu’s Void rares",
+                  "unv": "Reported by one guide only."
+                },
+                {
+                  "name": "Omen of Abyssal Echoes",
+                  "src": "Amanamu’s Void rares",
+                  "unv": "Reported by one guide only."
+                }
+              ],
+              "rec": {
+                "rank": 2,
+                "why": "Several guides call it the higher-reward route (Omen of Light, Omen of Abyssal Echoes). Patch 1.0 made those Void omens no longer guaranteed (Guides Factory), and Maxroll moved off it on Dec 17, 2026."
+              }
+            },
+            {
+              "name": "Kurgal",
+              "note": "Weapon chests with Strange Aversions. One guide says its “Final Gasp” rares roll their drops twice.",
+              "drops": [
+                {
+                  "name": "Omen of the Blackblooded",
+                  "src": "Rare monsters with the “Kurgal’s Final Gasp” modifier",
+                  "unv": "The drop source comes from a guide’s table; the wiki page I could read only covers the omen’s effect."
+                }
+              ],
+              "rec": {
+                "rank": 3,
+                "why": "The weakest of the three in a patch 0.5.5 guide: no currency chests. PoE2Path calls it situational."
+              }
+            },
+            {
+              "name": "Ulaman",
+              "note": "Currency chests with Strange Aversions.",
+              "drops": [
+                {
+                  "name": "Omen of the Sovereign",
+                  "src": "Rare monsters with the “Ulaman’s Legion” modifier"
+                }
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "Maxroll switched its pick to Ulaman on Dec 17, 2026 (no reason given) and says its chest strategy needs it: currency chests, and the easier faction. Other guides also call it the easy pick."
+              }
+            },
+            {
+              "name": "Any Faction",
+              "note": "A mix of the three. Basic and jewellery chests with Strange Aversions.",
+              "drops": [],
+              "rec": {
+                "rank": 4,
+                "why": "No guide recommends it."
+              }
+            }
+          ],
+          "does": "Pick which faction’s monsters you fight. It changes the rares and the chests you meet, and so some of the omens. It is a separate choice from Vile Treasures: you pick one of each. Only omens are listed below because no source I found says which faction drops which Gaze or Lineage Support."
+        },
+        {
+          "name": "Strange Aversions",
+          "kind": "Atlas passive",
+          "text": "With this allocated, each faction only produces certain kinds of reward chest (poe2db). This changes the chests, not the omens or Gazes.",
+          "options": [
+            {
+              "name": "Amanamu",
+              "note": "Armour chests.",
+              "drops": []
+            },
+            {
+              "name": "Kurgal",
+              "note": "Weapon chests.",
+              "drops": []
+            },
+            {
+              "name": "Ulaman",
+              "note": "Currency chests.",
+              "drops": []
+            },
+            {
+              "name": "Any Faction",
+              "note": "Basic and jewellery chests.",
+              "drops": []
+            }
+          ],
+          "does": "Changes which reward chests each faction gives. It does not change the omens or Gazes."
+        },
+        {
+          "name": "Pits and Abysses",
+          "kind": "Atlas passives",
+          "text": "The passives that add Pits and more Abysses to your maps.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Lord of the Pit",
+              "note": "Abyss Pits are scattered throughout Areas with Abysses. Abyssal Monsters have 10% increased Effectiveness for each closed Pit, up to 100%. Abysses have a 20% chance to contain an additional Abyss. (poe2db)"
+            },
+            {
+              "name": "Dark Depths",
+              "note": "Abysses have a 30% chance to contain 2 additional Pits, 20% for 3, 10% for 4. (poe2db)"
+            },
+            {
+              "name": "From Below",
+              "note": "Abysses contain 1 additional Pit. (poe2db)"
+            },
+            {
+              "name": "Sprawling Rupture",
+              "note": "Abysses spawn 25% increased Monsters. (poe2db)"
+            },
+            {
+              "name": "Depths Chance",
+              "note": "10% increased chance for an Abyss to lead to an Abyssal Depths. (A small passive: Quantity 17.) (poe2db)"
+            },
+            {
+              "name": "Close to the Surface",
+              "note": "Explicit Modifiers on your Waystones apply to Abyssal Depths in the Map area. Abyss Tablets also grant Abyssal Depths 25% increased chance for Abyssal and for Lichborn Modifiers on monsters, and 4% increased Pack Size. (poe2db)"
+            },
+            {
+              "name": "Abyssal Ire",
+              "note": "25% chance for Abyssal Depths in Level 78+ Areas to contain a Boss. 25% chance for an Ulaman pit near the Map Boss to have the Incubator Queen. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Abyssal monsters and chests",
+          "kind": "Atlas passives",
+          "text": "What the monsters and chests of an Abyss give. Several need an Abyssal Wound closed first.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Rotting Bones",
+              "note": "25% increased chance to find Ancient Desecrated Currency. (poe2db)",
+              "drops": [
+                {
+                  "name": "Ancient Jawbone",
+                  "src": "Ancient Desecrated Currency: the passive raises the chance to find these."
+                },
+                {
+                  "name": "Ancient Rib",
+                  "src": "Ancient Desecrated Currency: the passive raises the chance to find these."
+                },
+                {
+                  "name": "Ancient Collarbone",
+                  "src": "Ancient Desecrated Currency: the passive raises the chance to find these."
+                }
+              ]
+            },
+            {
+              "name": "Ghastly Relics",
+              "note": "Large Abyssal Chests from Abyss Pits are instead an Abyssal Strongbox. (poe2db)"
+            },
+            {
+              "name": "Armaments of Evil",
+              "note": "Needs the Northern Abyssal Wounds closed. Tier 5 Rare Equipment dropped by Abyssal monsters has a Desecrated Modifier. (poe2db)"
+            },
+            {
+              "name": "Blessing of the Source",
+              "note": "Needs the Northern Abyssal Wounds closed. Heart of the Well Jewels found have a 5% chance to have an additional Desecrated Modifier. (poe2db)",
+              "drops": [
+                {
+                  "name": "Heart of the Well",
+                  "src": "The unique jewel this passive can give a Desecrated Modifier."
+                }
+              ]
+            },
+            {
+              "name": "Shadow of Undeath",
+              "note": "Needs the Northern Abyssal Wounds closed. 50% increased chance of Rogue Exiles and of Essences being influenced by Abysses. (poe2db)"
+            },
+            {
+              "name": "Dark Bloodlines",
+              "note": "Needs the Northern Abyssal Wounds closed. Abyss Pits and Abyss Cracks have a 25% chance to spawn all Monsters as at least Magic. (poe2db)"
+            },
+            {
+              "name": "Unholy Influence",
+              "note": "Needs the Northern Abyssal Wounds closed. 100% increased chance for Abyssal monsters to have Abyssal Modifiers, and Lichborn Modifiers. (poe2db)"
+            },
+            {
+              "name": "Endless War",
+              "note": "Needs the Southern Abyssal Wounds closed. 50% chance on completing Overrun Abysses for an adjacent map to be Overrun by the Abyssal. (poe2db)"
+            },
+            {
+              "name": "Stir the Swarm",
+              "note": "Needs the Southern Abyssal Wounds closed. 5% chance on completing Abysses in your Maps for a nearby map to be Overrun by the Abyssal. (poe2db)"
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Vessel of Kulemak",
+          "kind": "Always on",
+          "text": "Maxroll (updated Dec 11, 2026, patch 1.0): the uniques Kulemak drops.",
+          "does": "Not an Atlas passive: it is the Abyss boss reward that the passives above lead to. The same page says Heart of the Well drops from Lichborn monsters, not from Kulemak.",
+          "drops": [
+            {
+              "name": "The Unborn Lich",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            },
+            {
+              "name": "Darkness Enthroned",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            },
+            {
+              "name": "Undying Hate",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            },
+            {
+              "name": "Grip of Kulemak",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Abyss",
+          "https://poe2db.tw/Abyss"
+        ],
+        [
+          "poe2wiki: Omen of the Liege",
+          "https://www.poe2wiki.net/wiki/Omen_of_the_Liege"
+        ],
+        [
+          "poe2wiki: Omen of the Sovereign",
+          "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign"
+        ],
+        [
+          "Conquest Capped: Abyss tier list",
+          "https://conquestcapped.com/guides/path-of-exile-2/abyss-tier-list/"
+        ],
+        [
+          "wikily: Vile Treasures",
+          "https://wikily.gg/path-of-exile-2/atlas/vile-treasures"
+        ],
+        [
+          "Maxroll: Abyss omen farming",
+          "https://maxroll.gg/poe2/currency/200-delirium-abyss-farming-strategy"
+        ]
+      ],
+      "theme": {
+        "ac": "#7fdc2e",
+        "ac2": "#c4f56f",
+        "deep": "#080a07",
+        "mid": "#181b12",
+        "bone": "#dcd5c0",
+        "hi": "#e8903f",
+        "line": "#8e8c4c"
+      },
+      "lists": [
+        "st:UniqueJewels",
+        "st:UniqueArmours",
+        "st:UniqueWeapons",
+        "st:UniqueAccessories"
+      ]
+    },
+    {
+      "id": "ritual",
+      "name": "Ritual",
+      "intro": "The Atlas passives that change what Ritual offers. Its reward page is made of Unique items and Omens, which you buy with Tribute. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "st:UniqueAccessories",
+        "st:UniqueArmours",
+        "st:UniqueJewels",
+        "ex:Idols"
+      ],
+      "theme": {
+        "ac": "#c8453b",
+        "ac2": "#f0907a",
+        "deep": "#0b0606",
+        "mid": "#1c0f0e",
+        "bone": "#e4d6c8",
+        "hi": "#e9b25a",
+        "line": "#8c4a43"
+      },
+      "nodes": [
+        {
+          "name": "Traveller’s Woe",
+          "kind": "Atlas passive, pick one",
+          "text": "100% increased chance to find the kind of Ritual you pick (poe2db). Maxroll words it as choosing the downside your Ritual has, so the two pages do not agree on the wording.",
+          "does": "Pick which kind of Ritual shows up more. With Spreading Darkness (needs the Ritual boss killed) half of the Unique items become the slots of that kind, so it steers what the reward page offers.",
+          "options": [
+            {
+              "name": "Tainted",
+              "note": "With Spreading Darkness, Unique items are 50% likely to be belts, charms or flasks (poe2db). Maxroll: “always great for hunting Headhunter and Mageblood”. The two belts below are that guide’s examples, not a full list.",
+              "drops": [
+                {
+                  "name": "Mageblood",
+                  "src": "Belt. Named by Maxroll as a Tainted target.",
+                  "unv": "Only one guide names it for Tainted; it is not a drop chance."
+                },
+                {
+                  "name": "Headhunter",
+                  "src": "Belt. Named by Maxroll as a Tainted target.",
+                  "unv": "Only one guide names it for Tainted; it is not a drop chance."
+                }
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "The only pick a guide names: Maxroll (updated Dec 11, 2026) says Tainted is “always great for hunting Headhunter and Mageblood”. No guide ranks the other four, so they have no tag."
+              }
+            },
+            {
+              "name": "Contaminated",
+              "note": "With Spreading Darkness: weapons and off-hands (poe2db).",
+              "drops": []
+            },
+            {
+              "name": "Infested",
+              "note": "With Spreading Darkness: body armour and boots (poe2db).",
+              "drops": []
+            },
+            {
+              "name": "Sapping",
+              "note": "With Spreading Darkness: gloves and rings (poe2db).",
+              "drops": []
+            },
+            {
+              "name": "Smothered",
+              "note": "With Spreading Darkness: helmets and amulets (poe2db).",
+              "drops": []
+            }
+          ]
+        },
+        {
+          "name": "Invigorated Sacrifices",
+          "kind": "Atlas passive, pick one",
+          "text": "Needs the Ritual boss killed (poe2db). Pick one of three bonuses. Maxroll calls its second option best “to see more items” and its third best when you have too many deferred items and need Tribute, but it does not say which effect is which number, so there is no guides tag here.",
+          "does": "Changes how much Tribute the revived monsters cost you, or how many Favours you see. It adds no drops of its own, so there are no prices.",
+          "options": [
+            {
+              "name": "Tougher revived monsters",
+              "note": "Revived monsters have 20% increased Toughness and 10% increased Damage per revival, and 50% reduced Tribute penalty."
+            },
+            {
+              "name": "Smaller Tribute penalty",
+              "note": "Revived monsters have 5% reduced Tribute penalty."
+            },
+            {
+              "name": "More Favours",
+              "note": "Skills from Ritual Altars deal 50% increased Damage, and Ritual Altars offer 10% increased number of Favours."
+            }
+          ]
+        },
+        {
+          "name": "Hour of the Nameless",
+          "kind": "Atlas passive",
+          "text": "“Grants the Rite of the Nameless the chance to award rare Uniques such a Mageblood.” (Maxroll)",
+          "does": "Lets the Rite of the Nameless rarely offer these uniques (wikily and ExileData agree on the ten; ExileData gives 0.004% for Mageblood, Headhunter and Kalandra’s Touch and 0.016% for the rest).",
+          "drops": [
+            {
+              "name": "Mageblood",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Headhunter",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Kalandra's Touch",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Queen of the Forest",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Alpha's Howl",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Defiance of Destiny",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Yoke of Suffering",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Astramentis",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Dream Fragments",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Original Sin",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            }
+          ]
+        },
+        {
+          "name": "Omens in the Favours",
+          "kind": "Always offered",
+          "text": "Maxroll: the reward page is “entirely of Unique items and Omens”. These omens are named by both poe2db and Maxroll. Each page names more that the other does not, and neither gives how often each appears.",
+          "does": "What the reward page can offer you for Tribute. Spreading Darkness and Traveller’s Woe change the Unique items; these omens are the part that is always there.",
+          "drops": [
+            {
+              "name": "Omen of Whittling"
+            },
+            {
+              "name": "Omen of Sinistral Annulment"
+            },
+            {
+              "name": "Omen of Dextral Annulment"
+            },
+            {
+              "name": "Omen of Sinistral Erasure"
+            },
+            {
+              "name": "Omen of Dextral Erasure"
+            },
+            {
+              "name": "Omen of Greater Exaltation"
+            },
+            {
+              "name": "Omen of Sinistral Exaltation"
+            },
+            {
+              "name": "Omen of Dextral Exaltation"
+            },
+            {
+              "name": "Omen of Amelioration"
+            },
+            {
+              "name": "Omen of Resurgence"
+            },
+            {
+              "name": "Omen of Refreshment"
+            }
+          ]
+        },
+        {
+          "name": "Favours and Tribute",
+          "kind": "Atlas passives",
+          "text": "How you spend Tribute at the altars and what you get for it.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Tempting Offers",
+              "note": "Ritual Altars allow rerolling Favours 1 additional time. (poe2db)"
+            },
+            {
+              "name": "Magnanimous Offerings",
+              "note": "Needs the Ritual Pinnacle Boss defeated. Rerolling Favours at Ritual Altars has a 20% chance to be a Free Reroll. (poe2db)"
+            },
+            {
+              "name": "Patient Devotion",
+              "note": "Deferring Favours costs 50% reduced Tribute, and Favours Deferred reappear 50% sooner. (poe2db)"
+            },
+            {
+              "name": "Increased Tribute",
+              "note": "Monsters Sacrificed at Ritual Altars grant 5% increased Tribute. (A small passive: Quantity 18.) (poe2db)"
+            },
+            {
+              "name": "Ancient Enmities",
+              "note": "25% increased Tribute from Spirit-Influenced or Possessed Monsters Sacrificed at Ritual Altars. Azmeri Spirits prefer to materialise within Ritual Circles. (poe2db)"
+            },
+            {
+              "name": "Reborn in Shadow",
+              "note": "Revived Monsters from Ritual Altars have 40% increased chance to be Magic, and 40% to be Rare. (poe2db)"
+            },
+            {
+              "name": "Spreading Darkness",
+              "note": "Needs the Ritual Pinnacle Boss defeated. Unique Items have a 50% chance to be specific types, by Ritual: Contaminated, Weapons and Offhands; Infested, Body and Boots; Sapping, Gloves and Rings; Smothered, Helmets and Amulets; Tainted, Belts, Charms and Flasks. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "The Rite of the Nameless and the King",
+          "kind": "Atlas passives",
+          "text": "The Rite is a series of maps; the Audience With The King is its goal. All of these need the Rite started.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Royal Lenience",
+              "note": "Needs the Rite of the Nameless started. Tribute already offered to the King may be used to Defer items, at 500% more Offered Tribute. (poe2db)"
+            },
+            {
+              "name": "Umbral Gathering",
+              "note": "Needs the Rite of the Nameless started. Rite of the Nameless Map options have a 20% chance to have an additional Modifier. (poe2db)"
+            },
+            {
+              "name": "Ongoing Chants",
+              "note": "Needs the Rite of the Nameless started. The Rite lasts 1 additional map. (poe2db)"
+            },
+            {
+              "name": "Prayer and Pledge",
+              "note": "Needs the Rite of the Nameless started. 10% of Tribute spent also provides progress towards an Audience With The King. (poe2db)"
+            },
+            {
+              "name": "Royal Tithe",
+              "note": "Needs the Rite of the Nameless started. 15% increased progress towards an Audience With The King when offering Tribute. (poe2db)"
+            },
+            {
+              "name": "Mysterious Rites",
+              "note": "Needs the Ritual Pinnacle Boss defeated. Rituals have an 8% chance to be the Queen’s Ritual, which has more Favours to choose from, 10 additional Omens in the first set of Favours, and an additional Idol from the Queen. (poe2db)",
+              "drops": [
+                {
+                  "name": "Idol of the Sycophant",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): the Queen’s Ritual guarantees one of these three Idols."
+                },
+                {
+                  "name": "Idol of the Martyr",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): the Queen’s Ritual guarantees one of these three Idols."
+                },
+                {
+                  "name": "Idol of the Pharisee",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): the Queen’s Ritual guarantees one of these three Idols."
+                }
+              ]
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Extra monsters at the altars",
+          "kind": "Atlas passives",
+          "text": "Extra enemies and helpers at Ritual Altars.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Bring Forth the Unseen",
+              "note": "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional Boss when activated. (poe2db)"
+            },
+            {
+              "name": "Between Two Worlds",
+              "note": "Ritual Altars spawn a Wildwood Wisp. (poe2db)"
+            },
+            {
+              "name": "From the Mists",
+              "note": "Rituals contain 1 additional pack of Wildwood Monsters. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Ritual",
+          "https://poe2db.tw/us/Ritual"
+        ],
+        [
+          "Maxroll: Ritual",
+          "https://maxroll.gg/poe2/resources/ritual"
+        ]
+      ]
+    },
+    {
+      "id": "breach",
+      "name": "Breach",
+      "intro": "The Atlas passives that change what Breach drops. Most of the Breach reward comes from Wombgifts that grow on the Genesis Tree. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "ex:Breach",
+        "ex:Fragments",
+        "st:UniqueAccessories"
+      ],
+      "theme": {
+        "ac": "#a766e8",
+        "ac2": "#d3a8f5",
+        "deep": "#09060d",
+        "mid": "#170f22",
+        "bone": "#e6dcf0",
+        "hi": "#e070c8",
+        "line": "#6f4a8c"
+      },
+      "nodes": [
+        {
+          "name": "Breeding Program",
+          "kind": "Atlas passive, pick one",
+          "text": "100% increased chance to find the Wombgift you pick (poe2db): Lavish, Ornate, Banded or Signet.",
+          "does": "Pick which Wombgift you find more of. Each grows on the Genesis Tree into something different: Lavish gives currency and Catalysts, Ornate amulets, Banded belts, Signet rings.",
+          "options": [
+            {
+              "name": "Lavish",
+              "note": "Currency and Catalysts (Maxroll, poe2db). Catalysts are the priced part; the currency it gives is not listed here. Sources disagree on where Catalysts come from: Maxroll says monsters and Clasped Hands can drop them, poe2db says only the Genesis Tree.",
+              "drops": [
+                {
+                  "name": "Adaptive Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Carapace Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Chayula's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Esh's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Flesh Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Neural Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Reaver Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Sibilant Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Skittering Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Tul's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Uul-Netol's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Xoph's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                }
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "Maxroll (updated Dec 11, 2026) calls Lavish “always a safe option”. aoeah (Dec 16, 2026) disagrees and says Signet."
+              }
+            },
+            {
+              "name": "Ornate",
+              "note": "Amulets (Maxroll, poe2db). Rare and Unique amulets are not priced here.",
+              "drops": []
+            },
+            {
+              "name": "Banded",
+              "note": "Belts (Maxroll, poe2db). Rare and Unique belts are not priced here.",
+              "drops": []
+            },
+            {
+              "name": "Signet",
+              "note": "Rings (Maxroll, poe2db). Rare and Unique rings are not priced here.",
+              "drops": [],
+              "rec": {
+                "rank": 2,
+                "why": "aoeah (Dec 16, 2026) calls Breeding Program set to Signet “the most important node” because it yields more rings. Maxroll picks Lavish instead. That site also sells services, and says some of its figures come from patch 0.5.5."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shape the Chains",
+          "kind": "Atlas passive, pick one",
+          "text": "“Select Breach Monster Bonus.” (poe2db). Maxroll words the options differently from poe2db, so I use poe2db’s.",
+          "does": "Changes the Breach monsters you fight. It adds no drops of its own, so there are no prices.",
+          "options": [
+            {
+              "name": "Stronger rares",
+              "note": "30% increased Effectiveness of Rare Breach Monsters."
+            },
+            {
+              "name": "Fewer, stronger",
+              "note": "Breaches have 20% reduced Pack Size, and 20% increased Effectiveness of Breach Monsters."
+            },
+            {
+              "name": "Bigger packs",
+              "note": "Breaches have 15% increased Pack Size.",
+              "rec": {
+                "rank": 1,
+                "why": "poe2fun (patch 1.0, no date) picks this one (it calls it “Grow Quantity”) for an easier run. Its other advice says there is no single best tree. Maxroll does not say which it takes."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tear Open the Rift",
+          "kind": "Atlas passive, pick one",
+          "text": "Needs the Breach boss defeated (poe2db). Revealing Breach Strongholds adds modifiers to maps.",
+          "does": "Decides whether revealing a Stronghold costs a second Breachstone for modifiers on every revealed map, or adds a modifier to one. It adds no drops of its own.",
+          "options": [
+            {
+              "name": "Every map, one more Breachstone",
+              "note": "Consume an additional Breachstone to add Modifiers to all revealed Maps.",
+              "rec": {
+                "rank": 1,
+                "why": "Maxroll (Dec 11, 2026): select the option that consumes the extra Breachstone, to add a modifier to every revealed map."
+              }
+            },
+            {
+              "name": "One map",
+              "note": "Add a Modifier to one revealed Map."
+            }
+          ]
+        },
+        {
+          "name": "Study the Chains",
+          "kind": "Atlas passive",
+          "text": "Vruun, Marshal of Xesht has 50% increased chance to drop Lineage Supports. (poe2db)",
+          "does": "Makes Vruun drop Lineage Supports more often. No source says which ones Vruun drops, so these are the four Maxroll lists as Xesht’s.",
+          "drops": [
+            {
+              "name": "Xoph's Pyre",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            },
+            {
+              "name": "Esh's Radiance",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            },
+            {
+              "name": "Tul's Stillness",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            },
+            {
+              "name": "Uul-Netol's Embrace",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            }
+          ]
+        },
+        {
+          "name": "Always in Breach",
+          "kind": "Always on",
+          "text": "poe2db: 300 Breach Splinters combine into a Revelatory Wombgift, which can grow into a Breachstone on the Genesis Tree. Breachstones are needed to reveal Breach Strongholds.",
+          "does": "The Breach currency itself. No drop rates are given by any source.",
+          "drops": [
+            {
+              "name": "Breach Splinter"
+            },
+            {
+              "name": "Breachstone"
+            }
+          ]
+        },
+        {
+          "name": "Xesht’s rewards",
+          "kind": "Boss rewards",
+          "text": "Maxroll lists these as rewards from Xesht, and calls its list of Unique items “non-comprehensive”. Xesht also gives Breach Atlas points.",
+          "does": "What the Breach boss can give. How often is not stated.",
+          "drops": [
+            {
+              "name": "Xesht's Reliquary Key"
+            },
+            {
+              "name": "Breachlord Sac",
+              "src": "Needed for the Twisted Domain (Maxroll)."
+            },
+            {
+              "name": "Xoph's Blood"
+            },
+            {
+              "name": "Choir of the Storm"
+            },
+            {
+              "name": "The Pandemonius"
+            }
+          ]
+        },
+        {
+          "name": "Breaches and Hives",
+          "kind": "Atlas passives",
+          "text": "How Breaches and Breach Hives behave.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Moment of Risk",
+              "note": "Wombgifts have a 5% chance to drop one Level higher per Explicit Modifier on the Map. Unstable Breaches spawn 2 additional Rare Monsters when Stabilised. (poe2db)"
+            },
+            {
+              "name": "Reality Wound",
+              "note": "Unstable Breaches take 10 additional seconds to collapse after the timer is filled. (poe2db)"
+            },
+            {
+              "name": "Frantic Invasion",
+              "note": "Unstable Breaches have 100% increased chance to contain Vruun, Marshal of Xesht. (poe2db)"
+            },
+            {
+              "name": "Swelling Hives",
+              "note": "Needs a Breach Stronghold revealed. Breach Hives have 1 additional wave of Hiveborn Monsters. (poe2db)"
+            },
+            {
+              "name": "Reactive Hiveseeding",
+              "note": "Needs a Breach Stronghold revealed. Completing Breaches has a 10% chance to add a Hive to a nearby map. (poe2db)"
+            },
+            {
+              "name": "Essence Transference",
+              "note": "Essences near Breaches or in areas with Hives have a 20% chance to gain an Essence of the Breach. (poe2db)"
+            },
+            {
+              "name": "Hiveblood Quantity",
+              "note": "5% increased Quantity of Hiveblood found. (A small passive: Quantity 8.) (poe2db)"
+            },
+            {
+              "name": "Wombgift Quantity",
+              "note": "5% increased Quantity of Wombgifts found. (A small passive: Quantity 8.) (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Ailith and the Genesis Tree",
+          "kind": "Atlas passives",
+          "text": "Passives for Ailith’s skills and for the Genesis Tree.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Sole Purpose",
+              "note": "Needs the Breach Pinnacle Boss defeated. Specialise in skills created by Ailith within Breach Hives: 100% increased damage of skills created, or 50% increased number of skills created. (poe2db)"
+            },
+            {
+              "name": "Provoke the Swarm",
+              "note": "Needs a Breach Stronghold revealed. Ailith gains skills which can summon additional Breach Monsters, and creates 25% more skills within Breach Hives. (poe2db)"
+            },
+            {
+              "name": "Diverse Control",
+              "note": "The Genesis Tree has 2 extra passive points for each Womb. (poe2db)"
+            },
+            {
+              "name": "Exquisite Design",
+              "note": "The Genesis Tree has 5 extra passive points for the Amulet Womb. (poe2db)"
+            },
+            {
+              "name": "Growing Wealth",
+              "note": "The Genesis Tree has 5 extra passive points for the Currency Womb. (poe2db)"
+            },
+            {
+              "name": "Flesh Flower",
+              "note": "Needs Vruun defeated. Killing Vruun lets you return his Head to The Genesis Tree to unlock the Grasping Orchid. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Breach",
+          "https://poe2db.tw/us/Breach"
+        ],
+        [
+          "Maxroll: Breach",
+          "https://maxroll.gg/poe2/resources/breach"
+        ],
+        [
+          "poe2fun: Breach Atlas passives",
+          "https://poe2fun.com/guides/breach-atlas-passives-guide"
+        ],
+        [
+          "aoeah: Genesis Tree builds",
+          "https://www.aoeah.com/news/4982--poe-2-10-best-genesis-tree-builds--breach-farming-guide"
+        ]
+      ]
+    },
+    {
+      "id": "delirium",
+      "name": "Delirium",
+      "intro": "The Atlas passives that change what Delirium and the Simulacrum give. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "ex:Delirium",
+        "ex:Fragments",
+        "st:UniqueArmours",
+        "st:UniqueWeapons",
+        "st:UniqueAccessories",
+        "st:UniqueJewels",
+        "st:UniqueFlasks"
+      ],
+      "theme": {
+        "ac": "#9fb8c9",
+        "ac2": "#d8e6ef",
+        "deep": "#07090b",
+        "mid": "#141a1f",
+        "bone": "#dfe6ea",
+        "hi": "#e0c068",
+        "line": "#5d7380"
+      },
+      "nodes": [
+        {
+          "name": "You can’t scare me anymore!",
+          "kind": "Atlas passive",
+          "text": "Unique monsters have a chance to drop Potent Emotions when slain within Delirium Fog: 5% for humanoids (Melancholy), beasts (Ferocity) and constructs (Contempt). Needs a Grand Mirror activated. (poe2db)",
+          "does": "Adds a chance for the Potent Liquid Emotions, the pricey ones. Maxroll (Dec 11, 2026) lists it as its first pick.",
+          "drops": [
+            {
+              "name": "Potent Liquid Melancholy"
+            },
+            {
+              "name": "Potent Liquid Ferocity"
+            },
+            {
+              "name": "Potent Liquid Contempt"
+            }
+          ]
+        },
+        {
+          "name": "I know your childhood fears...",
+          "kind": "Atlas passive",
+          "text": "25% increased Liquid Emotions dropped by monsters, and Liquid Emotions found have a 20% chance to be Ancient. (poe2db)",
+          "does": "More Liquid Emotions, and some of them Ancient. These are the Ancient ones that sell for the most.",
+          "drops": [
+            {
+              "name": "Ancient Concentrated Liquid Isolation"
+            },
+            {
+              "name": "Ancient Concentrated Liquid Suffering"
+            },
+            {
+              "name": "Ancient Potent Liquid Ferocity"
+            },
+            {
+              "name": "Ancient Potent Liquid Contempt"
+            },
+            {
+              "name": "Ancient Concentrated Liquid Fear"
+            }
+          ]
+        },
+        {
+          "name": "Is this about me... or you?",
+          "kind": "Atlas passive",
+          "text": "Simulacrum Splinters can drop from Delirium monsters in level 75+ maps, and Megalomaniac Jewels found have a 10% chance to allocate 3 notable passive skills. Needs a Simulacrum completed. (poe2db)",
+          "does": "Works toward the Simulacrum: 300 Splinters make one. Maxroll (Dec 11, 2026) lists it as its second pick.",
+          "drops": [
+            {
+              "name": "Simulacrum Splinter"
+            },
+            {
+              "name": "Megalomaniac",
+              "src": "A unique jewel. It is a Simulacrum drop too."
+            }
+          ]
+        },
+        {
+          "name": "Recurring Nightmares",
+          "kind": "Atlas passive, pick one",
+          "text": "Needs the Delirium boss defeated. Adjusts how Delirium Fog spreads from Grand Mirrors. (poe2db)",
+          "does": "Changes how far the Fog spreads. It adds no drops of its own. Maxroll takes “the bottom option for consistent spread, or the top option for a potentially more powerful chance based approach”, but the wording changed in patch 0.5.5, so I do not tag one.",
+          "options": [
+            {
+              "name": "More Deliriousness",
+              "note": "Maps within the Delirium Fog have +30% additional Deliriousness."
+            },
+            {
+              "name": "Four more maps",
+              "note": "Delirium Fog spreads to +4 additional Maps."
+            }
+          ]
+        },
+        {
+          "name": "You can’t just wake up from this one.",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick a longer Fog, or shards in the Simulacrum. (poe2db)",
+          "does": "Changes how the Fog and the Simulacrum play. It adds no drops of its own.",
+          "options": [
+            {
+              "name": "Slower Fog",
+              "note": "Delirium Fog dissipates 30% slower.",
+              "rec": {
+                "rank": 1,
+                "why": "Overgear (Dec 15–16, 2026) names this as its only Delirium pick. Maxroll does not rank it."
+              }
+            },
+            {
+              "name": "Shards in the Simulacrum",
+              "note": "Simulacrums spawn Shards between Waves, and you pick one: Escalating Threats, Apex Predators (adds a boss) or Pure Emotions (adds more monster packs). Conquest Capped, which I could not open, is said to recommend Pure Emotions for almost every build; a seller site calls Apex Predators the meta."
+            }
+          ]
+        },
+        {
+          "name": "The Delirium boss",
+          "kind": "Boss rewards",
+          "text": "Maxroll (Dec 11, 2026): Tangmazu, the Raven Trickster drops one of these uniques. Split Personality is also on its list but is not priced here.",
+          "does": "What the Delirium boss can give. How often is not stated.",
+          "drops": [
+            {
+              "name": "Veilpiercer"
+            },
+            {
+              "name": "Sadist's Mercy"
+            },
+            {
+              "name": "The Auspex"
+            },
+            {
+              "name": "Horror's Flight"
+            },
+            {
+              "name": "The Raven's Flock"
+            },
+            {
+              "name": "Split Personality",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            },
+            {
+              "name": "Tangmazu's Thurible",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            },
+            {
+              "name": "Trickster's Shard",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            },
+            {
+              "name": "Raven-Touched Shard",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            }
+          ]
+        },
+        {
+          "name": "The Simulacrum’s uniques",
+          "kind": "Boss rewards",
+          "text": "poe2db lists these as the drops of the Simulacrum boss, Kosis, and ties them to higher difficulty levels without saying which is which.",
+          "does": "What a Simulacrum can give. How often is not stated. Sources also disagree on how many waves it has (7 or 15).",
+          "drops": [
+            {
+              "name": "Assailum"
+            },
+            {
+              "name": "Melting Maelstrom"
+            },
+            {
+              "name": "Perfidy"
+            },
+            {
+              "name": "Collapsing Horizon"
+            },
+            {
+              "name": "Strugglescream"
+            },
+            {
+              "name": "Megalomaniac"
+            }
+          ]
+        },
+        {
+          "name": "Delirium Fog and Mirrors",
+          "kind": "Atlas passives",
+          "text": "How the Fog spreads and how many Mirrors you get.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "There’s nowhere to hide...",
+              "note": "Delirium Fog always spreads to all maps surrounding Simulacrums. (poe2db)"
+            },
+            {
+              "name": "The mirrors... the mirrors!",
+              "note": "50% increased Fracturing Mirrors manifested within Delirium Fog. (poe2db)"
+            },
+            {
+              "name": "I’m not alone anymore!",
+              "note": "Azmeri Spirits within Delirium Fog manifest a Fracturing Mirror every 10 seconds. (poe2db)"
+            },
+            {
+              "name": "Grand Mirror Chance",
+              "note": "5% increased chance for a Grand Mirror to appear on a nearby Map when Map Bosses are slain within Fog. (A small passive: Quantity 16.) (poe2db)"
+            },
+            {
+              "name": "Are you sure you want to do that?",
+              "note": "Needs a Grand Mirror activated. Areas with Grand Mirrors also have a Delirium Mirror. 20% chance Shards within Simulacrums allow multiple selections. (poe2db)"
+            },
+            {
+              "name": "You thought you were free?",
+              "note": "Needs a Simulacrum completed. 25% chance an additional Simulacrum is transformed when Delirium Fog reaches 100% Deliriousness. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Shards and monsters",
+          "kind": "Atlas passives",
+          "text": "The Shards that appear in the Fog, and what the monsters in it do.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "I see your true nature now!",
+              "note": "Needs a Grand Mirror activated. Delirium Fog may now manifest Shards which add an additional Boss to the Map Boss arena or a guaranteed Grand Mirror. (poe2db)"
+            },
+            {
+              "name": "Is that the best you’ve got?!",
+              "note": "Needs a Grand Mirror activated. 50% increased chance to manifest additional Escalation Shards within Delirium Fog. (poe2db)"
+            },
+            {
+              "name": "Come on! Face me!",
+              "note": "25% increased chance to manifest additional Unique Boss Shards. Slaying Unique Monsters pauses the Delirium Mirror Timer for 10 seconds. (poe2db)"
+            },
+            {
+              "name": "These demons are all your own...",
+              "note": "Rare Monsters always Manifest Delirium Demons when within Fog. (poe2db)"
+            },
+            {
+              "name": "Get out of my head!",
+              "note": "Magic Monsters within Delirium Fog have a 25% chance to have an additional Delirium Modifier. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Delirium",
+          "https://poe2db.tw/us/Delirium"
+        ],
+        [
+          "Maxroll: Delirium",
+          "https://maxroll.gg/poe2/resources/delirium"
+        ],
+        [
+          "Overgear: Atlas tree",
+          "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ]
+      ]
+    },
+    {
+      "id": "expedition",
+      "name": "Expedition",
+      "intro": "The Atlas passives that change what Expeditions give. Maxroll says Expedition has no tree of its own, but poe2db and three other 1.0 guides list one, so I use theirs. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "ex:Expedition",
+        "ex:Verisium",
+        "st:UniqueArmours",
+        "st:UniqueFlasks"
+      ],
+      "theme": {
+        "ac": "#e08a3c",
+        "ac2": "#f4c27a",
+        "deep": "#0b0806",
+        "mid": "#1c140d",
+        "bone": "#e6dac4",
+        "hi": "#3fb8a8",
+        "line": "#8a6a40"
+      },
+      "nodes": [
+        {
+          "name": "Steady Development",
+          "kind": "Atlas passive, pick one",
+          "text": "Add an Explosive or a Verisium Remnant to Expeditions. (poe2db)",
+          "does": "Pick which extra encounter Expeditions get. It adds no drops of its own, so no prices.",
+          "options": [
+            {
+              "name": "Remnant",
+              "note": "Add a Verisium Remnant to Expeditions.",
+              "rec": {
+                "rank": 1,
+                "why": "guides-factory (updated Dec 8, 2026, with footage from patch 0.5) says Remnant, if your build can handle more waves. Overgear (Dec 15–16) calls this its first Expedition pick without saying which option. One search result said Explosive early on; I could not open it."
+              }
+            },
+            {
+              "name": "Explosive",
+              "note": "Add an Explosive to Expeditions."
+            }
+          ]
+        },
+        {
+          "name": "Expanding Territory",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick more Remnants or more Expeditions. (poe2db)",
+          "does": "It adds no drops of its own. Guides disagree: one picks the extra Remnant for Grand Expeditions, a search result said the Expedition chance.",
+          "options": [
+            {
+              "name": "Extra Remnant",
+              "note": "10% chance for an additional Verisium Remnant encounter."
+            },
+            {
+              "name": "More Expeditions",
+              "note": "25% increased chance of Expedition encounters."
+            }
+          ]
+        },
+        {
+          "name": "Calculated Investment",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick one bonus for Runic monsters and Remnants. (poe2db)",
+          "does": "The third option is the only one that adds to your loot. No guide ranks them.",
+          "options": [
+            {
+              "name": "Power Runes",
+              "note": "25% chance Verisium Remnants count as affected by a Power Rune."
+            },
+            {
+              "name": "More experience",
+              "note": "5% increased Experience from monsters per Runic modifier."
+            },
+            {
+              "name": "More items",
+              "note": "1% increased Quantity of Items dropped by monsters per Runic modifier."
+            }
+          ]
+        },
+        {
+          "name": "Double or Nothing",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick what happens to the Runic modifiers. (poe2db)",
+          "does": "More modifiers mean harder, richer Expeditions. Guides do not agree: one says take the harder one only when you can clear it, others say “Nothing” while gearing and “Double” late, or the reverse.",
+          "options": [
+            {
+              "name": "Double",
+              "note": "25% chance to add an additional Runic modifier."
+            },
+            {
+              "name": "Nothing",
+              "note": "Will not add Runic modifiers."
+            },
+            {
+              "name": "Unchanged",
+              "note": "Adds a single Runic modifier (no change)."
+            }
+          ]
+        },
+        {
+          "name": "More Logbooks",
+          "kind": "Atlas passives",
+          "text": "Sown Seeds: Runic monsters have 50% increased chance to drop Expedition Logbooks per Runic modifier. Logbook Chance (12 small passives): 5% increased Quantity of Logbooks from Runic monsters. (poe2db)",
+          "does": "Raises how many Logbooks drop. guides-factory (Dec 8) says Sown Seeds and the small Logbook nodes keep the loop going.",
+          "drops": [
+            {
+              "name": "Expedition Logbook"
+            }
+          ]
+        },
+        {
+          "name": "Feeling Lucky?",
+          "kind": "Atlas passive",
+          "text": "Farrow now sells Liquid Verisium in exchange for Verisium. (poe2db)",
+          "does": "Lets you turn Verisium into Liquid Verisium, which starts a Runic Remnant encounter. guides-factory calls it required for the reroll strategy.",
+          "drops": [
+            {
+              "name": "Liquid Verisium"
+            },
+            {
+              "name": "Verisium"
+            }
+          ]
+        },
+        {
+          "name": "What Remnants give",
+          "kind": "Always offered",
+          "text": "Maxroll (Dec 11, 2026): Remnants give currency, Fluxes, Sagas and more, and some give one-time permanent buffs. This is its list of Fluxes and Sagas, not all of it.",
+          "does": "Which Remnant rewards are worth looking for. How often each shows up is not stated.",
+          "drops": [
+            {
+              "name": "Perfect Flux"
+            },
+            {
+              "name": "Void Flux"
+            },
+            {
+              "name": "Chilling Flux"
+            },
+            {
+              "name": "Blazing Flux"
+            },
+            {
+              "name": "Crackling Flux"
+            },
+            {
+              "name": "Medved's Saga"
+            },
+            {
+              "name": "Vorana's Saga"
+            },
+            {
+              "name": "Uhtred's Saga"
+            },
+            {
+              "name": "Olroth's Saga"
+            },
+            {
+              "name": "Sovereign Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Celestial Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Transcendent Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "The Runefather's Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Swift Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Cyclonic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Adaptive Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Protective Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Expansive Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Runic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Prismatic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Mystic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "The Runebinder's Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Venerable Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Revered Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Veridical Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Warding Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Founders Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Corrupted Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Mutated Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Exceptional Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            }
+          ]
+        },
+        {
+          "name": "Olroth",
+          "kind": "Boss rewards",
+          "text": "poe2db lists these uniques for Olroth. Maxroll says Olroth drops the boss invitation Shattered Triskelion. Neither gives how often.",
+          "does": "What the Expedition boss can give. The list is not complete.",
+          "drops": [
+            {
+              "name": "Svalinn"
+            },
+            {
+              "name": "Keeper of the Arc"
+            },
+            {
+              "name": "Olroth's Resolve"
+            }
+          ]
+        },
+        {
+          "name": "Other Expedition passives",
+          "kind": "Atlas passives",
+          "text": "The Expedition passives not covered above.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
+          "options": [
+            {
+              "name": "Gaining Traction",
+              "note": "Verisium Remnants have 50% increased Monster Rarity per Remnant completed in the Area. (poe2db)"
+            },
+            {
+              "name": "Strategic Advantage",
+              "note": "Explosives only wait for 50% of Monsters to be slain before continuing. Runic Monsters spawn with an additional 20% of Life missing. (poe2db)"
+            },
+            {
+              "name": "Buried Ambition",
+              "note": "Expeditions may now contain Verisium Sentries. (poe2db)"
+            },
+            {
+              "name": "Face the Past",
+              "note": "The Tomb of the Fallen Knight can be found in Expeditions. (poe2db)",
+              "drops": [
+                {
+                  "name": "Olroth's Crest of the Sun",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                },
+                {
+                  "name": "Uhtred's Crest of the Chalice",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                },
+                {
+                  "name": "Vorana's Crest of the Scythe",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                },
+                {
+                  "name": "Medved's Crest of the Circle",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                }
+              ]
+            },
+            {
+              "name": "The Quest Continues",
+              "note": "Grand Expeditions may have up to 3 Modifiers and +1 Area Level. (poe2db)"
+            },
+            {
+              "name": "Cultivate the Sea",
+              "note": "Ocean and Island Areas are also considered to be another Biome: Water, Mountain, Grass, Forest, Swamp or Desert. (poe2db)"
+            }
+          ],
+          "list": true
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Expedition",
+          "https://poe2db.tw/us/Expedition"
+        ],
+        [
+          "Maxroll: Expedition",
+          "https://maxroll.gg/poe2/resources/expedition"
+        ],
+        [
+          "guides-factory: Expedition farming",
+          "https://guides-factory.com/guides/poe2-expedition-farming-guide"
+        ],
+        [
+          "Overgear: Atlas tree",
+          "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ]
+      ]
+    },
+    {
+      "id": "temple",
+      "name": "Temple",
+      "intro": "The Atlas passives of the Vaal Temple (poe2db files them under Incursion; the points come from maps near the Vaal Ruins). Most of them add nothing you can price: they change Vaal Beacons, the Temple rooms and Atziri’s Vault. Where a guide updated since November 2026 names an item, it is priced here.",
+      "lists": [
+        "st:UniqueArmours",
+        "st:UniqueWeapons"
+      ],
+      "theme": {
+        "ac": "#3fae8a",
+        "ac2": "#9ee0c4",
+        "deep": "#06100c",
+        "mid": "#0f2019",
+        "bone": "#d8eadf",
+        "hi": "#e0b040",
+        "line": "#3f7a64"
+      },
+      "nodes": [
+        {
+          "name": "Bloodrite Vestments",
+          "kind": "Atlas passive",
+          "text": "Requires defeating Atziri in the Temple. Atziri’s Vault will drop a Sacrificial Regalia. (poe2db)",
+          "does": "Makes the Vault drop a Sacrificial Regalia. The unique of that base is Atziri’s Splendour; poe2db does not say it is the one you get, so treat the price as the best case.",
+          "drops": [
+            {
+              "name": "Atziri's Splendour",
+              "src": "guides-factory (updated Dec 8, 2026, patch 1.0) says every Atziri kill drops a Sacrificial Regalia, a level 65 unique body armour. Atziri's Splendour is the unique of that base (my inference)."
+            }
+          ]
+        },
+        {
+          "name": "Atziri’s Assets",
+          "kind": "Atlas passive",
+          "text": "Requires defeating Atziri in the Temple. Atziri’s Vault will contain an additional reward: a Vaal Unique Item, a Medallion, Temple Currency, or a 20% chance of an extra Atziri Unique. (poe2db lists the four with no “pick one” wording)",
+          "does": "Adds one more reward to the Vault: a Vaal unique, a Medallion, Temple Currency, or a chance of an extra Atziri unique. No guide updated since November 2026 names the unique pool, so no uniques are listed. The items shown are the Temple currency a recent guide names, and the Lineage Support Atziri drops.",
+          "drops": [
+            {
+              "name": "Architect's Orb",
+              "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
+            },
+            {
+              "name": "Crystallised Corruption",
+              "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
+            },
+            {
+              "name": "Atziri's Communion",
+              "src": "A Lineage Support Atziri drops (guides-factory (updated Dec 8, 2026, patch 1.0)); the guide does not say it is in the Vault."
+            }
+          ]
+        },
+        {
+          "name": "Temple rewards",
+          "kind": "Atlas passives",
+          "text": "Passives that raise what the Temple pays out. Temple Currency (Architect’s Orb, Crystallised Corruption) is priced; Atziri’s Medallion is not listed on poe.ninja.",
+          "does": "Take them in the order the guides give, if they give one. They stack; none of them excludes another.",
+          "options": [
+            {
+              "name": "Stolen Authority",
+              "note": "35% increased Medallions found. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "Overgear (Dec 2026) names it as its first Temple pick."
+              },
+              "drops": [
+                {
+                  "name": "Atziri's Medallion",
+                  "src": "The only Medallion guides-factory (updated Dec 8, 2026, patch 1.0) names; Atziri drops it. Not priced on poe.ninja."
+                }
+              ]
+            },
+            {
+              "name": "Riches of the Empire",
+              "note": "Requires defeating Atziri in the Temple. Temple Currency found inside the Temple has a 15% chance to be duplicated. (poe2db)",
+              "drops": [
+                {
+                  "name": "Architect's Orb",
+                  "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
+                },
+                {
+                  "name": "Crystallised Corruption",
+                  "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
+                }
+              ]
+            },
+            {
+              "name": "The Lost Architect",
+              "note": "Requires defeating Atziri in the Temple. Zantipi’s Medallion can be found from Unique Monsters in the Temple. (poe2db)"
+            }
+          ],
+          "list": true
+        },
+        {
+          "name": "Vaal Beacons",
+          "kind": "Atlas passives",
+          "text": "Passives that change what happens when you light a Vaal Beacon in a map. Where a passive names an item with a price, it is shown under it. No guide I found ranks these.",
+          "does": "They stack; none excludes another.",
+          "options": [
+            {
+              "name": "Patrolling Legions",
+              "note": "20% chance each Vaal Beacon adds a Vaal Unique Monster to the Area. (poe2db)"
+            },
+            {
+              "name": "Offerings to the Queen",
+              "note": "Activating Vaal Beacons Corrupts a Rare or Unique Monster in the Area. (poe2db)"
+            },
+            {
+              "name": "Military Reinforcements",
+              "note": "50% increased chance Vaal Beacons summon additional Monsters. (poe2db)"
+            },
+            {
+              "name": "Loyal Gatekeepers",
+              "note": "50% chance Vaal Beacon Unique Monsters have an Essence Modifier. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Rooms and the Architect",
+          "kind": "Atlas passives",
+          "text": "Passives for building the Temple itself: its rooms, the restricted rooms the Architect opens, and how fast it destabilises.",
+          "does": "They stack; none excludes another. Only Expanded Designs is ranked by a guide I found.",
+          "options": [
+            {
+              "name": "Expanded Designs",
+              "note": "Defeating the Architect allows placement of an additional Restricted Room. (poe2db)",
+              "rec": {
+                "rank": 2,
+                "why": "Overgear (Dec 2026) lists it right after Stolen Authority."
+              }
+            },
+            {
+              "name": "Royal Prerogative",
+              "note": "Requires defeating the Architect in the Temple. Restricted Rooms have a 15% chance to avoid Destabilisation. (poe2db)"
+            },
+            {
+              "name": "Protected Treasures",
+              "note": "Restricted Rooms have a 50% chance to contain additional chests or drop additional items. (poe2db)"
+            },
+            {
+              "name": "Secrets of the Ancients",
+              "note": "Requires defeating the Architect in the Temple. Adds Terraforming Research Restricted Rooms which add Biome Bonuses to the Temple. (poe2db)"
+            },
+            {
+              "name": "Transcendent Progress",
+              "note": "Temple Rooms may now be upgraded to Tier 4. (poe2db)"
+            },
+            {
+              "name": "Efficient Arteries",
+              "note": "15% increased effect of Room Temple Modifiers from Rooms with 4 adjacent rooms. (poe2db)"
+            },
+            {
+              "name": "Power Relays",
+              "note": "10% increased effect of Room Temple Modifiers. (poe2db)"
+            },
+            {
+              "name": "Xipocado’s Machinations",
+              "note": "1% increased effect of Room Temple Modifiers for each different Room in the Temple. (poe2db)"
+            },
+            {
+              "name": "Reduced Destabilization",
+              "note": "1% reduced Temple Destabilisation. (poe2db)"
+            },
+            {
+              "name": "Training and Preparation",
+              "note": "Atziri’s Temple has +1 Area Level. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "guides-factory: Temple guide (Dec 8, 2026)",
+          "https://guides-factory.com/guides/poe2-temple-guide"
+        ],
+        [
+          "poe2db: Atlas passives (Incursion)",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "Overgear: Atlas tree",
+          "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ]
+      ]
+    },
+    {
+      "id": "hilda",
+      "name": "Hilda",
+      "intro": "Hilda is one of the Atlas Masters: a grid of 12 passives in 4 rows of 3. Her points come from killing Great Beasts for her. You can have only 4 of the 12 active at once, one point each, and switching Masters is free. The passives name no items, so nothing here is priced; this page lists what each does and the order the guides recommend.",
+      "theme": {
+        "ac": "#8fa86a",
+        "ac2": "#cfe0a8",
+        "deep": "#0a0d07",
+        "mid": "#171d0f",
+        "bone": "#e6e8d6",
+        "hi": "#d9a441",
+        "line": "#5f7142"
+      },
+      "lists": [],
+      "nodes": [
+        {
+          "name": "Your first four points",
+          "kind": "Order for general mapping",
+          "list": true,
+          "text": "Both guides agree on the first and the fourth. The second is where they differ.",
+          "does": "Take them in this order. The 2nd and 3rd are the safe general picks; the other setups below swap them for a purpose.",
+          "options": [
+            {
+              "name": "Mighty Prey",
+              "note": "25% chance to upgrade Map Bosses to Powerful Map Bosses.",
+              "rec": {
+                "rank": 1,
+                "why": "games.gg (1.0, updated Dec 12, 2026) and GamerBlurb both take it first."
+              }
+            },
+            {
+              "name": "Breeding Season",
+              "note": "15% increased Rare Monsters; Rare Monsters have 25% increased chance of Monster Modifiers.",
+              "rec": {
+                "rank": 2,
+                "why": "GamerBlurb makes it the best 2nd point. games.gg (1.0, updated Dec 12, 2026) does not list it; it suggests Will of the Draíocht or Soul Eaters here, which GamerBlurb says to skip early."
+              }
+            },
+            {
+              "name": "Ancient Inscriptions",
+              "note": "Increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting the Map area.",
+              "rec": {
+                "rank": 3,
+                "why": "GamerBlurb calls it the safe general 3rd point; games.gg (1.0, updated Dec 12, 2026) lists it for row 3 when several tablet types apply."
+              }
+            },
+            {
+              "name": "Patient Battue",
+              "note": "25% chance one Rare Monster is replaced by a random Map Boss; 5% chance three additional Rare Monsters are replaced by a random Map Boss.",
+              "rec": {
+                "rank": 4,
+                "why": "games.gg (1.0, updated Dec 12, 2026) and GamerBlurb both take it last. Lock it in once the 4th row is unlocked."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other setups",
+          "kind": "Swap in to fit what you farm",
+          "list": true,
+          "text": "From GamerBlurb, except where it says games.gg.",
+          "does": "Each is four passives. Everything not named stays off.",
+          "options": [
+            {
+              "name": "Pinnacle bosses",
+              "note": "Mighty Prey, Breeding Season, Patient Battue, Gutting and Skinning."
+            },
+            {
+              "name": "Tablet-heavy maps",
+              "note": "Mighty Prey, Breeding Season, Ancient Inscriptions, Claimed Territories."
+            },
+            {
+              "name": "Azmeri Spirits and Uniques",
+              "note": "Will of the Draíocht, Call of the Spirits, Lethal Adaptation, Patient Battue."
+            },
+            {
+              "name": "Safer maps (games.gg)",
+              "note": "Will of the Draíocht in row 2 keeps maps safer; Soul Eaters instead makes Map Bosses stronger. Lethal Adaptation in row 3 makes Unique Monsters tougher."
+            },
+            {
+              "name": "Skip early",
+              "note": "Dangerous Game, Soul Eaters, Lethal Adaptation, Gutting and Skinning, unless your farm needs them (Scarred Lands too, if your grid still has it)."
+            }
+          ]
+        },
+        {
+          "name": "Row 1",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "The only row open with your first point.",
+          "options": [
+            {
+              "name": "Mighty Prey",
+              "note": "25% chance to upgrade Map Bosses to Powerful Map Bosses.",
+              "rec": {
+                "rank": 1,
+                "why": "Guides: take it first."
+              }
+            },
+            {
+              "name": "Breeding Season",
+              "note": "15% increased Rare Monsters; Rare Monsters have 25% increased chance of Monster Modifiers.",
+              "rec": {
+                "rank": 2,
+                "why": "Guides: the 2nd point."
+              }
+            },
+            {
+              "name": "Contagious Carrion",
+              "note": "Essences have a chance to transfer to a random Unique Monster when the Essence Monster is slain."
+            }
+          ]
+        },
+        {
+          "name": "Row 2",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "My placing of Dangerous Game here is a guess: the guides name the other two for row 2 and do not say where it is.",
+          "options": [
+            {
+              "name": "Will of the Draíocht",
+              "note": "Azmeri Spirits cannot Possess Rare Monsters."
+            },
+            {
+              "name": "Soul Eaters",
+              "note": "Map Bosses have 2% increased Effectiveness per 100 Power of Monsters slain in the Area."
+            },
+            {
+              "name": "Dangerous Game",
+              "note": "Rogue Exiles have 20% chance to Flee to an adjacent Map and upgrade their Equipment."
+            }
+          ]
+        },
+        {
+          "name": "Row 3",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "Call of the Spirits is placed here from what the guides imply.",
+          "options": [
+            {
+              "name": "Ancient Inscriptions",
+              "note": "Increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting the Map area.",
+              "rec": {
+                "rank": 3,
+                "why": "Guides: the safe 3rd point."
+              }
+            },
+            {
+              "name": "Lethal Adaptation",
+              "note": "40% increased Effectiveness of Unique Monsters with Modifiers."
+            },
+            {
+              "name": "Call of the Spirits",
+              "note": "Possessed Unique Monsters can release Spirits on death, with better odds at higher empowerment."
+            }
+          ]
+        },
+        {
+          "name": "Row 4",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "Opens once you have enough points.",
+          "options": [
+            {
+              "name": "Patient Battue",
+              "note": "25% chance one Rare Monster is replaced by a random Map Boss; 5% chance three additional Rare Monsters are replaced by a random Map Boss.",
+              "rec": {
+                "rank": 4,
+                "why": "Guides: the 4th point."
+              }
+            },
+            {
+              "name": "Gutting and Skinning",
+              "note": "Pinnacle Bosses have 5% chance to drop an additional Unique on scavenge; 1% chance Unique Monsters can be scavenged for a Unique item."
+            },
+            {
+              "name": "Claimed Territories",
+              "note": "Overlord’s Influence and Overlord’s Domain Atlas Passives have 45% chance to add twice as much content."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "games.gg: Atlas Masters, all passives and best picks (1.0)",
+          "https://games.gg/path-of-exile-2/guides/path-of-exile-2-all-atlas-masters-passives/"
+        ],
+        [
+          "GamerBlurb: Hilda’s Hunting best points",
+          "https://gamerblurb.com/articles/poe-2-hildas-hunting-best-points"
+        ]
+      ]
+    }
+  ]
+}

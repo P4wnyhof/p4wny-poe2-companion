@@ -19,7 +19,7 @@ Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → H
 - the item's mods as search filters: tick, untick or change the minimums, then press Search again
 - **Open on trade site** to see the full search in your normal browser (where you're logged in, so you can whisper sellers)
 
-**Skill gems:** Ctrl+D on a skill gem opens poe.ninja's builds for that skill right away in an in-app window, scrolled to the support gems the community links with it most.
+**Skill gems:** Ctrl+D on a skill or support gem shows the same price popup as any item, with a **🔗 button** that opens poe.ninja’s builds for it in an in-app window, scrolled to the support gems players link with it most.
 
 The popup closes when you click elsewhere; press its **📌** to keep it open until you unpin it, press Esc or close it.
 

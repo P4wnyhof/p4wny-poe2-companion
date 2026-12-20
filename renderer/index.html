@@ -29,6 +29,8 @@
     <button data-tab="campaign">Campaign</button>
     <button data-tab="guides">Guides</button>
     <button data-tab="mapping" id="mappingTab">Mapping</button>
+    <button data-tab="atlas">Atlas</button>
+    <button data-tab="money">Money</button>
     <button data-tab="prices">Market</button>
     <button data-tab="tools" id="toolsTab">Tools</button>
     <!-- Timer and Regex live under Tools; their own buttons stay here, hidden, so the rest of the app can still open them -->
@@ -212,6 +214,21 @@
       <div id="pflip" class="hidden"></div>
       <div id="palerts" class="hidden"></div>
       <div id="psaved" class="hidden"></div>
+    </section>
+
+    <!-- ATLAS -->
+    <section id="tab-atlas" class="tab">
+      <div class="row"><div class="seg" id="atSeg" style="margin:0;flex:1"></div>
+        <label id="atUnitBox" class="atunit hidden" title="Prices are in this currency; the Market tab uses the same one">Prices in <select id="atUnit"></select></label></div>
+      <div id="atBody"></div>
+      <div id="atHold" class="hidden"><div id="atdetail" class="hidden"></div></div>
+    </section>
+
+    <section id="tab-money" class="tab">
+      <div class="row"><span class="muted small" style="flex:1">Ways to earn currency, from a video</span>
+        <label id="moUnitBox" class="atunit hidden" title="Prices are in this currency; the Market tab uses the same one">Prices in <select id="moUnit"></select></label></div>
+      <div id="moBody"></div>
+      <div id="moHold" class="hidden"><div id="modetail" class="hidden"></div></div>
     </section>
 
     <!-- SETTINGS -->

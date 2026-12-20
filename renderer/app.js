@@ -43,6 +43,8 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $('#toolsTab').classList.toggle('on', ['tools', 'regex', 'timer'].includes(b.dataset.tab));
   $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
   if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
+  if (b.dataset.tab === 'atlas') Atlas.show();
+  if (b.dataset.tab === 'money') Money.show();
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
@@ -1111,7 +1113,7 @@ const Campaign = {
   // Inside a map (an endgame character): the route's steps are for somewhere else. The area is all there is to say.
   mapNow() {
     const a = Xp.area;
-    if (!a || !/^Map/i.test(String(a.id)) || !this.campaignDone()) return null;
+    if (!a || !/^Map|Endgame/i.test(String(a.id)) || !this.campaignDone()) return null; // the endgame's story zones (the Conquerors' villages) are not on the route either: played like a map, not as the last route stop
     if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone)) return null; // the quest's own zones keep their steps
     return a;
   },
@@ -1122,16 +1124,15 @@ const Campaign = {
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id);
-    const fav = MapRun.isFav(a.id);
-    return `<div class="nx mapnow${fav ? ' fav' : ''}"><span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="${pv ? 'Your average for this map: ' + MapRun.f(pv.avg) + ' (from ' + pv.n + ' runs). The clock turns amber when you are past it, red at one and a half times. ' : ''}Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
+    const fav = MapRun.isFav(a.id), dis = MapRun.isDis(a.id);
+    return `<div class="nx mapnow${fav ? ' fav' : ''}${dis ? ' dis' : ''}"><span class="lml mname${fav ? ' favl' : ''}${dis ? ' disl' : ''}" title="${fav ? 'A map you like' : dis ? 'A map you dislike' : 'The map you are in'}">${esc(a.name || 'Map')}${a.level ? `<small> lvl ${a.level}</small>` : ''}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="${pv ? 'Your average for this map: ' + MapRun.f(pv.avg) + ' (from ' + pv.n + ' runs). The clock turns amber when you are past it, red at one and a half times. ' : ''}Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
     if (isCur && !(Compact.on && this.peek) && this.mapNow()) { // in a map: no steps, no route; just where you are
-      const a = this.mapNow();
       $('#actSum').innerHTML = '';
-      $('#nowTitle').innerHTML = `${esc(a.name || 'Map')}${a.level ? `<span class="lv">lvl ${a.level}</span>` : ''}<span class="here">IN A MAP</span>`;
+      $('#nowTitle').classList.add('hidden'); $('#nowTitle').innerHTML = ''; // the map card below says the name and level
       $('#nextStep').innerHTML = this.mapCard();
       for (const id of ['route', 'zoneNotes', 'zoneGuide']) $('#' + id).innerHTML = '';
       $('#routeBox').classList.add('hidden');
@@ -1141,6 +1142,7 @@ const Campaign = {
     $('#actSum').innerHTML = this.actSummary(z.act);
     // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
+    $('#nowTitle').classList.toggle('hidden', isCur && !game && /hideout/i.test(String(Xp.area?.id || '') + ' ' + (Xp.area?.name || '')));
     $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     // one list, in the order to do things: the zone's steps and a town's errands (those first, if you have come back)
     const route = z.tasks.concat(this.errands(gi)); // everything done in this town, in the order it came up: its own steps, then each later trip back
@@ -2048,7 +2050,7 @@ const Regex = {
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : g.join === 'and' ? ' <span class="muted">(needs all you pick)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
         g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
@@ -2103,11 +2105,13 @@ const Regex = {
       // Mods are "any of". The item types group ("types": true) works on top of that: with mods picked, picking some weapon
       // types hides the weapons you did not pick (a "!" term), while armour and jewellery with the mods still show.
       // With no mods picked, the types are simply highlighted.
-      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [];
+      // An option with "and": [...] needs all of its terms on the same item (the game ANDs separate quoted terms), so it narrows
+      // whatever else is picked instead of adding to it. It is for the combinations that matter, like a flask with two good stats.
+      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [], ands = [];
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
         const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
-        if (o) (g.types ? types : parts).push(o);
+        if (o) (Array.isArray(o.and) || g.join === 'and' ? ands : g.types ? types : parts).push(o); // a group with join "and": everything picked in it is needed together
       });
       const mods = parts.map((o) => o.re);
       if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
@@ -2119,7 +2123,8 @@ const Regex = {
         mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
       } else mods.push(...types.map((o) => o.re));
       const uniq = [...new Set(mods)];
-      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : ''].filter(Boolean).join(' ');
+      const all = [...new Set(ands.flatMap((o) => (Array.isArray(o.and) ? o.and : [o.re])))].map((t) => `"${t}"`);
+      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : '', ...all].filter(Boolean).join(' ');
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
       if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
       return s;
@@ -2622,7 +2627,7 @@ const Prices = {
   // the row (or currency) behind a "id|name" key, from the list on show or the currency list
   rowByKey(key) {
     const [id, ...n] = key.split('|'), name = n.join('|');
-    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || null;
+    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || (this.extra || []).find((x) => x.id === id && x.name === name) || null;
   },
   // ── the three carousels on top: the eight currencies that rose most and fell most this week, for cheap, middle and expensive currency ──
   // "Early / Mid / Late season" is by price: what you use while levelling and starting to craft, what you save for mid-league, and the late-league big spenders.
@@ -2725,21 +2730,20 @@ const Prices = {
   seriesFor(h, wantId) {
     return h.find((p) => p.id === wantId) || h.slice().sort((a, b) => b.pts.length - a.pts.length || b.pts.reduce((x, y) => x + y.vol, 0) - a.pts.reduce((x, y) => x + y.vol, 0))[0] || null;
   },
-  async drawDetail() {
-    const box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null;
-    if (!r || this.view === 'alerts' || this.view === 'saved') { box.classList.add('hidden'); return; }
+  async drawDetail(box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null, own = false) { // own: a chart for an item picked elsewhere (the Atlas tab), not the Market list's pick
+    if (!r || (!own && (this.view === 'alerts' || this.view === 'saved'))) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
-    const token = (this.dtok = (this.dtok || 0) + 1); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
+    const token = (box._tok = (box._tok || 0) + 1), live = () => token === box._tok && (own || this.picks[0] === r); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
     let h = null; try { h = await this.hist(r); } catch {}
-    if (token !== this.dtok || this.picks[0] !== r) return;
+    if (!live()) return;
     if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
     const want = this.uid, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
-    if (token !== this.dtok || this.picks[0] !== r) return;
-    this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!live()) return;
+    this.paintDetail(r, S, ref, box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   },
-  paintDetail(r, S, ref) {
-    const box = $('#pdetail'), range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
+  paintDetail(r, S, ref, box = $('#pdetail')) {
+    const range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
     const pts = S.pts.slice(-N), fmtD = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), nm = (id) => this.nm[id] || id, ic = this.icons.get(S.id);
     const first = pts[0], last = pts[pts.length - 1], chg = first && first.v ? ((last.v - first.v) / first.v) * 100 : 0;
     const hi = pts.reduce((a, p) => (p.v > a.v ? p : a), pts[0]), lo = pts.reduce((a, p) => (p.v < a.v ? p : a), pts[0]);
@@ -2752,8 +2756,8 @@ const Prices = {
       + '<div class="pdc">' + this.chart(pts, S.id) + '<div class="pdtip"></div></div>'
       + '<div class="pds small"><span>Now <b>' + this.fmt(last.v) + '</b></span><span>High <b>' + this.fmt(hi.v) + '</b> <i>' + fmtD(hi.t) + '</i></span><span>Low <b>' + this.fmt(lo.v) + '</b> <i>' + fmtD(lo.t) + '</i></span><span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + Math.round(chg) + '% over this period</span></div>'
       + (T.items.length ? '<div class="pdt"><div class="pdv ' + T.cls + '">' + T.chip + '</div><ul>' + T.items.map((x) => '<li>' + x + '</li>').join('') + '</ul><div class="muted small">Rules of thumb from this league\u2019s chart and past leagues. Not a promise.</div></div>' : '');
-    $('.x', box).onclick = () => { this.picks = []; this.draw(); };
-    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref); }));
+    $('.x', box).onclick = () => { if (box.id === 'atdetail') { Atlas.open = ''; box.classList.add('hidden'); } else { this.picks = []; this.draw(); } };
+    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref, box); }));
     this.chartHover(box, pts, S.id);
   },
   chart(pts, uid) {
@@ -2957,11 +2961,10 @@ const ItemTip = {
   init() {
     if (this.el) return;
     this.el = document.createElement('div'); this.el.id = 'itip'; this.el.className = 'hidden'; document.body.appendChild(this.el);
-    const tab = $('#tab-prices');
     // The row under the pointer is known by its key (id|name), not by the element: a search or a category change draws the list again (many times while the other
     // categories load), and a card tied to the element would be shut and restarted by each redraw and never get to show.
-    const track = (e) => {
-      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]'), key = t ? t.dataset.id + (t.classList.contains('mvc') ? '#chip' : '') : null;
+    this.track = (e) => {
+      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id], .atd[data-id]'), key = t ? t.dataset.id + (t.localName === 'tr' ? '' : '#' + t.classList[0]) : null;
       this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
       if (key && key === this.over) { // same item: after a redraw, hold on to the new row; after a scroll closed the card, open it again
         if (t !== this.row) { this.row = t; if (!this.el.classList.contains('hidden')) this.strip(t); }
@@ -2972,10 +2975,13 @@ const ItemTip = {
       this.hide(); this.over = key; this.row = t;
       if (t) this.timer = setTimeout(() => this.open(t, key), 280);
     };
-    tab.addEventListener('mouseover', track);
-    tab.addEventListener('mousemove', track);
-    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
     document.addEventListener('scroll', () => this.hide(), true);
+    this.watch($('#tab-prices'));
+  },
+  watch(tab) {
+    tab.addEventListener('mouseover', this.track);
+    tab.addEventListener('mousemove', this.track);
+    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
     tab.addEventListener('mousedown', () => this.hide());
   },
   hide() { clearTimeout(this.timer); this.timer = 0; this.el.classList.add('hidden'); this.unstrip(); },
@@ -2997,13 +3003,17 @@ const ItemTip = {
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
       + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
-      + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+      + this.note(t) + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
     if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
-    if (t.classList.contains('mvc')) this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
+    if (t.localName !== 'tr') this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
     this.strip(t);
     this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
+  },
+  note(t) { // what the Atlas page says about this drop (where it comes from, or a warning)
+    const a = t.dataset && t.dataset.src, u = t.dataset && t.dataset.unv;
+    return a || u ? `<div class="ittier">${a ? `<span class="itwhy">${esc(a)}</span>` : ''}${u ? `<span class="itwhy unv">\u26A0 ${esc(u)}</span>` : ''}</div>` : '';
   },
   chart(on) { const d = this.el.querySelector('.itday'); if (d) { d.classList.toggle('hidden', !on); this.place(); } },
   place() {
@@ -3012,6 +3022,448 @@ const ItemTip = {
     if (x + w > innerWidth - 6) x = Math.max(6, this.x - w - 14);
     if (y + h > innerHeight - 6) y = Math.max(6, this.y - h - 12);
     el.style.left = x + 'px'; el.style.top = y + 'px';
+  }
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// ATLAS: the Atlas passives that change what drops, one page per kind of atlas map (data/atlas.json).
+// Every drop is a market item: it shows its price (in the currency picked on the Market tab), the same hover card, and a press opens its price history.
+// ═════════════════════════════════════════════════════════════════════════
+const ATLAS_TYPES = ['Currency', 'Ritual', 'Abyss', 'LineageSupportGems']; // the market lists the drops are found in (the Abyss omens are in "Omens", the Gazes in "Abyssal Bones")
+const Atlas = {
+  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), got: new Set(), exp: new Set(), open: '', ready: false, busy: null,
+  async show() {
+    if (!this.ready) { this.ready = true; this.init(); }
+    if (!this.data) this.data = (await window.api.data('atlas')) || { maps: [] };
+    this.draw(); // the page right away; the prices follow
+    return this.load();
+  },
+  async load() {
+    while (this.busy) await this.busy;
+    this.busy = this.loadRows().finally(() => { this.busy = null; });
+    await this.busy; this.draw();
+  },
+  init() {
+    ItemTip.init(); ItemTip.watch($('#tab-atlas'));
+    $('#atBody').addEventListener('click', (e) => {
+      const c = e.target.closest('.atchg[data-chg]');
+      if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
+      const it = e.target.closest('.atd'); // a drop inside an option opens its price history; it does not pick the option
+      if (it) { if (it.dataset.id) this.toggle(it); return; }
+      if (e.target.closest('a, button')) return;
+      const h = e.target.closest('.atopt[data-k]'); // anywhere on the option picks it
+      if (h) { this.exp.delete(h.dataset.k); if (this.sel[h.dataset.k] === +h.dataset.i) delete this.sel[h.dataset.k]; else this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); }
+    });
+    $('#atUnit').onchange = () => { Prices.unitId = $('#atUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#atdetail'), r, true); } };
+  },
+  // the market rows of the drops: found in the lists the market tab uses (each is kept by the app for a day, so this is not a new request each time)
+  async loadRows() {
+    await Prices.ensure();
+    const league = $('#league').value, m = (this.data.maps || []).find((x) => x.id === this.map) || (this.data.maps || [])[0] || {};
+    // the market lists every page needs, plus the ones a page names itself ("st:UniqueAccessories"); each is fetched once
+    for (const k of [...ATLAS_TYPES.map((t) => 'ex:' + t), ...(m.lists || [])]) {
+      if (this.got.has(k)) continue;
+      const [kind, t] = k.split(':');
+      try {
+        const r = await Prices.fetchType(kind, t, league, false); this.got.add(k);
+        if (t === 'Currency' && !Prices.curRows) { Prices.curRows = r.rows; Prices.drawMovers(); }
+        for (const row of r.rows) this.rows.set(row.name.toLowerCase(), row);
+      } catch {}
+    }
+    Prices.extra = [...this.rows.values()];
+  },
+  row(name) { return this.rows.get(String(name).toLowerCase()) || null; },
+  item(d, u) {
+    const r = this.row(d.name);
+    const ch = r && r.ch != null && isFinite(r.ch) ? `<small class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</small>` : '';
+    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}${u ? ` data-u="${esc(u)}"` : ''}${d.src ? ` data-src="${esc(d.src)}"` : ''}${d.unv ? ` data-unv="${esc(d.unv)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
+      + `<b>${esc(d.name)}</b>${d.unv ? '<i class="unvm">\u26A0</i>' : ''}`
+      + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
+  },
+  sel: store.get('atlasSel', {}),
+  // what one of each drop of a list is worth now (in the chosen currency), its best single drop and its change this week
+  stat(o) {
+    const have = (o.drops || []).map((d) => ({ d, r: this.row(d.name) })).filter((x) => x.r && x.r.v > 0); if (!have.length) return null;
+    let div = 0, cur = 0, prev = 0, top = have[0];
+    for (const x of have) { const c = Prices.val(x.r.v), ch = x.r.ch; div += x.r.v; cur += c; prev += ch != null && isFinite(ch) && ch > -100 ? c / (1 + ch / 100) : c; if (x.r.v > top.r.v) top = x; }
+    return { div, top, n: (o.drops || []).length, got: have.length, chg: prev > 0 ? (cur / prev - 1) * 100 : null };
+  },
+  // the options of a passive with their worth, and which one is chosen (the one you pressed, else the most valuable)
+  choice(m, n) {
+    const opts = n.options || [], st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
+    const best = st.filter(Boolean).length > 1 ? st.findIndex((x) => x && x.div === top) : -1;
+    const key = m.id + '|' + n.name, pk = /pick one/i.test(n.kind || ''), can = (o) => pk || (o.drops || []).length > 0; let on = this.sel[key];
+    if (!(on >= 0 && on < opts.length && can(opts[on]))) { const g = opts.findIndex((o) => o.rec && o.rec.rank === 1 && can(o)); on = g >= 0 ? g : best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length); } // until you pick, the guides' first choice is lit
+    return { opts, st, top, best, key, on };
+  },
+  // the options in the order the guides rank them (the ones no guide ranks follow, in the order of the file)
+  order(opts) { const r = (o) => (o.rec && o.rec.rank > 0 ? o.rec.rank : 1e9); return opts.map((_, i) => i).sort((a, b) => r(opts[a]) - r(opts[b]) || a - b); },
+  recTag(o) { return o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''; },
+  // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
+  node(m, n) {
+    const pick = /pick one/i.test(n.kind || '');
+    const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
+    // a list of passives that stack; one that names items poe.ninja prices shows them under it
+    if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
+    const { opts, st, top, best, key, on } = this.choice(m, n);
+    const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
+    // once you have picked, the other options fold away ("Change pick" opens them again)
+    const order = this.order(opts), sv = this.sel[key], mine = sv >= 0 && sv < opts.length && (pick || (opts[sv].drops || []).length > 0), fold = mine && !this.exp.has(key);
+    return `<section class="atnode">${head}<div class="atbranch">` + (fold ? order.filter((i) => i === on) : order).map((i) => {
+      const o = opts[i], x = st[i], has = (o.drops || []).length, can = has || pick, isOn = i === on;
+      const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
+      const gap = x && best >= 0 ? (i === best ? `<em class="atbest" title="Adds up one of each drop’s price today. It ignores how often each drops, so it can disagree with the guides.">Highest prices</em>` : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
+      const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
+      return `<div class="atopt${isOn ? ' on' : ''}${can ? '' : ' none'}"${can ? ` data-k="${esc(key)}" data-i="${i}"` : ''}>`
+        + `<div class="aoh"${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
+        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn && mine ? '<em class="atmine">Your pick</em>' : ''}${this.recTag(o)}${gap}${mine && isOn ? `<button type="button" class="atchg" data-chg="${esc(key)}">${fold ? 'Change pick' : 'Collapse'}</button>` : ''}</span></div>`
+        + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
+    }).join('') + '</div></section>';
+  },
+  draw() {
+    const D = this.data; if (!D) return;
+    const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
+    $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}>${esc(x.name)}</button>`).join('');
+    $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); this.load(); }));
+    // the currency picker, shared with the Market tab
+    const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
+    if ($('#atUnit').dataset.o !== opts) { $('#atUnit').innerHTML = opts; $('#atUnit').dataset.o = opts; }
+    if (opts) $('#atUnit').value = Prices.uid;
+    $('#atUnitBox').classList.toggle('hidden', !opts);
+    const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
+    const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
+    $('#atBody').className = 'at-' + m.id;
+    $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
+      + `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
+      + (m.nodes || []).map((n) => this.node(m, n)).join('')
+      + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
+    $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
+    if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
+  },
+  place(it) { (it.closest('.atl') || it).insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the group of drops the item is in
+  toggle(it) {
+    const box = $('#atdetail'), key = it.dataset.id;
+    const u = it.dataset.u || '';
+    if (this.open === key && this.openU === u) { this.open = ''; box.classList.add('hidden'); return; }
+    const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
+    this.open = key; this.openU = u; this.place(it); box.classList.remove('hidden');
+    Prices.drawDetail(box, r, true);
+  }
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// MONEY: ways to earn currency, taken from one video (data/money.json). It works like a coach: the home page suggests the next way to try, and a way is walked through one step at a time
+// (the idea, each step with a Done button, then the end: quiz, prices and your stash, and a log of what you earned). "My progress" adds it all up.
+// Everything you tick or type is kept on this PC; prices come from the same poe.ninja lists as the Atlas tab.
+// ═════════════════════════════════════════════════════════════════════════
+const Money = {
+  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', sub: 'coach', range: 'all', word: '', idx: 0, qi: 0, wrong: {}, defOpen: '',
+  status: store.get('moneyStatus', {}), steps: store.get('moneySteps', {}), log: store.get('moneyLog', []), stash: store.get('moneyStash', {}), quiz: store.get('moneyQuiz', {}),
+  save() { store.set('moneyStatus', this.status); store.set('moneySteps', this.steps); store.set('moneyLog', this.log); store.set('moneyStash', this.stash); store.set('moneyQuiz', this.quiz); },
+  async show() {
+    if (!this.ready) { this.ready = true; this.init(); }
+    if (!this.data) this.data = (await window.api.data('money')) || { plays: [] };
+    this.draw();
+    return this.load();
+  },
+  async load() {
+    while (this.busy) await this.busy;
+    this.busy = this.loadRows().finally(() => { this.busy = null; });
+    await this.busy; this.draw();
+  },
+  init() {
+    ItemTip.init(); ItemTip.watch($('#tab-money'));
+    const old = store.get('moneyDone', null); // the first version had only an "I do this" box
+    if (old) { store.set('moneyDone', null); }
+    const body = $('#moBody');
+    body.addEventListener('click', (e) => this.click(e));
+    body.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (e.target.matches('#moAmt, #moNote')) { const b = $('#moBody [data-add]'); if (b) this.add(b.dataset.add); }
+      else if (e.target.matches('[data-open]')) this.nav(e.target.dataset.open);
+    });
+    body.addEventListener('change', (e) => {
+      const n = e.target.closest('.mostash'); if (!n) return;
+      const v = Math.max(0, Math.floor(+n.value || 0)); if (v) this.stash[n.dataset.sk] = v; else delete this.stash[n.dataset.sk]; this.save(); this.draw();
+    });
+    $('#moUnit').onchange = () => { Prices.unitId = $('#moUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); };
+  },
+  click(e) {
+    const t = e.target, hit = (s) => t.closest(s);
+    let el;
+    if (t.closest('a[href="#"]')) e.preventDefault();
+    if ((el = hit('.atd'))) { if (el.dataset.id) this.toggle(el); return; }
+    if ((el = hit('a[data-url]'))) { e.preventDefault(); window.api.open(el.dataset.url); return; }
+    if ((el = hit('[data-word]'))) { this.word = el.dataset.word === this.word ? '' : el.dataset.word; this.draw(); return; }
+    if ((el = hit('[data-range]'))) { this.range = el.dataset.range; this.draw(); return; }
+    if ((el = hit('[data-open]'))) { this.nav(el.dataset.open); return; }
+    if ((el = hit('.moterm'))) { e.preventDefault(); this.term(el); return; }
+    if ((el = hit('[data-vend]'))) { const s = this.vendorString(el.dataset.vend); if (s) window.api.copy(s).then(() => toast('Copied — paste into the in-game search (Ctrl+F)')); return; }
+    if ((el = hit('[data-atlas]'))) { Atlas.map = el.dataset.atlas; store.set('atlasMap', Atlas.map); $('#tabs [data-tab="atlas"]').click(); return; }
+    if ((el = hit('[data-view]'))) { this.nav(el.dataset.view); return; }
+    if ((el = hit('[data-go]'))) { this.sub = 'coach'; this.idx = +el.dataset.go; this.defOpen = ''; this.closeChart(); this.draw(); return; }
+    if ((el = hit('[data-sub]'))) { this.sub = el.dataset.sub; this.qi = this.firstOpenQ(this.play(this.view)); this.closeChart(); this.draw(); this.top(); return; }
+    if ((el = hit('[data-done]'))) { // Done: tick the step and go to the next one
+      const p = this.play(this.view), k = p.id + ':' + (this.idx - 1);
+      this.steps[k] = true; this.idx = Math.min(this.idx + 1, p.steps.length + 1); this.defOpen = ''; this.save(); this.draw(); this.top(); return;
+    }
+    if ((el = hit('[data-undo]'))) { delete this.steps[this.play(this.view).id + ':' + (this.idx - 1)]; this.save(); this.draw(); return; }
+    if ((el = hit('[data-status]'))) { const [id, s] = el.dataset.status.split(':'); this.status[id] = s; this.save(); this.draw(); return; }
+    if ((el = hit('[data-stepreset]'))) { const p = this.play(el.dataset.stepreset); (p.steps || []).forEach((_, i) => delete this.steps[p.id + ':' + i]); this.idx = 0; this.save(); this.draw(); return; }
+    if ((el = hit('[data-ans]'))) { const [id, q, j] = el.dataset.ans.split(':'); this.answer(id + ':' + q, +j); return; }
+    if ((el = hit('[data-nextq]'))) { this.qi = this.firstOpenQ(this.play(this.view)); this.draw(); return; }
+    if ((el = hit('[data-sk]')) && el.dataset.d) {
+      const k = el.dataset.sk, n = Math.max(0, (+this.stash[k] || 0) + +el.dataset.d); if (n) this.stash[k] = n; else delete this.stash[k]; this.save(); this.draw(); return;
+    }
+    if ((el = hit('[data-add]'))) { this.add(el.dataset.add); return; }
+    if ((el = hit('[data-del]'))) { this.log = this.log.filter((x) => String(x.t) !== el.dataset.del); this.save(); this.draw(); return; }
+    if ((el = hit('[data-open]'))) { this.nav(el.dataset.open); return; }
+  },
+  top() { const b = $('#moBody'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); },
+  nav(view) {
+    this.view = view; this.sub = 'coach'; this.defOpen = ''; this.closeChart();
+    const p = this.play(view); if (p) { this.idx = this.startIdx(p); this.qi = this.firstOpenQ(p); }
+    this.draw(); this.top();
+  },
+  closeChart() { this.open = ''; this.openU = ''; $('#modetail').classList.add('hidden'); },
+  // the same market rows the Atlas uses (each list is kept by the app for a day)
+  async loadRows() {
+    await Prices.ensure();
+    const league = $('#league').value;
+    for (const k of this.data.lists || []) {
+      if (Atlas.got.has(k)) continue;
+      const [kind, t] = k.split(':');
+      try { const r = await Prices.fetchType(kind, t, league, false); Atlas.got.add(k); for (const row of r.rows) Atlas.rows.set(row.name.toLowerCase(), row); } catch {}
+    }
+    Prices.extra = [...Atlas.rows.values()];
+  },
+  row(name) { return Atlas.row(name); },
+  play(id) { return (this.data?.plays || []).find((p) => p.id === id) || null; },
+  // the search to paste in the game for a button of the Regex tab: "Group|Label" → the string that tab would build for it
+  vendorString(ref) {
+    const terms = [];
+    for (const one of String(ref).split('&&')) { // "A|x&&A|y": several buttons that must all match
+      const [gn, label] = one.split('|'), g = (Regex.vendor?.groups || []).find((x) => x.name === gn), o = g?.options.find((x) => x.label === label);
+      if (!o) return '';
+      terms.push(...(Array.isArray(o.and) ? o.and : [o.re]));
+    }
+    return [...new Set(terms)].map((t) => `"${t}"`).join(' ');
+  },
+  chip(d, u) { return Atlas.item.call(this, d, u); },
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  // **bold** and [[a term]] (click it for what it means)
+  rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[\[(.+?)\]\]/g, (m, t) => `<a href="#" class="moterm" data-term="${t}">${t}</a>`); },
+  term(a) {
+    const old = $('#moBody .motermbox'); if (old) old.remove();
+    const name = a.dataset.term;
+    if (this.defOpen === name) { this.defOpen = ''; return; }
+    const d = (this.data.terms || []).find((x) => x.name === name); if (!d) return;
+    this.defOpen = name;
+    const at = a.closest('.mocstep, .moidea p, li, .moterms') || a.parentElement;
+    at.insertAdjacentHTML('afterend', `<div class="motermbox"><b>${esc(d.name)}</b> ${esc(d.def)}</div>`);
+  },
+  // ── what you have done ──
+  skipped(p) { return this.status[p.id] === 'skip'; },
+  prog(p) { const n = (p.steps || []).length; let d = 0; for (let i = 0; i < n; i++) if (this.steps[p.id + ':' + i]) d++; return { d, n }; },
+  finished(p) { const { d, n } = this.prog(p); return n > 0 && d === n; },
+  // where to open a way: the idea if nothing is done, the first step left, or the end
+  startIdx(p) { const { d, n } = this.prog(p); if (!d) return 0; if (d === n) return n + 1; for (let i = 0; i < n; i++) if (!this.steps[p.id + ':' + i]) return i + 1; return 0; },
+  learned(p) { const q = p.quiz || []; return q.length > 0 && q.every((_, i) => this.quiz[p.id + ':' + i]); },
+  firstOpenQ(p) { const q = p?.quiz || []; const i = q.findIndex((_, k) => !this.quiz[p.id + ':' + k]); return i < 0 ? 0 : i; },
+  earned(id, since) { return this.log.filter((x) => (!id || x.id === id) && (!since || x.t >= since)).reduce((s, x) => s + x.div, 0); },
+  stashOf(p) { let s = 0; (p.items || []).forEach((it, j) => { const n = +this.stash[p.id + '|' + j] || 0, r = n && this.row(it.name); if (r) s += n * r.v; }); return s; },
+  // the way to suggest: one you started, else the first not done and not hidden (quick ones first)
+  next() {
+    const open = (this.data.plays || []).filter((p) => !this.skipped(p) && !this.finished(p));
+    return open.find((p) => this.prog(p).d) || open.find((p) => p.glance?.effort === 'Quick') || open[0] || null;
+  },
+  nameOf(id) { return (Prices.nm[id] || (id === Prices.primaryId ? Prices.unit : id) || '').replace(/ Orb$/, ''); },
+  // what the video's "44 Exalted" is in Divine today (prices are kept in Divine)
+  toDiv(amt, unit) {
+    const re = new RegExp('^' + unit, 'i'), id = Prices.units().find((x) => re.test(this.nameOf(x))), r = id ? Prices.rateOf(id) : 0;
+    return r ? amt / r : null;
+  },
+  money(div) { return `<span class="momoney">${Prices.money(div)}</span>`; },
+  answer(key, j) {
+    const [id, qi] = key.split(':'), q = this.play(id).quiz[+qi];
+    if (j === q.a) { this.quiz[key] = true; delete this.wrong[key]; } else this.wrong[key] = j;
+    this.save(); this.draw();
+  },
+  add(id) {
+    const amt = parseFloat($('#moAmt').value), r = Prices.rateOf($('#moEu').value);
+    if (!(amt > 0)) { toast('Type how much you got'); return; }
+    if (!r) { toast('Prices are not loaded yet'); return; }
+    this.log.push({ t: Date.now(), id, div: amt / r, note: $('#moNote').value.trim().slice(0, 80) });
+    this.save(); this.draw(); toast('Logged');
+  },
+  // the pictures of what a way is about: its items' icons with today's price under each, else the way's own symbol
+  icons(p, big) {
+    // a way that chases the top of a list (the five dearest essences) shows those, priced in the unit it names (Exalted), whatever is picked at the top
+    if (big && p.chase) {
+      const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '') && re.test(r.name)).sort((a, b) => b.v - a.v).slice(0, p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
+      if (rows.length && rt) return `<span class="mochase">The ${rows.length} dearest right now, in Exalted</span>` + rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}<b class="moname">${esc(r.name)}</b><small>${Prices.fmt(r.v * rt)}${ic ? iconHtml(ic, Prices.nm[p.chase.unit], 'ui') : ''}</small></span>`).join('');
+    }
+    // the things the video put a price on come first; each one gets its name and its price today
+    const its = (p.items || []).slice().sort((a, b) => (b.vid ? 1 : 0) - (a.vid ? 1 : 0));
+    const priced = its.filter((it) => it.vid); // only the ones the video gave a price for, else the list
+    const rows = (big && priced.length ? priced : its).map((it) => this.row(it.name)).filter(Boolean).slice(0, big ? 3 : 1);
+    if (!rows.length) return `<span class="moemoji">${esc(p.icon || '💰')}</span>`;
+    return rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}${big ? `<b class="moname">${esc(r.name)}</b><small>${this.money(r.v)} now</small>` : ''}</span>`).join('');
+  },
+  // ── drawing ──
+  draw() {
+    const D = this.data; if (!D || !$('#moBody')) return;
+    const th = D.theme || {}, v = D.video || {};
+    // the currency picker, shared with the Market tab
+    const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc(this.nameOf(id)) + '</option>').join('');
+    if ($('#moUnit').dataset.o !== opts) { $('#moUnit').innerHTML = opts; $('#moUnit').dataset.o = opts; }
+    if (opts) $('#moUnit').value = Prices.uid;
+    $('#moUnitBox').classList.toggle('hidden', !opts);
+    const box = $('#modetail'); $('#moHold').append(box);
+    $('#moBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, x]) => x).map(([k, x]) => `--at-${k}:${x}`).join(';');
+    const typed = { amt: $('#moAmt')?.value, note: $('#moNote')?.value }; // do not lose what was being typed when the prices arrive
+    const p = this.play(this.view);
+    const trail = p ? p.title : this.view === 'tracker' ? 'My progress' : this.view === 'terms' ? 'Words' : 'Ways to earn';
+    $('#moBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 40 L30 46 L58 30 L92 44 L128 24 L160 40 L196 20 L232 38 L268 26 L304 42 L340 30 L372 44 L400 36 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Money <b>›</b> ${esc(trail)}</div></div>`
+      + (p ? this.way(p) : this.tabs() + (this.view === 'tracker' ? this.tracker() : this.view === 'terms' ? this.terms() : this.home()))
+      + `<p class="atsrc muted small">Source: <a href="#" data-url="${esc(v.url)}">${esc(v.title || '')}</a> (${esc(v.channel || '')}, ${esc(v.date || '')}). Prices change every day, so check one before you spend a lot of time on it.</p>`;
+    if (typed.amt != null && $('#moAmt')) { $('#moAmt').value = typed.amt; $('#moNote').value = typed.note || ''; }
+    if (this.open) { const it = $('#moBody .atd[data-u="' + CSS.escape(this.openU) + '"]'); if (it) this.place(it); else this.closeChart(); }
+  },
+  tabs() {
+    const t = (id, label) => `<button type="button" data-view="${id}" class="${this.view === id ? 'on' : ''}">${label}</button>`;
+    return `<div class="motabs">${t('home', 'Start')}${t('tracker', 'My progress')}${t('terms', 'Words')}</div>`;
+  },
+  // home: the one to do next, big, then the others as small tiles
+  home() {
+    const all = this.data.plays || [], nx = this.next(), D = this.data;
+    const hero = nx
+      ? (() => {
+        const { d, n } = this.prog(nx);
+        return `<div class="mohero"><small>${d ? 'Carry on' : 'Try this first'}</small><div class="moicons">${this.icons(nx, true)}</div><h2>${esc(nx.title)}</h2><p class="mobig">${this.rich(nx.headline || '')}</p><p class="mowhy">${this.rich(nx.why || '')}</p>`
+          + `<button type="button" class="moprimary" data-open="${esc(nx.id)}">${d ? `Carry on with step ${d + 1} of ${n}` : 'Start'} ›</button></div>`;
+      })()
+      : `<div class="mohero"><h2>You have done every way</h2><p class="mowhy">Open My progress to see what they earned, or open a way below to do it again.</p></div>`;
+    const tile = (p) => {
+      const { d, n } = this.prog(p), fin = this.finished(p);
+      return `<div class="motile2${fin ? ' fin' : ''}${this.skipped(p) ? ' skip' : ''}" data-open="${esc(p.id)}" role="button" tabindex="0"><div class="moicons sm">${this.icons(p, false)}</div><b>${esc(p.title)}</b>`
+        + `<span class="mostate">${this.skipped(p) ? 'Skipped' : fin ? '✓ Done' : d ? `${d} of ${n} steps` : 'Not started'}</span></div>`;
+    };
+    return `<p class="atintro">${esc(D.intro || '')}</p>${hero}<h4 class="moh">All ${all.length} ways</h4><div class="mogrid">${all.map(tile).join('')}</div>`;
+  },
+  // one way: the idea, each step, then the end
+  way(p) {
+    const v = this.data.video || {}, n = (p.steps || []).length, back = this.sub === 'coach' ? '' : `<button type="button" class="mobtn" data-sub="coach">‹ Back to the steps</button>`;
+    const body = this.sub === 'quiz' ? this.quizView(p) : this.sub === 'prices' ? this.pricesTab(p) : this.sub === 'earn' ? this.earn(p) : this.coach(p);
+    const dots = Array.from({ length: n + 2 }, (_, k) => {
+      const done = k === 0 ? this.idx > 0 : k <= n ? !!this.steps[p.id + ':' + (k - 1)] : this.finished(p);
+      return `<button type="button" class="modot${done ? ' done' : ''}${k === this.idx && this.sub === 'coach' ? ' cur' : ''}" data-go="${k}" aria-label="${k === 0 ? 'The idea' : k <= n ? 'Step ' + k : 'The end'}"></button>`;
+    }).join('');
+    return `<div class="modh">${back || `<button type="button" class="mobtn" data-view="home">‹ All ways</button>`}<a href="#" data-url="${esc(`${v.url}&t=${p.at}s`)}" title="Open the video at this part">▶ Watch this part (${this.mmss(p.at)})</a></div>`
+      + `<section class="mocoach"><div class="moicons">${this.icons(p, true)}</div><h2>${esc(p.title)}</h2><p class="mobig">${this.rich(p.headline || '')}</p>`
+      + (this.sub === 'coach' ? `<div class="modots">${dots}</div>` : '') + body
+      + `<div class="mofoot"><a href="#" data-sub="prices">Prices &amp; my stash</a><a href="#" data-sub="quiz">Quiz${this.learned(p) ? ' ✓' : ''}</a><a href="#" data-sub="earn">What I earned</a>`
+      + (this.skipped(p) ? `<a href="#" data-status="${esc(p.id)}:try">Put it back</a>` : `<a href="#" data-status="${esc(p.id)}:skip">Not for me</a>`) + '</div></section>';
+  },
+  coach(p) {
+    const n = (p.steps || []).length, i = Math.min(this.idx, n + 1), L = p.learn || {};
+    if (i === 0) {
+      const spot = (L.spot || []).length ? `<p class="mocl">You will know it by</p><ul class="molist">${L.spot.map((x) => `<li>${this.rich(x)}</li>`).join('')}</ul>` : '';
+      const avoid = (L.mistakes || []).length ? `<p class="mocl">Do not</p><ul class="molist">${L.mistakes.map((x) => `<li>${this.rich(x)}</li>`).join('')}</ul>` : '';
+      return `<div class="mocard3 moidea"><p class="mocl">The idea</p><p class="mocbig">${this.rich(p.why || '')}</p>${(L.how || []).map((x) => `<p>${this.rich(x)}</p>`).join('')}${spot}${avoid}</div>`
+        + `<div class="monav"><span></span><button type="button" class="moprimary" data-go="1">Start step 1 ›</button></div>`;
+    }
+    if (i > n) {
+      const f = this.finished(p), left = n - this.prog(p).d, nx = this.next();
+      return `<div class="mocard3 mofin"><p class="mocl">${f ? '✓ All steps done' : `${left} step${left === 1 ? '' : 's'} not ticked yet`}</p>`
+        + `<p class="mocbig">${f ? 'Now check what stuck, and keep count of what you earn.' : 'Go back to the dots above to finish them.'}</p>`
+        + `<div class="mobtns"><button type="button" class="moprimary" data-sub="quiz">Check what I learned${this.learned(p) ? ' ✓' : ''}</button><button type="button" class="mobtn big" data-sub="prices">See today’s prices and my stash</button><button type="button" class="mobtn big" data-sub="earn">Log what I earned</button>`
+        + (nx && nx !== p ? `<button type="button" class="mobtn big" data-open="${esc(nx.id)}">Next way: ${esc(nx.title)} ›</button>` : '') + '</div>'
+        + `<p class="moreset"><a href="#" data-stepreset="${esc(p.id)}">Start this one over</a></p></div>`
+        + `<div class="monav"><button type="button" class="mobtn" data-go="${n}">‹ Back</button><span></span></div>`;
+    }
+    const s = p.steps[i - 1], on = !!this.steps[p.id + ':' + (i - 1)];
+    const btns = i === 1 ? [
+      ...(p.copy || []).map((c) => `<button type="button" class="mobtn big" data-vend="${esc(c.vendor)}" title="${esc(this.vendorString(c.vendor))}">📋 ${esc(c.label)}</button>`),
+      ...(p.go || []).map((c) => `<button type="button" class="mobtn big" data-atlas="${esc(c.atlas)}">➜ ${esc(c.label)}</button>`),
+    ].join('') : '';
+    return `<div class="mocard3"><p class="mocl">Step ${i} of ${n}${on ? ' · done ✓' : ''}</p><p class="mocstep">${this.rich(s.t)}</p>${s.tip ? `<p class="motip">💡 ${this.rich(s.tip)}</p>` : ''}${s.decide ? `<div class="modecide">${s.decide.map((d) => `<div class="modrow ${esc(d.cls || '')}"><b class="modtag">${esc(d.tag)}</b><p class="modwhen"><i>When:</i> ${this.rich(d.when)}</p><p>${this.rich(d.what)}</p></div>`).join('')}</div>` : ''}${btns ? `<div class="mobtns">${btns}</div>` : ''}</div>`
+      + `<div class="monav"><button type="button" class="mobtn" data-go="${i - 1}">‹ Back</button>`
+      + (on ? `<span><a href="#" class="moundo" data-undo="1">untick</a> <button type="button" class="moprimary" data-go="${i + 1}">Next ›</button></span>` : `<button type="button" class="moprimary" data-done="1">Done ✓ Next ›</button>`) + '</div>';
+  },
+  // the quiz, one question at a time
+  quizView(p) {
+    const qs = p.quiz || []; if (!qs.length) return '<p class="muted small">No quiz for this one.</p>';
+    const qi = Math.min(this.qi, qs.length - 1), q = qs[qi], key = p.id + ':' + qi, solved = !!this.quiz[key], bad = this.wrong[key], m = q.o.length;
+    const rot = key.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % m; // so the right answer is not always first
+    const opts = q.o.map((_, pos) => { const j = (pos + rot) % m; return `<button type="button" class="moo${solved && j === q.a ? ' ok' : ''}${bad === j ? ' bad' : ''}" data-ans="${esc(p.id)}:${qi}:${j}"${solved ? ' disabled' : ''}>${esc(q.o[j])}</button>`; }).join('');
+    const more = qs.some((_, k) => !this.quiz[p.id + ':' + k]);
+    return `<div class="mocard3"><p class="mocl">Question ${qi + 1} of ${qs.length}${this.learned(p) ? ' · learned ✓' : ''}</p><p class="mocstep">${this.rich(q.q)}</p><div class="moqo">${opts}</div>`
+      + (solved ? `<p class="moqw">✓ ${this.rich(q.why)}</p>` : bad != null ? '<p class="moqw no">Not quite. Look at the steps and try again.</p>' : '') + '</div>'
+      + `<div class="monav"><span></span>${solved ? (more ? '<button type="button" class="moprimary" data-nextq="1">Next question ›</button>' : '<button type="button" class="moprimary" data-sub="coach">You have learned it ✓ Back</button>') : '<span></span>'}</div>`;
+  },
+  pricesTab(p) {
+    const items = p.items || [], rows = items.map((it, j) => {
+      const key = p.id + '|' + j, r = this.row(it.name), n = +this.stash[key] || 0;
+      let cmp = '';
+      if (it.vid && r) {
+        const vd = this.toDiv(it.vid.amt, it.vid.unit), now = r.v * it.vid.n;
+        if (vd) { const ch = (now / vd - 1) * 100; cmp = `<div class="mocmp">${it.vid.n > 1 ? it.vid.n + ' of them' : 'One'}: the video said ${it.vid.amt} ${esc(it.vid.unit)}, now ${this.money(now)} <i class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${Math.round(ch)}%</i></div>`; }
+      }
+      const stash = r ? `<div class="mostash-r"><span>I have</span><button type="button" data-sk="${esc(key)}" data-d="-1" aria-label="One less">−</button><input class="mostash" type="number" min="0" step="1" value="${n}" data-sk="${esc(key)}"><button type="button" data-sk="${esc(key)}" data-d="1" aria-label="One more">+</button>${n ? `<span class="momv">= ${this.money(n * r.v)}</span>` : ''}</div>` : '';
+      return `<div class="moitem"><div class="moi">${this.chip({ name: it.name }, p.id + '|' + j)}${it.says ? `<span class="mosays">${esc(it.says)}</span>` : ''}</div>${cmp}${stash}</div>`;
+    }).join('');
+    const tot = this.stashOf(p), list = (p.video || []).map((x) => `<li>${this.rich(x)}</li>`).join('');
+    return `<div class="mocard3"><p class="mocl">Prices and my stash</p>` + (rows ? `<p class="motip">Press an item for its price history. “I have” keeps count of what is in your stash.</p>${rows}` : '')
+      + (tot ? `<p class="mototal">In your stash: ${this.money(tot)}</p>` : '')
+      + (list ? `<p class="mocl">What the video said</p><ul class="molist">${list}</ul>` : '')
+      + (!rows && !list ? '<p class="muted small">No items to price for this one.</p>' : '') + '</div>';
+  },
+  earn(p) {
+    const units = Prices.units(), mine = this.log.filter((x) => x.id === p.id).sort((a, b) => b.t - a.t), tot = mine.reduce((s, x) => s + x.div, 0);
+    const form = units.length
+      ? `<div class="moform"><input id="moAmt" type="number" min="0" step="any" placeholder="How much did you get?" aria-label="Amount"><select id="moEu" aria-label="Currency">${units.map((id) => `<option value="${esc(id)}"${id === Prices.uid ? ' selected' : ''}>${esc(this.nameOf(id))}</option>`).join('')}</select>`
+        + `<input id="moNote" type="text" maxlength="80" placeholder="What did you sell? (optional)" aria-label="Note"><button type="button" class="moprimary" data-add="${esc(p.id)}">Log it</button></div>`
+      : '<p class="muted small">Prices are loading: you can log earnings once they are.</p>';
+    return `<div class="mocard3"><p class="mocl">What I earned</p><p class="motip">Type what you got when you sold something from this one. It is kept in Divine, so it shows in whichever currency you pick at the top.</p>${form}`
+      + (mine.length ? `<p class="mototal">${mine.length} sale${mine.length > 1 ? 's' : ''}, ${this.money(tot)} in all</p>${mine.map((x) => this.logRow(x)).join('')}` : '<p class="muted small moempty">Nothing logged yet.</p>') + '</div>';
+  },
+  logRow(x, withPlay) {
+    const when = new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }), pl = withPlay && this.play(x.id);
+    return `<div class="molog"><span class="mold">${esc(when)}</span><span class="moln">${pl ? `<b>${esc(pl.title)}</b> ` : ''}${esc(x.note || '')}</span>${this.money(x.div)}<button type="button" class="model" data-del="${x.t}" title="Delete this entry" aria-label="Delete this entry">✕</button></div>`;
+  },
+  tracker() {
+    const plays = this.data.plays || [], N = plays.length, now = Date.now(), day = new Date(); day.setHours(0, 0, 0, 0);
+    const rg = this.range, since = rg === 'today' ? day.getTime() : rg === 'week' ? now - 7 * 864e5 : 0, total = this.earned('', since), sales = this.log.filter((x) => !since || x.t >= since).length;
+    const fin = plays.filter((p) => this.finished(p)).length, learned = plays.filter((p) => this.learned(p)).length, stash = plays.reduce((s, p) => s + this.stashOf(p), 0);
+    const by = plays.map((p) => [p, this.earned(p.id, since)]).filter(([, e]) => e > 0).sort((a, b) => b[1] - a[1]).slice(0, 5), top = by.length ? by[0][1] : 1;
+    const nx = this.next(), recent = [...this.log].sort((a, b) => b.t - a.t).slice(0, 5);
+    const r = (id, label) => `<button type="button" data-range="${id}" class="${rg === id ? 'on' : ''}">${label}</button>`;
+    const meter = (n, label, of) => `<div class="mometer"><div class="momtop"><b>${n}</b><span>${label}</span></div><div class="mobar"><span style="width:${of ? Math.round((n / of) * 100) : 0}%"></span></div></div>`;
+    return `<div class="mohero"><small>Earned</small><div class="mobigno">${total > 0 ? this.money(total) : '<span class="mozero">Nothing yet</span>'}</div>`
+      + `<div class="morange">${r('today', 'Today')}${r('week', '7 days')}${r('all', 'All time')}</div>`
+      + (sales ? `<p class="mosub">${sales} sale${sales === 1 ? '' : 's'} · in ${esc(this.nameOf(Prices.uid))}</p>` : '<p class="mosub">Log a sale on any way to start.</p>') + '</div>'
+      + `<div class="mometers">${meter(fin, `of ${N} ways done`, N)}${meter(learned, `of ${N} learned`, N)}</div>`
+      + (stash > 0 ? `<p class="mostashline">In my stash <b>${this.money(stash)}</b></p>` : '')
+      + (nx ? `<button type="button" class="moprimary wide" data-open="${esc(nx.id)}">${this.prog(nx).d ? 'Carry on' : 'Next'}: ${esc(nx.title)} ›</button>` : '')
+      + (by.length ? `<h4 class="moh">Best earners</h4>` + by.map(([p, e]) => `<div class="mobarrow" data-open="${esc(p.id)}"><span>${esc(p.title)}</span><div class="mobar"><span style="width:${Math.max(4, Math.round((e / top) * 100))}%"></span></div>${this.money(e)}</div>`).join('') : '')
+      + (recent.length ? `<h4 class="moh">Latest</h4>${recent.map((x) => this.logRow(x, true)).join('')}` : '');
+  },
+  // the words: press one to read it big, with the ways that use it
+  terms() {
+    const t = [...(this.data.terms || [])].sort((a, b) => a.name.localeCompare(b.name)), w = t.find((x) => x.name === this.word);
+    const used = w ? (this.data.plays || []).filter((p) => (p.terms || []).includes(w.name)) : [];
+    return (w ? `<div class="mocard3 moworddef"><p class="mocl">Word</p><p class="mocbig">${esc(w.name)}</p><p>${esc(w.def)}</p>${used.length ? `<p class="mocl">Used in</p><div class="moterms">${used.map((p) => `<a href="#" class="moterm pill" data-open="${esc(p.id)}">${esc(p.title)}</a>`).join('')}</div>` : ''}</div>` : '<p class="mohint">Press a word</p>')
+      + `<div class="moterms moall">${t.map((x) => `<a href="#" class="moterm pill${x.name === this.word ? ' on' : ''}" data-word="${esc(x.name)}">${esc(x.name)}</a>`).join('')}</div>`;
+  },
+  place(it) { (it.closest('.moitem') || it).insertAdjacentElement('afterend', $('#modetail')); $('#modetail').classList.remove('hidden'); },
+  toggle(it) {
+    const box = $('#modetail'), key = it.dataset.id, u = it.dataset.u || '';
+    if (this.open === key && this.openU === u) { this.closeChart(); return; }
+    const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
+    this.open = key; this.openU = u; this.place(it);
+    Prices.drawDetail(box, r, true);
   }
 };
 
@@ -3238,7 +3690,7 @@ const MapRun = {
   hist: store.get('mapHist', []),
   archive(r) {
     if (!r || r.arch || (r.spent < 10000 && !r.deaths)) return;
-    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, result: r.result || '', at: r.at || Date.now() });
+    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, result: r.result || '', at: r.at || Date.now(), ex: !!r.ex });
     this.hist.length = Math.min(this.hist.length, 1000); store.set('mapHist', this.hist);
   },
   // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
@@ -3251,7 +3703,7 @@ const MapRun = {
   // m:ss (h:mm:ss past an hour)
   f(ms) { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
   // your average in this kind of map, once you have two earlier runs of it (barely-entered ones do not count)
-  avgFor(id) { const t = this.hist.filter((h) => h.id === id && h.spent >= 30000); return t.length >= 2 ? { avg: t.reduce((a, h) => a + h.spent, 0) / t.length, n: t.length } : null; },
+  avgFor(id) { const t = this.hist.filter((h) => h.id === id && h.spent >= 30000 && !h.ex); return t.length >= 2 ? { avg: t.reduce((a, h) => a + h.spent, 0) / t.length, n: t.length } : null; },
   // the clock turns amber once this map takes longer than your average for it, red at one and a half times
   paceClass(id) { const p = this.avgFor(id), m = this.ms(); return !p ? '' : m > p.avg * 1.5 ? 'slow' : m > p.avg ? 'late' : ''; },
   // change like on a stock ticker. Less is better for time and deaths, so down is green and up is red
@@ -3261,18 +3713,18 @@ const MapRun = {
   },
   // what a finished map is compared with: your earlier runs of the same map, or else of the same tier (the last 10)
   base(h) {
-    const ok = this.hist.filter((x) => x !== h && x.at < h.at && x.spent >= 30000), same = ok.filter((x) => x.id === h.id), set = (same.length ? same : ok.filter((x) => x.level === h.level)).slice(0, 10);
+    const ok = this.hist.filter((x) => x !== h && x.at < h.at && x.spent >= 30000 && !x.ex), same = ok.filter((x) => x.id === h.id), set = (same.length ? same : ok.filter((x) => x.level === h.level)).slice(0, 10);
     return set.length ? { best: same.length ? Math.min(...same.map((x) => x.spent)) : 0, what: same.length ? 'this map' : 'tier ' + this.tierOf(h.level), n: set.length, time: set.reduce((a, x) => a + x.spent, 0) / set.length, dead: set.reduce((a, x) => a + (x.deaths || 0), 0) / set.length } : null;
   },
   rowTrend(h) {
-    if (h.now || h.spent < 30000) return { t: '', d: '' };
+    if (h.now || h.ex || h.spent < 30000) return { t: '', d: '' };
     const b = this.base(h); if (!b) return { t: '', d: '' };
     const tip = 'Against your ' + b.n + ' earlier run' + (b.n === 1 ? '' : 's') + ' of ' + b.what + (b.best ? ' (your best was ' + this.f(b.best) + ')' : '');
     return { pb: !!b.best && h.spent < b.best, t: this.trend(h.spent, b.time, (v) => this.f(v), tip + ': ' + this.f(b.time) + ' on average', Math.max(10000, b.time * 0.05)), d: this.trend(h.deaths || 0, b.dead, (v) => String(Math.round(v)), tip + ': ' + (Math.round(b.dead * 10) / 10) + ' deaths on average', 0.5) };
   },
   // the summary line against what came before: today against the maps before today, or the last 10 against the 10 before
   sumTrend(range, everyone, rows) {
-    const none = { t: '', d: '' }, ok = (h) => !h.now && h.spent >= 30000, mean = (a, k) => a.reduce((s, h) => s + (h[k] || 0), 0) / a.length;
+    const none = { t: '', d: '' }, ok = (h) => !h.now && !h.ex && h.spent >= 30000, mean = (a, k) => a.reduce((s, h) => s + (h[k] || 0), 0) / a.length;
     let cur, prev, tip;
     if (range === 'all') { const a = everyone.filter(ok), k = Math.min(10, Math.floor(a.length / 2)); if (k < 2) return none; cur = a.slice(0, k); prev = a.slice(k, 2 * k); tip = 'The last ' + k + ' maps against the ' + k + ' before'; }
     else { const d0 = new Date(); d0.setHours(0, 0, 0, 0); cur = rows.filter(ok); prev = everyone.filter((h) => ok(h) && h.at < d0.getTime()).slice(0, 10); if (!cur.length || prev.length < 2) return none; tip = 'Today against your ' + prev.length + ' maps before today'; }
@@ -3281,7 +3733,7 @@ const MapRun = {
   // which waystone tier suits you: from how your last maps at each tier went (the app cannot see your gear's numbers, only how it does)
   tiers() {
     const L = Xp.char?.level, by = {};
-    this.hist.filter((h) => h.spent >= 30000 && h.level >= 65 && h.level <= 80).forEach((h) => (by[h.level - 64] ||= []).push(h));
+    this.hist.filter((h) => h.spent >= 30000 && !h.ex && h.level >= 65 && h.level <= 80).forEach((h) => (by[h.level - 64] ||= []).push(h));
     const rows = Object.keys(by).map(Number).sort((a, b) => b - a).map((t) => {
       const s = by[t].slice(0, 10), n = s.length, dpm = s.reduce((a, h) => a + (h.deaths || 0), 0) / n, sr = MapRun.rate(s);
       // too many failed maps worsen the verdict (with at least 2 marked runs): under 50% is too hard, under 75% is risky
@@ -3311,16 +3763,16 @@ const MapRun = {
     const live = this.run ? [{ ...this.run, now: !!this.run.since }] : []; // the last map stays in the list while you are in the hideout
     const everyone = live.concat(this.hist.filter((h) => !(this.run && h.at === this.run.at && h.id === this.run.id)));
     const day = new Date().toDateString(), rows = range === 'all' ? everyone : everyone.filter((h) => new Date(h.at).toDateString() === day);
-    const ms = (h) => (h.now ? this.ms() : h.spent), n = rows.length;
-    const total = rows.reduce((a, h) => a + ms(h), 0), dead = rows.reduce((a, h) => a + (h.deaths || 0), 0), ups = rows.reduce((a, h) => a + (h.ups || 0), 0);
+    const ms = (h) => (h.now ? this.ms() : h.spent), crows = rows.filter((h) => !h.ex), n = crows.length; // runs you left out stay in the list but not in the numbers
+    const total = crows.reduce((a, h) => a + ms(h), 0), dead = crows.reduce((a, h) => a + (h.deaths || 0), 0), ups = crows.reduce((a, h) => a + (h.ups || 0), 0);
     // maps an hour: from when the first map started to when the last one ended (the time between maps counts)
-    const span = n ? Math.max(...rows.map((h) => h.at + ms(h))) - Math.min(...rows.map((h) => h.at)) : 0, perHour = range === 'today' && n >= 2 && span >= 600000 ? n / (span / 3600000) : 0; // only for a day: across days it would mean nothing
-    return { everyone, rows, ms, n, total, dead, ups, perHour, st: this.sumTrend(range, everyone, rows) };
+    const span = n ? Math.max(...crows.map((h) => h.at + ms(h))) - Math.min(...crows.map((h) => h.at)) : 0, perHour = range === 'today' && n >= 2 && span >= 600000 ? n / (span / 3600000) : 0; // only for a day: across days it would mean nothing
+    return { everyone, rows, crows, ms, n, total, dead, ups, perHour, st: this.sumTrend(range, everyone, crows) };
   },
   // three tiles: how many maps, the average time (the total small under it), the deaths a map (the total small under it)
   tilesHtml(S) {
     const { n, total, dead, ups, perHour, st } = S, f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
-    const sr = this.rate(S.rows.filter((h) => !h.now)); // the Success tile only shows once you have marked a map
+    const sr = this.rate(S.crows.filter((h) => !h.now)); // the Success tile only shows once you have marked a map
     // a tile: the number big, then up to two small lines under it
     const tile = (label, val, lines, tip) => '<div class="mht"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b>' + [0, 1].map((i) => '<span>' + (lines[i] || '&nbsp;') + '</span>').join('') + '</div>';
     return '<div class="mhtiles' + (sr.m ? ' four' : '') + '">'
@@ -3332,7 +3784,7 @@ const MapRun = {
   },
   // your average in the kind of map you are in: earlier runs of the same map (the last 10), or else of the same tier
   here() {
-    const r = this.run, ok = this.hist.filter((h) => h.spent >= 30000 && !(h.at === r.at && h.id === r.id)), same = ok.filter((h) => h.id === r.id);
+    const r = this.run, ok = this.hist.filter((h) => h.spent >= 30000 && !h.ex && !(h.at === r.at && h.id === r.id)), same = ok.filter((h) => h.id === r.id);
     const set = (same.length ? same : ok.filter((h) => h.level === r.level)).slice(0, 10); if (!set.length) return null;
     const dead = set.reduce((a, h) => a + (h.deaths || 0), 0);
     return { what: same.length ? (r.name || 'this map') : this.tierOf(r.level) + ' maps', n: set.length, avg: set.reduce((a, h) => a + h.spent, 0) / set.length, dead, perMap: dead / set.length, best: Math.min(...set.map((h) => h.spent)), sr: this.rate(set) };
@@ -3360,25 +3812,35 @@ const MapRun = {
     this.drawLast();
     const el = $('#tmMaps'); if (!el || !$('#tab-mapping').classList.contains('on')) return;
     const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
-    const S = this.stats(range), { everyone, rows, ms, n, total, dead, ups, perHour, st } = S;
-    const done = rows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
-    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
+    const S = this.stats(range), { everyone, rows, crows, ms, n, total, dead, ups, perHour, st } = S;
+    const done = crows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
+    const mk = (rows, ms) => { const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); }); return by; };
+    const by = mk(crows, ms);
     const tg = this.tiers();
-    const groups = Object.values(by).sort((a, b) => (this.isFav(b.id) - this.isFav(a.id)) || b.n - a.n || a.name.localeCompare(b.name));
+    const groups = Object.values(by).sort((a, b) => (this.pos(a.id) - this.pos(b.id)) || b.n - a.n || a.name.localeCompare(b.name));
     const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
-    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier']], view) + tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range) + '</div>';
+    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier'], ['rated', '👍 👎']], view) + (view === 'rated' ? '' : tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range)) + '</div>';
     const tiles = this.tilesHtml(S);
     const day0 = (h) => { const d = new Date(h.at), t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === new Date(t.getTime() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const byHead = '<li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>';
+    const byRow = (g) => '<li><span class="mn">' + this.starHtml(g.id) + esc(g.name) + '</span><span class="mt">' + (g.n ? '×' + g.n : '–') + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + (g.n ? f(g.total / g.n) : 'not played') + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + (g.n ? r1(g.dead / g.n) : '–') + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>';
     let list = '';
+    if (view === 'rated') {
+      const SA = this.stats('all'), all = mk(SA.crows, SA.ms);
+      const sec = (title, ic, mine, none) => { const g = Object.keys(mine).map((id) => all[id] || { id, name: mine[id] || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name)); return '<div class="mhsub">' + ic + ' ' + title + ' <small>' + g.length + '</small></div>' + (g.length ? '<ul class="mhlist mhby">' + byHead + g.map(byRow).join('') + '</ul>' : '<div class="muted small">' + none + '</div>'); };
+      list = sec('Liked maps', '👍', this.favs, 'Press 👍 on a map card, or in the lists here, to keep the maps you like in this list.') + sec('Disliked maps', '👎', this.dis, 'Press 👎 on a map you would rather skip.') + '<div class="muted small mhfoot">The numbers are from all the runs in your history.</div>';
+      el.innerHTML = bar + list; return;
+    }
     if (view === 'maps') {
       let last = '';
       list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, 25).map((h) => {
         const tr = this.rowTrend(h), dl = range === 'all' ? day0(h) : '', head = dl && dl !== last ? '<li class="day">' + esc(dl) + '</li>' : ''; last = dl || last;
-        return head + '<li' + (h.now ? ' class="now"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
+        const xk = h.at + ':' + esc(h.id);
+        return head + '<li' + (h.now || h.ex ? ' class="' + [h.now ? 'now' : '', h.ex ? 'ex' : ''].filter(Boolean).join(' ') + '"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.ex ? '<em class="exon" data-excl="' + xk + '" title="This run is left out of the averages, totals and tier advice. Click to count it again.">⊘ out</em>' : '<em class="exb" data-excl="' + xk + '" title="Leave this run out of the averages, totals and tier advice. It stays in the list.">⊘</em>') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
       }).join('') + '</ul>'
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
-      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>' + groups.map((g) => '<li><span class="mn">' + this.starHtml(g.id) + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + f(g.total / g.n) + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + r1(g.dead / g.n) + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>').join('') + '</ul>';
+      list = '<ul class="mhlist mhby">' + byHead + groups.map(byRow).join('') + '</ul>';
     } else {
       list = tg.rows.length
         ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span title="Deaths a map">Deaths</span><span>Success</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now. Under 75% success counts as risky, under 50% as too hard.">' + r1(r.dpm) + '</span><span class="ms' + (r.sr.m ? (r.sr.pct < 50 ? ' bad' : r.sr.pct < 75 ? ' warn' : ' good') : '') + '" title="' + (r.sr.m ? r.sr.w + ' of ' + r.sr.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (r.sr.m ? r.sr.pct + '%' : '–') + '</span><span class="mx ' + (r.xp ? Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
@@ -3386,7 +3848,7 @@ const MapRun = {
     }
     el.innerHTML = everyone.length
       ? bar + (n ? tiles : '') + (tg.line ? '<div class="mhtier">' + tg.line + '</div>' : '')
-        + (view === 'tier' || n ? list : '<div class="muted small">No maps today yet. Pick <b>All</b> to see the older ones.</div>')
+        + (view === 'tier' || rows.length ? list : '<div class="muted small">No maps today yet. Pick <b>All</b> to see the older ones.</div>')
         + '<div class="muted small mhfoot">Read from the game log while the app runs. A trip to the hideout and back through the portal counts; time in the hideout after you leave a map for good does not. <a href="#" id="mhClear">Clear history</a></div>'
       : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
     const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
@@ -3395,35 +3857,38 @@ const MapRun = {
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
-    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || '')) && !this.isFolded();
+    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map|Endgame/i.test(String(Xp.area?.id || '')) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
-    el.classList.toggle('fav', this.isFav(r.id));
-    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : '') + '">' + (this.isFav(r.id) ? 'Favorite' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+    el.classList.toggle('fav', this.isFav(r.id)); el.classList.toggle('dis', this.isDis(r.id));
+    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : this.isDis(r.id) ? ' disl' : '') + '">' + (this.isFav(r.id) ? 'Liked' : this.isDis(r.id) ? 'Disliked' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
       + '<span class="mbtns">' + this.favBtn(r.id) + this.doneChip(r) + this.btns(r, over) + '</span>';
   },
-  // ★ favorite maps: the kinds of map you like (by the game's id for the map, the same one By map groups by). { id: name }
-  favs: store.get('mapFavs', {}),
+  // 👍 liked maps (the favorites of before, kept under the same name) and 👎 disliked ones: the kinds of map you rate (by the game's id for the map, the same one By map groups by). { id: name }
+  favs: store.get('mapFavs', {}), dis: store.get('mapDis', {}),
   isFav(id) { return !!id && !!this.favs[id]; },
-  favName(id) { const r = this.run, a = Xp.area; return (r && r.id === id && r.name) || (a && a.id === id && a.name) || (this.hist.find((h) => h.id === id && h.name) || {}).name || this.favs[id] || ''; },
-  starHtml(id) { const on = this.isFav(id); return id ? '<i class="mfavx' + (on ? ' on' : '') + '" data-mapfav="' + esc(id) + '" title="' + (on ? 'A map you like. Click to take it off your favorites' : 'Click to make this map a favorite') + '">' + '★' + '</i>' : ''; },
-  favBtn(id) { const on = this.isFav(id); return '<button class="mhbtn mfav' + (on ? ' on' : '') + '" data-mapfav="' + esc(id) + '" title="' + (on ? 'A map you like. Click to take it off your favorites' : 'Like this map? Click to make it a favorite') + '">' + '★' + '</button>'; },
-  toggleFav(id) {
+  isDis(id) { return !!id && !!this.dis[id]; },
+  pos(id) { return this.isFav(id) ? 0 : this.isDis(id) ? 2 : 1; }, // liked first, disliked last
+  favName(id) { const r = this.run, a = Xp.area; return (r && r.id === id && r.name) || (a && a.id === id && a.name) || (this.hist.find((h) => h.id === id && h.name) || {}).name || this.favs[id] || this.dis[id] || ''; },
+  // the two thumbs: small in the lists, buttons on the map card
+  starHtml(id) { if (!id) return ''; const mk = (d, on, ic, t) => '<i class="mfavx ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</i>'; return mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map'); },
+  favBtn(id) { const mk = (d, on, ic, t) => '<button class="mhbtn mfav ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</button>'; return '<span class="mrate">' + mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map') + '</span>'; },
+  setRate(id, dir) {
     if (!id) return;
-    const on = !this.favs[id];
-    if (on) this.favs[id] = this.favName(id) || 'Map'; else delete this.favs[id];
-    store.set('mapFavs', this.favs);
+    const mine = dir === 'up' ? this.favs : this.dis, other = dir === 'up' ? this.dis : this.favs, on = !mine[id];
+    if (on) { mine[id] = this.favName(id) || 'Map'; delete other[id]; } else delete mine[id]; // a map is liked or disliked, not both
+    store.set('mapFavs', this.favs); store.set('mapDis', this.dis);
     this.redrawCard(); this.drawStats();
-    if (on) requestAnimationFrame(() => this.favFx(id, true));
+    if (on && dir === 'up') requestAnimationFrame(() => this.favFx(id, true));
   },
-  // the flourish: the star spins in and sends out gold sparks, and a shine sweeps across the card (the shine alone when you walk into a favorite)
+  // the flourish for a like: the thumb pops in and sends out gold sparks, and a shine sweeps across the card (the shine alone when you walk into a favorite)
   favFx(id, sparks) {
     if (document.hidden || document.body.classList.contains('collapsed') || Juice.reduced()) return;
-    document.querySelectorAll('[data-mapfav]').forEach((b) => {
-      if (b.dataset.mapfav !== id || !sparks) return;
+    document.querySelectorAll('[data-maprate="up"]').forEach((b) => {
+      if (b.dataset.mapid !== id || !sparks) return;
       b.classList.add('fxon');
       { const s = document.createElement('span'); s.className = 'favburst'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<i style="--a:' + a + 'deg"></i>').join(''); b.appendChild(s); setTimeout(() => s.remove(), 900); }
       setTimeout(() => b.classList.remove('fxon'), 1000);
@@ -3468,6 +3933,13 @@ const MapRun = {
     if (r && r.at === at && r.id === id) { r.result = to; this.save(); }
     this.redrawCard();
   },
+  // leave a run out of the numbers (or count it again): it stays in the history
+  exclude(key) {
+    const i = key.indexOf(':'), at = +key.slice(0, i), id = key.slice(i + 1), r = this.run, h = this.hist.find((x) => x.at === at && x.id === id), to = !(h ? h.ex : r?.ex);
+    if (h) { h.ex = to; store.set('mapHist', this.hist); }
+    if (r && r.at === at && r.id === id) { r.ex = to; this.save(); }
+    this.redrawCard();
+  },
   redrawCard() { this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
   // mark as complete: the clock stops, the run goes into the history now (so the averages use it) and stays as it is, even if you go back in
   complete(result) {
@@ -3483,7 +3955,7 @@ const MapRun = {
   doneFx(r) {
     if (!r || document.hidden || document.body.classList.contains('collapsed') || Juice.reduced()) return;
     const win = r.result !== 'fail', t = this.f(r.spent);
-    const earlier = this.hist.filter((x) => x.id === r.id && x.at !== r.at && x.spent >= 30000), best = earlier.length ? Math.min(...earlier.map((x) => x.spent)) : 0;
+    const earlier = this.hist.filter((x) => x.id === r.id && x.at !== r.at && x.spent >= 30000 && !x.ex), best = earlier.length ? Math.min(...earlier.map((x) => x.spent)) : 0;
     const text = !win ? '✗ Map failed · ' + t : best && r.spent >= 30000 && r.spent < best ? '★ New best time · ' + t : r.spent >= 30000 && !r.deaths ? '✓ Flawless · ' + t : '✓ Map complete · ' + t;
     const gold = win && /^★/.test(text);
     for (const c of [$('#lastMap:not(.hidden)'), document.querySelector('#nextStep .nx.mapnow')]) {
@@ -3517,7 +3989,7 @@ setInterval(() => MapRun.tick(), 1000);
 // the Mapping tab draws when you open it (and then every second with the map clock)
 $('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
 $('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
-document.addEventListener('click', (e) => { const fv = e.target.closest?.('[data-mapfav]'); if (fv) { e.stopPropagation(); MapRun.toggleFav(fv.dataset.mapfav); return; } if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
+document.addEventListener('click', (e) => { const fv = e.target.closest?.('[data-maprate]'); if (fv) { e.stopPropagation(); MapRun.setRate(fv.dataset.mapid, fv.dataset.maprate); return; } if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const xl = e.target.closest?.('[data-excl]'); if (xl) { MapRun.exclude(xl.dataset.excl); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
 // "History" in the map card: the full window, on the Mapping tab
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('[data-maphist]')) return;
@@ -3875,7 +4347,7 @@ const CharPage = {
   // m:ss, or "2h 10m" for a long time
   long(ms) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? h + 'h ' + String(m % 60).padStart(2, '0') + 'm' : Math.max(1, m) + 'm'; },
   numbers() {
-    const MR = MapRun, H = MR.hist.filter((h) => h.spent >= 30000 || h.done); // newest first; barely-entered maps do not count
+    const MR = MapRun, H = MR.hist.filter((h) => !h.ex && (h.spent >= 30000 || h.done)); // newest first; barely-entered maps do not count
     const n = H.length, ok = H.filter((h) => h.done && h.result !== 'fail'), fin = H.filter((h) => h.done).length, sr = MR.rate(H);
     const time = H.reduce((a, h) => a + h.spent, 0), dead = H.reduce((a, h) => a + (h.deaths || 0), 0);
     const flawless = H.filter((h) => h.result === 'win' && !h.deaths).length;
@@ -3900,7 +4372,7 @@ const CharPage = {
       { k: 'Flawless', ic: 'shield', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
       { k: 'Streak', ic: 'flame', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
       { k: 'Tier', ic: 'mountain', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], tag: (v) => 'T' + v, left: (d, need) => 'a clear at T' + need },
-      { k: 'Favorites', ic: 'star', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
+      { k: 'Favorites', ic: 'star', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Like a map'], [3, 'Connoisseur', 'Like 3 maps'], [6, 'Curator', 'Like 6 maps']], left: (d) => d + (d === 1 ? ' more like' : ' more likes') },
       { k: 'Time', ic: 'hourglass', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], tag: (v) => v + 'h', left: (d) => this.long(d * 3600000) + ' more' },
     ];
     let got = 0, total = 0; const next = [], shelf = [];
@@ -3989,9 +4461,9 @@ const CharPage = {
       best('cal', 'Best day', S.bestDay && S.bestDay + (S.bestDay === 1 ? ' map' : ' maps'), S.today ? 'today ' + S.today : ''),
       best('bolt', 'Speedrun best', Timer.pb && Timer.pb.total >= 60000 ? Timer.fmt(Timer.pb.total) : '', 'whole campaign'),
     ].join('');
-    const favs = '<div class="cp-sub2">Favorite maps</div>' + (S.favs.length
-      ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
-      : '<div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>');
+    const favs = '<div class="cp-sub2">Liked maps</div>' + (S.favs.length
+      ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>👍</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
+      : '<div class="muted small">Press the 👍 on a map card to keep the maps you like here.</div>');
     const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div>' + this.badgeDefs() + '<div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row' + (r.row.every((m) => m.got) ? ' all' : '') + '"><span class="cp-rl">' + r.k + '<em>' + r.row.filter((m) => m.got).length + ' / ' + r.row.length + '</em></span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '">' + this.trophy(m) + '<b>' + esc(m.tag) + '</b>' + (m.next ? '<i class="pg"><u style="width:' + Math.round(m.p * 100) + '%"></u></i>' : '') + '<small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
     return '<section class="cp-card cp-stats">' + banner + tiles + goals + (pbs ? '<div class="cp-sub2">Personal bests</div><div class="cp-pbs">' + pbs + '</div>' : '') + favs + shelf + '</section>';
   },

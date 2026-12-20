@@ -216,6 +216,57 @@
       ]
     },
     {
+      "name": "Quality",
+      "type": "single",
+      "note": "Highlights items that have quality on them (the \"Quality: +20%\" line). Like the mods above, it is one more thing to highlight, not a filter.",
+      "options": [
+        {
+          "label": "Any quality",
+          "re": "quality: \\+"
+        },
+        {
+          "label": "10%+",
+          "re": "quality: \\+\\d\\d"
+        },
+        {
+          "label": "15%+",
+          "re": "quality: \\+(1[5-9]|[2-9]\\d)"
+        },
+        {
+          "label": "20%+",
+          "re": "quality: \\+[2-9]\\d"
+        }
+      ]
+    },
+    {
+      "name": "Flasks (valuable stats)",
+      "type": "multi",
+      "note": "From P4wnyhof’s “Flasks Worth 20 Divines” (Dec 2026, 1.0): on a flask, “Gains N Charges per Second” and “% increased Amount Recovered” are the two stats that sell. Charges per second alone is worth about an Orb of Augmentation; with 70%+ Amount Recovered it is worth far more, and 0.25 charges with 80%+ was listed at 22 Divine. Pick several and the flask must have all of them, so Top charges + Amount 80%+ is the jackpot. This group narrows whatever else you picked.",
+      "options": [
+        {
+          "label": "Charges per second",
+          "re": "gains \\d\\.\\d+ charges per"
+        },
+        {
+          "label": "Top charges (0.25)",
+          "re": "gains 0\\.25 charges per"
+        },
+        {
+          "label": "Amount recovered",
+          "re": "\\d+% increased amount rec"
+        },
+        {
+          "label": "Amount 70%+",
+          "re": "([7-9]\\d|\\d\\d\\d)% increased amount rec"
+        },
+        {
+          "label": "Amount 80%+",
+          "re": "([89]\\d|\\d\\d\\d)% increased amount rec"
+        }
+      ],
+      "join": "and"
+    },
+    {
       "name": "Weapon / base types",
       "type": "multi",
       "types": true,

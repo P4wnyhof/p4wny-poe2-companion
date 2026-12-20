@@ -322,7 +322,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       try { text = await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); }
       if (!text) { toast(process.platform === 'win32' ? 'No item under the mouse — hover an item in the game and press the price-check key' : 'Price check needs Windows'); return; }
       const gem = gemName(text);
-      if (gem && getSettings().gemDirect !== false) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; }
+      if (gem && getSettings().gemDirect === true) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; } // off unless you turn it on: Ctrl+D shows the price popup, which has a button for poe.ninja
       showPopup(text);
     } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in %APPDATA%\\PoE2 Trailguide\\pricecheck.log'); }
     finally { busy = false; }
@@ -341,7 +341,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   ipcMain.handle('price:text', (_e, text) => { if (isItem(String(text || ''))) { showPopup(String(text)); return true; } return false; });
   ipcMain.handle('price:clip', async () => {
     await keysReady(); const t = await readClip();
-    if (t) { const g = gemName(t); if (g && getSettings().gemDirect !== false) openNinjaBuilds(g); else showPopup(t); return { ok: true }; }
+    if (t) { const g = gemName(t); if (g && getSettings().gemDirect === true) openNinjaBuilds(g); else showPopup(t); return { ok: true }; }
     const a = await elRead(), b = a ? '' : await psClip(), seen = (a || b || '').replace(/\s+/g, ' ').trim();
     return { ok: false, seen: seen.slice(0, 60) };
   });
