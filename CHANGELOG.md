@@ -2,6 +2,9 @@
 
 ## 0.16.37
 
+### Route
+- **Enigma Chambers: the unclear "Create a new map area" step is now "Go back to the Burning Monolith".** After Count Geonor (Western) and Doryani (Eastern) the route said to create a new Enigma Chamber map area, which no guide backs up. It now tells you to open the Map Device in your hideout, pick The Burning Monolith on the Atlas and press Traverse (with your screenshot). The Western step goes on to the Eastern Gateway from there.
+
 ### Atlas
 - **The Breach guide moved to the Atlas tab.** The Breach page now has three buttons: **How to** (the step-by-step from Ailith’s Breachstone to Xesht with your screenshots, how the Genesis Tree works and where the points come from, Hiveblood), **Atlas passives** and **Genesis Tree order**. It is the same text as the Guides tip, now next to the passives it goes with and in the Breach colours. The Guides tip is a short card with a button that opens it.
 - **Genesis Tree order has more in it.** The advice for each womb from the old guide joined it: ring and belt priorities, Rebirth on the Currency branch, and a Breachstones card.

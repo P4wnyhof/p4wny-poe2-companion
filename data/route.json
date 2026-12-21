@@ -5087,15 +5087,9 @@
       "needs": [
        "endgame-western-enigma-chamber-14"
       ],
-      "text": "Create a new {loc:Western Enigma Chamber} map area",
-      "near": "The wiki says a Waystone is used for this (not checked in the game)"
-     },
-     {
-      "id": "endgame-western-enigma-chamber-16",
-      "needs": [
-       "endgame-western-enigma-chamber-15"
-      ],
-      "text": "Return to the {loc:Burning Monolith}, then enter {loc:Eastern Gateway}"
+      "text": "Go back to the {loc:Burning Monolith}: open the {item:Map Device} in your hideout, pick {loc:The Burning Monolith} on the Atlas and press Traverse, then enter {loc:Eastern Gateway}",
+      "near": "The Traverse button shows a cost (3 in our run)",
+      "img": { "file": "local-burning-monolith-traverse.webp", "cap": "The Burning Monolith on the Atlas, with the Traverse button", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
@@ -5181,15 +5175,9 @@
       "needs": [
        "endgame-eastern-enigma-chamber-22"
       ],
-      "text": "Create a new {loc:Eastern Enigma Chamber} map area",
-      "near": "The wiki says a Waystone is used for this (not checked in the game)"
-     },
-     {
-      "id": "endgame-eastern-enigma-chamber-24",
-      "needs": [
-       "endgame-eastern-enigma-chamber-23"
-      ],
-      "text": "Return to the {loc:Burning Monolith}"
+      "text": "Go back to the {loc:Burning Monolith}: open the {item:Map Device} in your hideout, pick {loc:The Burning Monolith} on the Atlas and press Traverse",
+      "near": "The Traverse button shows a cost (3 in our run)",
+      "img": { "file": "local-burning-monolith-traverse.webp", "cap": "The Burning Monolith on the Atlas, with the Traverse button", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
