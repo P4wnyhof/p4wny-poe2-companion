@@ -1840,6 +1840,19 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atopt[data-take] { cursor: pointer; } :is(#atBody) .atopt[data-take]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); }
 :is(#atBody) .atopt.atli .aoh > i.nd { width: 20px; height: 20px; }
 
+/* Atlas: "Next steps" (what to take, in order) */
+:is(#atBody) .atpg { margin: 0 0 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .25); }
+:is(#atBody) .atpg > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } :is(#atBody) .atpg b { color: var(--at-hi, #e0a040); font-size: 13.5px; } :is(#atBody) .atpg small { color: var(--muted); font-size: 11.5px; }
+:is(#atBody) .atbar { height: 5px; margin-top: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; } :is(#atBody) .atbar span { display: block; height: 100%; background: var(--at-hi, #e0a040); transition: width .25s; }
+:is(#atBody) .atstep { margin: 0 0 8px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .18); }
+:is(#atBody) .atstep.cur { border-color: var(--at-hi, #e0a040); background: color-mix(in srgb, var(--at-hi, #e0a040) 7%, rgba(0, 0, 0, .25)); }
+:is(#atBody) .atstep > summary { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; list-style: none; } :is(#atBody) .atstep > summary::-webkit-details-marker { display: none; }
+:is(#atBody) .atstep > summary b { font-size: 13.5px; } :is(#atBody) .atstep > summary small { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+:is(#atBody) .atsn { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--at-hi, #e0a040); color: var(--at-hi, #e0a040); font-size: 12px; font-weight: 700; }
+:is(#atBody) .atstep.cur .atsn { background: var(--at-hi, #e0a040); color: #000; } :is(#atBody) .atstep.done { opacity: .7; } :is(#atBody) .atstep.done .atsn { border-color: #7fdc8a; color: #7fdc8a; }
+:is(#atBody) .atstep > .atdo, :is(#atBody) .atstep > .atbranch, :is(#atBody) .atstep > .atsrc { margin-left: 10px; margin-right: 10px; } :is(#atBody) .atstep > .atsrc { margin-bottom: 8px; }
+:is(#atBody) .atpick { color: var(--at-hi, #e0a040); } :is(#atBody) .attip { margin-top: 6px; }
+
 /* Atlas: a passive that needs another taken first */
 :is(#atBody) .atneed { margin: 0 0 4px 32px; font-size: 11.5px; color: var(--at-hi, #e0a040); } :is(#atBody) .atneed a { color: inherit; font-weight: 700; text-decoration: underline dotted; }
 :is(#atBody) .atneed.met { color: #7fdc8a; } :is(#atBody) .atneed em { font-style: normal; opacity: .8; }

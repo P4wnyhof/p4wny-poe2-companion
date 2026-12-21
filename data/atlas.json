@@ -616,7 +616,103 @@
       "lists": [
         "ex:Essences",
         "st:PrecursorTablets"
-      ]
+      ],
+      "path": {
+        "intro": "Take the open card, press Mark as taken on each passive, and the next card opens. The order is one guide’s, by kind and not point by point (see each card). The tree may make you take other passives on the way: take those too.",
+        "steps": [
+          {
+            "title": "Points and Waystones",
+            "why": "These make the other points come faster: more Precursor Tower maps, and Waystones that last. Take all of them first.",
+            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
+            "take": [
+              [
+                "Precursors and Waystones",
+                "Precursor Influence"
+              ],
+              [
+                "Precursors and Waystones",
+                "Spires of the Precursors"
+              ],
+              [
+                "Precursors and Waystones",
+                "Eons of Domination"
+              ],
+              [
+                "Precursors and Waystones",
+                "Eons of Contamination"
+              ],
+              [
+                "Precursors and Waystones",
+                "Eons of Escalation"
+              ],
+              [
+                "Precursors and Waystones",
+                "Environment of the Exceptional"
+              ]
+            ]
+          },
+          {
+            "title": "Shrines",
+            "why": "A lot of extra power while you are still climbing tiers. When a passive makes you choose a content type, choose Shrines for now.",
+            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
+            "take": [
+              [
+                "Content chances",
+                "Scattered Relics"
+              ],
+              [
+                "Shrines and Strongboxes",
+                "Seasonal Blessing"
+              ],
+              [
+                "Content chances",
+                "The Chosen Path",
+                "Choose Shrines"
+              ],
+              [
+                "Corruption and cleansing",
+                "Gift of the Cleansed",
+                "Choose Shrines"
+              ]
+            ]
+          },
+          {
+            "title": "Essences or Strongboxes",
+            "why": "Either is fine at this stage. Take the one you see more of in your maps.",
+            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
+            "any": true,
+            "take": [
+              [
+                "Content chances",
+                "Edict’s Aftermath"
+              ],
+              [
+                "Content chances",
+                "Treasured Caches"
+              ]
+            ]
+          },
+          {
+            "title": "Summoning Circles and Azmeri Spirits",
+            "why": "Last. They do not help much while you are still progressing the Atlas.",
+            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
+            "take": [
+              [
+                "Content chances",
+                "Serle’s Legacy"
+              ],
+              [
+                "Content chances",
+                "Delwyn’s Tracking"
+              ]
+            ]
+          }
+        ],
+        "tips": [
+          "Passives that make you choose (the ones with several options) can be changed later. Normal passives cannot be refunded.",
+          "While you are still climbing tiers, choose Item Rarity or Pack Size. With a strong build, choose Monster Effectiveness."
+        ]
+      }
     },
     {
       "id": "abyss",

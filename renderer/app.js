@@ -3214,6 +3214,26 @@ const Atlas = {
     return `<p class="atintro">${esc(g.intro)}</p>` + g.wombs.map((w) => `<section class="atnode"><div class="atnh"><span class="nd big"></span><h3>${esc(w.name)}</h3><small>${esc(w.gift)} \u00B7 up to ${w.points} points</small></div>${w.note ? `<p class="atdo">${esc(w.note)}</p>` : ''}<div class="atbranch">` + w.steps.map((st, i) => `<div class="atopt"><div class="aoh"><i class="nd">${i + 1}</i><b>${esc(st.name)}</b></div><div class="aos"><span>${esc(st.note || '')}</span><span class="attags">${tags(st)}</span></div></div>`).join('') + '</div></section>').join('');
   },
   sub: store.get('atlasSub', 'passives'),
+  psub: store.get('atlasPSub', {}), // maps with a "Next steps" page: which page you are on (it opens on the steps)
+  // what to take next: the guide's order as steps; the first one you have not finished is open
+  path(m) {
+    const p = m.path, key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
+    const done = p.steps.map((s) => (s.any ? s.take.some(got) : s.take.every(got))), cur = done.indexOf(false), n = p.steps.length, fin = done.filter(Boolean).length;
+    const row = (t) => {
+      const nd = (m.nodes || []).find((x) => x.name === t[0]), o = nd && (nd.options || []).find((x) => x.name === t[1]); if (!o) return '';
+      const k = key(t), on = got(t), note = (o.note || '').replace(/\s*\(poe2db\)\.?$/, ''), sh = note.length > 130 ? note.slice(0, 127).replace(/\s+\S*$/, '') + '…' : note;
+      return `<div class="atopt atli${on ? ' on' : ''}" data-take="${esc(k)}"><div class="aoh"><i class="nd${on ? ' on' : ''}"></i><b>${esc(o.name)}</b></div><div class="aos"><span>${t[2] ? '<b class="atpick">' + esc(t[2]) + '.</b> ' : ''}${esc(sh)}</span><span class="attags"><em class="atrec" title="Where it is on the Core page">${esc(t[0])}</em>${this.takeBtn(k, true)}</span></div></div>`;
+    };
+    const card = (s, i) => {
+      const open = i === cur, cnt = s.take.filter(got).length;
+      return `<details class="atstep${open ? ' cur' : ''}${done[i] ? ' done' : ''}"${open ? ' open' : ''}><summary><span class="atsn">${done[i] ? '✓' : i + 1}</span><b>${esc(s.title)}</b><small>${done[i] ? 'done' : s.any ? 'take either' : cnt + ' of ' + s.take.length + ' taken'}</small></summary>`
+        + `<p class="atdo">${esc(s.why)}</p><div class="atbranch">${s.take.map(row).join('')}</div><p class="atsrc muted small">Order from ${esc(s.src)}.</p></details>`;
+    };
+    return `<p class="atintro">${esc(p.intro)}</p>`
+      + `<div class="atpg"><div><b>${cur < 0 ? 'All steps done' : 'Next: ' + esc(p.steps[cur].title)}</b><small>${fin} of ${n} steps done</small></div><div class="atbar"><span style="width:${Math.round((fin / n) * 100)}%"></span></div></div>`
+      + p.steps.map(card).join('')
+      + (p.tips || []).map((t) => `<p class="atdo attip">\u{1F4A1} ${esc(t)}</p>`).join('');
+  },
   draw() {
     const D = this.data; if (!D) return;
     const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
@@ -3229,12 +3249,14 @@ const Atlas = {
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
       + (m.genesis ? `<div class="seg atsub">${[['howto', 'How to'], ['passives', 'Atlas passives'], ['genesis', 'Genesis Tree order']].map(([k, l]) => `<button type="button" data-sub="${k}"${(this.sub || 'passives') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
-      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
+      + (m.path ? `<div class="seg atsub">${[['path', 'Next steps'], ['passives', 'All passives']].map(([k, l]) => `<button type="button" data-psub="${k}"${(this.psub[m.id] || 'path') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
+      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : m.path && (this.psub[m.id] || 'path') === 'path' ? this.path(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
       + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
       + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody .bgtabs button').forEach((b) => (b.onclick = () => { this.how = b.dataset.how; store.set('atlasHow', this.how); this.draw(); }));
-    $$('#atBody .atsub button').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
+    $$('#atBody .atsub button[data-psub]').forEach((b) => (b.onclick = () => { this.psub[m.id] = b.dataset.psub; store.set('atlasPSub', this.psub); this.open = ''; this.draw(); }));
+    $$('#atBody .atsub button[data-sub]').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
   },
