@@ -64,6 +64,21 @@ const PC = {
     this.stats = r.data; this.idx = ItemParse.buildIndex(r.data); return true;
   },
 
+  // the trade site’s own category for the item: its list of categories says which ones exist, so a class the app only guesses
+  // at ("Tower Shields") is matched to the site’s name for it, and a category the site does not have is never sent (that found nothing)
+  async fixCategory(it) {
+    if (!it.cls) return;
+    if (!this.cats) {
+      const r = await window.api.priceData('filters').catch(() => null), g = r && r.ok && (r.data.result || []).find((x) => x.id === 'type_filters');
+      const f = g && (g.filters || []).find((x) => x.id === 'category');
+      this.cats = ((f && f.option && f.option.options) || []).filter((o) => o.id && o.text);
+    }
+    if (!this.cats.length) return;
+    const sing = (x) => String(x).toLowerCase().replace(/ies$/, 'y').replace(/s$/, '').trim();
+    const o = this.cats.find((c) => sing(c.text) === sing(it.cls)) || this.cats.find((c) => it.category && c.id === it.category) || this.cats.find((c) => it.base && sing(it.base).endsWith(' ' + sing(c.text)));
+    if (o) it.category = o.id; else if (it.category) it.catBad = true; // keep it for the mod matching, but do not send it
+  },
+
   async load(p) {
     const seq = ++this.seq;
     const it = ItemParse.parse(p.text);
@@ -77,6 +92,7 @@ const PC = {
     this.gemCard(it);
     this.status('Reading the item…');
     if (!(await this.ensureStats()) || seq !== this.seq) return;
+    await this.fixCategory(it); if (seq !== this.seq) return;
     await this.fixMagicBase(it); if (seq !== this.seq) return;
     const f = ItemParse.filters(it, this.idx, this.stats);
     this.filters = f.filters; this.unmatched = f.unmatched;

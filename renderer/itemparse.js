@@ -6,7 +6,7 @@
   // Item Class line → trade category id
   const CATEGORY = {
     'Body Armours': 'armour.chest', Helmets: 'armour.helmet', Gloves: 'armour.gloves', Boots: 'armour.boots',
-    Shields: 'armour.shield', Foci: 'armour.focus', Bucklers: 'armour.buckler', Quivers: 'armour.quiver',
+    Shields: 'armour.shield', 'Tower Shields': 'armour.towershield', Targes: 'armour.targe', 'Crest Shields': 'armour.crestshield', Foci: 'armour.focus', Bucklers: 'armour.buckler', Quivers: 'armour.quiver',
     Amulets: 'accessory.amulet', Rings: 'accessory.ring', Belts: 'accessory.belt',
     Claws: 'weapon.claw', Daggers: 'weapon.dagger', 'One Hand Swords': 'weapon.onesword', 'One Hand Axes': 'weapon.oneaxe',
     'One Hand Maces': 'weapon.onemace', Spears: 'weapon.spear', Flails: 'weapon.flail',
@@ -26,6 +26,9 @@
     for (const k of Object.keys(CATEGORY)) if (sing(k) === sing(cls || '')) return CATEGORY[k];
     const t = (cls || '') + ' | ' + (base || '');
     if (/buckler/i.test(t)) return 'armour.buckler';
+    if (/tower shield/i.test(t)) return 'armour.towershield';
+    if (/crest shield/i.test(t)) return 'armour.crestshield';
+    if (/targe/i.test(t)) return 'armour.targe';
     if (/shield/i.test(t)) return 'armour.shield';
     if (/foc(us|i)/i.test(t)) return 'armour.focus';
     return '';
@@ -182,7 +185,7 @@
     const type = {}, misc = {};
     if (item.rarity === 'Unique' && item.name && !item.unidentified) { q.query.name = item.name; q.query.type = item.base; type.rarity = { option: 'unique' }; }
     else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
-    if (item.category) type.category = { option: item.category };
+    if (item.category && !item.catBad) type.category = { option: item.category }; // catBad: a category the trade site does not list
     if (GEAR.test(item.category || '') && item.rarity !== 'Unique') type.rarity = { option: 'nonunique' };
     // a rarity picked by hand replaces the item's own: "any" searches every rarity, and a unique item searched as another
     // rarity is searched by its base, not its name
