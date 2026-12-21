@@ -5194,7 +5194,16 @@
     "tags": [],
     "tasks": [
      {
+      "id": "endgame-burning-monolith-2-24",
+      "text": "Speak to {npc:Doryani} first",
+      "near": "He waits next to where you arrive",
+      "img": { "file": "local-burning-monolith-doryani.webp", "cap": "Doryani, right where you arrive in the Burning Monolith", "credit": "in-game screenshot" }
+     },
+     {
       "id": "endgame-burning-monolith-2-25",
+      "needs": [
+       "endgame-burning-monolith-2-24"
+      ],
       "text": "Activate the {item:Sealed Passageway}",
       "near": "The wiki says the Crisis Fragments are needed (not checked in the game)"
      },
