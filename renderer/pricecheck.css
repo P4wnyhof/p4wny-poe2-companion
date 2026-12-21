@@ -75,6 +75,11 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #tip .tn { font-size: 13px; }
 #tip .tn span { font-size: 11px; }
 /* what this search asked for, marked on both cards */
+#tip .n { color: #fff; font-weight: 700; }
+#tip .n { color: #fff; font-weight: 700; } #tip .pr .n { color: var(--gold2); }
+#tip .n.up, #tip .hl .n.up { color: #6fe08a; } #tip .n.dn, #tip .hl .n.dn { color: #ff7b7b; }
+#tip .cmpn { padding: 4px 10px 2px; font-size: 11px; color: var(--muted); }
+#tip .hl .n { color: #ffd86b; }
 #tip .hl { background: #4a37148c; box-shadow: inset 3px 0 0 var(--gold2); margin-left: -7px; padding-left: 7px; font-weight: 600; color: #fff; }
 #tip .tl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* which card is which */
@@ -88,3 +93,12 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #pin { -webkit-app-region: no-drag; padding: 3px 8px; }
 #pin.on { background: #5a4220; border-color: var(--gold); }
 .opts select { background: #120f0b; color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; font: inherit; }
+
+/* the 7-day price chart under the poe.ninja value */
+#trend { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+#trend .trh { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: var(--muted); }
+#trend .trh b { font-size: 13px; } #trend .trh b.up { color: #6fe08a; } #trend .trh b.dn { color: #ff7b7b; }
+#trend .trsvg { display: block; height: auto; margin: 2px 0; overflow: visible; }
+#trend .rb { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: .5; vector-effect: non-scaling-stroke; }
+#trend .trf { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted); }
+#trend .trf b { color: var(--txt); font-weight: 600; } #trend .trf img { width: 14px; height: 14px; vertical-align: -3px; }

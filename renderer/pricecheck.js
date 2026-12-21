@@ -197,15 +197,21 @@ const PC = {
       if (want.has(t) || (wantRes && /^#% to (fire|cold|lightning|all elemental) resistances?$/.test(t))) return true;
       return SW.some(([a, b]) => want.has(t.replace(new RegExp('\\b' + a + '\\b'), b)) || want.has(t.replace(new RegExp('\\b' + b + '\\b'), a)));
     };
-    const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}${hit(m) ? ' hl' : ''}">${esc(m)}</div>`).join('');
+    // the numbers and percentages stand out from the words (a range like 15 to 23 and a sign like +16% count as one number)
+    const nz = (t, k = '') => String(t).split(/([+-]?\d+(?:\.\d+)?(?:\s+to\s+[+-]?\d+(?:\.\d+)?)?%?)/).map((p, i) => i % 2 ? `<span class="n${k}">${esc(p)}</span>` : esc(p)).join('');
+    // against the other card: the same mod (the wording with the numbers left out) with a higher number is green, a lower one red
+    const val = (m) => { const n = String(m).match(/\d+(?:\.\d+)?/g); return n ? n.reduce((x, y) => x + +y, 0) / n.length : null; };
+    const allOf = (c) => [].concat(c.enchant || [], c.implicit || [], c.rune || [], c.fractured || [], c.explicit || [], c.desecrated || []);
+    const valMap = (c) => { const m = new Map(); for (const x of allOf(c)) { const v = val(x), t = tpl(x); if (v != null && !m.has(t)) m.set(t, v); } return m; };
+    const lines = (a, cls, other) => (a || []).map((m) => { const o = other?.get(tpl(m)), v = val(m); return `<div class="${cls}${hit(m) ? ' hl' : ''}">${nz(m, o == null || v == null || o === v ? '' : v > o ? ' up' : ' dn')}</div>`; }).join('');
     // one item as a card; c = { name, base, rarity, icon, props, reqs, mods by kind, extra, desc, corrupted, unidentified, foot }
-    const card = (c) => {
-      const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${esc(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
-      const reqs = (c.reqs || []).length ? `<div class="pr">Requires ${c.reqs.map((q) => esc(q.name) + (q.value ? ' <b>' + esc(q.value) + '</b>' : '')).join(', ')}</div>` : '';
-      const mods = [lines(c.enchant, 'enc'), lines(c.implicit, 'imp'), lines(c.rune, 'rn'), lines(c.fractured, 'frac'), lines(c.explicit, 'ex'), lines(c.desecrated, 'des')].filter(Boolean);
+    const card = (c, other) => {
+      const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${nz(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
+      const reqs = (c.reqs || []).length ? `<div class="pr">Requires ${c.reqs.map((q) => esc(q.name) + (q.value ? ' <b>' + nz(q.value) + '</b>' : '')).join(', ')}</div>` : '';
+      const mods = [lines(c.enchant, 'enc', other), lines(c.implicit, 'imp', other), lines(c.rune, 'rn', other), lines(c.fractured, 'frac', other), lines(c.explicit, 'ex', other), lines(c.desecrated, 'des', other)].filter(Boolean);
       return `<div class="tc"><div class="tl ${c.who}">${esc(c.label)}</div>`
         + `<div class="th">${c.icon ? `<img src="${esc(iconUrl(c.icon))}" alt="">` : ''}<div class="tn ${esc(c.rarity || '')}"><b>${esc(c.name || c.base || '')}</b>${c.name && c.base ? `<span>${esc(c.base)}</span>` : ''}</div></div>`
-        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted${wantDps && /DPS/.test(c.extra) ? ' hl' : ''}">${esc(c.extra)}</div>` : ''}</div>` : '')
+        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted${wantDps && /DPS/.test(c.extra) ? ' hl' : ''}">${nz(c.extra)}</div>` : ''}</div>` : '')
         + (mods.length ? `<div class="tb">${mods.join('')}</div>` : '')
         + (c.desc ? `<div class="tb muted small">${esc(c.desc)}</div>` : '')
         + (c.unidentified || c.corrupted ? `<div class="tb">${c.unidentified ? '<div class="unid">Unidentified</div>' : ''}${c.corrupted ? '<div class="corr">Corrupted</div>' : ''}</div>` : '')
@@ -232,7 +238,11 @@ const PC = {
       row.onmouseenter = () => {
         const l = listings[+row.dataset.i]; if (!l) return;
         const mc = mine();
-        tip.innerHTML = (mc ? card(mc) : '') + card(listed(l)) + (this.looked?.length ? '<div class="tk"><i></i> marked = what you searched for</div>' : ''); tip.classList.remove('hidden');
+        const lc = listed(l), mm = mc ? valMap(mc) : null, lm = valMap(lc);
+        // how the listing's mods compare with yours (only the mods both have)
+        let up = 0, dn = 0; if (mm) for (const [t, v] of lm) { const o = mm.get(t); if (o == null || o === v) continue; v > o ? up++ : dn++; }
+        if (up || dn) lc.foot = `<div class="cmpn">${up ? `<span class="n up">${up} better</span>` : ''}${up && dn ? ' · ' : ''}${dn ? `<span class="n dn">${dn} worse</span>` : ''} than yours</div>` + lc.foot;
+        tip.innerHTML = (mc ? card(mc, lm) : '') + card(lc, mm) + (this.looked?.length ? '<div class="tk"><i></i> marked = what you searched for</div>' : '') + (up || dn ? '<div class="tk"><span class="n up">green</span> higher than the other item · <span class="n dn">red</span> lower</div>' : ''); tip.classList.remove('hidden');
         // below the row if there is room, else above it; always inside the window
         const r = row.getBoundingClientRect(), h = tip.offsetHeight, below = r.bottom + 4 + h <= innerHeight - 4;
         tip.style.top = Math.max(4, below ? r.bottom + 4 : r.top - 4 - h) + 'px';
@@ -309,6 +319,27 @@ const PC = {
     box.classList.remove('hidden');
   },
 
+  // the last 7 days as a small chart. poe.ninja gives each day as the % change from the first day, so the prices are worked out from today's
+  trend(hit, v) {
+    const box = $('#trend'), sp = hit.sparkline || hit.sparkLine || {}, d = Array.isArray(sp.data) ? sp.data : [];
+    box.classList.add('hidden'); box.innerHTML = '';
+    const pts = []; d.forEach((p, i) => { if (p != null && isFinite(p)) pts.push({ i, p }); });
+    const last = pts.length ? pts[pts.length - 1].p : null;
+    if (pts.length < 2 || !(v > 0) || 1 + last / 100 <= 0) return;
+    const base = v / (1 + last / 100), n = d.length, W = 400, H = 64, px = 6, py = 6, vals = pts.map((q) => base * (1 + q.p / 100));
+    const mn = Math.min(...vals), mx = Math.max(...vals), k = mx - mn || 1, up = last >= pts[0].p, col = up ? '#6cbf6a' : '#d2553f';
+    const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (x) => py + (1 - (x - mn) / k) * (H - py * 2);
+    const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), by = Y(vals[0]).toFixed(1);
+    const area = 'M' + X(pts[0].i).toFixed(1) + ',' + (H - py) + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + (H - py) + ' Z';
+    const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const tip = pts.map((q, j) => day(q) + '   ' + (Math.round(vals[j] * 100) / 100) + ' ' + (this.cur?.primary || '')).join('\n');
+    const pct = Math.round(vals[vals.length - 1] / vals[0] * 100 - 100), dots = pts.map((q, j) => `<circle cx="${X(q.i).toFixed(1)}" cy="${Y(vals[j]).toFixed(1)}" r="${j === pts.length - 1 ? 3 : 1.8}" fill="${col}"><title>${esc(day(q) + '   ' + this.fmtValue(vals[j]).replace(/<[^>]*>/g, ''))}</title></circle>`).join('');
+    box.innerHTML = `<div class="trh"><span>Last 7 days</span><b class="${pct > 0 ? 'up' : pct < 0 ? 'dn' : ''}">${pct > 0 ? '+' : ''}${pct}%</b></div>`
+      + `<svg width="100%" viewBox="0 0 ${W} ${H}" class="trsvg"><title>${esc(tip)}</title><line x1="${px}" x2="${W - px}" y1="${by}" y2="${by}" class="rb"/><path d="${area}" fill="${col}" opacity=".16"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>${dots}</svg>`
+      + `<div class="trf"><span>${day(pts[0])}</span><span>Low <b>${this.fmtValue(mn)}</b> · High <b>${this.fmtValue(mx)}</b></span><span>Today</span></div>`;
+    box.classList.remove('hidden');
+  },
+
   // ── poe.ninja value for currency-like items and uniques ─────────────────────
   async ninjaPrice(it) {
     const league = this.S.league || ''; if (!league) return;
@@ -330,6 +361,7 @@ const PC = {
       $('#ninja').innerHTML = `poe.ninja: <b>${this.fmtValue(v)}</b>${it.stack > 1 ? ` each · <b>${this.fmtValue(v * it.stack)}</b> for your ${it.stack}` : ''}`;
       // poe.ninja is the better number for currency-like items (real exchange trades); show it as the headline
       if (!stash || $('#worth').classList.contains('hidden')) { $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
+      this.trend(hit, v);
       const img = hit.icon || names.get(hit.id)?.image; if (img && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(img))}" alt="">`;
       return;
     }

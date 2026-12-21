@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.16.36
+
+### Market
+- **Sort the price list by its column titles.** Press **Item** (A to Z, then Z to A), **Price** (high to low, then low to high) or **Change** (biggest gain first, then biggest fall); an arrow shows which is on. The list box above it has the same choices, plus the new name and low-to-high orders.
+- **The Market opens on every currency-exchange list together.** The category box now starts with **All of these** (it was hidden above the list and not the default); pick one list from it to narrow down. If you already picked one, that choice stays. The gainers and losers carousels at the top (early, mid and late season) follow the same choice: they show the movers of the list you are looking at, not only Currency, and the search box narrows them too (type “essence” and the carousels show the essence movers). A filter bar under the search: **All types ▾** opens a short list of tick boxes (Currency, Fragments, Omens, …; shown when the category is All of these), **Price min – max** keeps items in a range in the currency shown at the top, and **✕ Clear** resets both. Also fixed: a search of several words was split at every letter s instead of at spaces.
+- **Runes, soul cores, idols and abyssal eyes say what they do.** The hover card used to say only that the item goes into a socket. It now lists the effect for each kind of item it fits (for example Soul Core of Opiloti: Helmet, 25% increased Pin Duration; Martial Weapon, 40% increased Magnitude of Bleeding you inflict), with the bonded effect of runes. From the game data (RePoE augments); 318 items, and the app refreshes it the same way as the other descriptions.
+- **The three main rates at the top of the Market:** 1 Divine in Exalted, 1 Chaos in Exalted, and 1 Divine in Chaos, from the same poe.ninja data.
+- **A tighter Market top.** Search, sort, types and price sit on one line (they wrap only on a narrow window); the update time and the season day share one line (press the season to read what usually happens); and the price check folds to a single line (press it to open the two ways to check an item).
+
+### Price check
+- **Numbers and percentages are coloured** in the two item cards you get when you hover a listing (white on the mods, gold in the stats and on the marked lines), so values are easy to compare. A range such as 15 to 23 and a sign such as +16% count as one number.
+- **The cards compare the rolls.** A mod that both items have shows its number in green on the item with the higher roll and in red on the one with the lower roll (equal rolls stay white). The listing also says how many mods are better and how many worse than yours, and a short key sits under the cards.
+- **A 7-day price chart** under the poe.ninja value for currency, fragments and uniques that poe.ninja prices: the line, the starting level dashed, the change over the week, the low and the high. Hover a point for that day’s price.
+
+### Atlas
+- **Mark the passives you have taken.** Each Atlas passive (the ones that are not a pick-one choice) has a **Mark as taken** button; press it and the passive lights up with a ✓ Taken tag. Passives that sit in a list (such as Breaches and Hives) are now drawn like the pick-one ones, each a node on the branch with its own box; press anywhere on it (or its button) to light it as taken. It is only a mark you set, the game is not read. Pick-one passives already show “Your pick”.
+- **A second page on Breach: Genesis Tree order.** Two buttons at the top of the Breach page switch between the Atlas passives and the order to take the nodes of each womb (Rings, Belts, Currency, Amulets), as far as the guides say. Only what a guide actually says is there: the Rings and Belts are minion examples from aoeah, Currency and Amulets are priorities, each step tagged with where it came from. ConquestCapped, MetaRoad, Game8 and Mobalytics could not be read, so no full node-by-node order exists yet.
+- **Which passive needs which.** On the Breach page, Breeding Program shows “Needs Moment of Risk first”, Tear Open the Rift “Needs Reality Wound first” and Study the Chains “Needs Frantic Invasion first” (from the game’s Atlas tree). Press the name to jump to that passive; once you have marked it as taken the line turns green with a ✓.
+- **Cards that are not passives look different.** What always drops (Always in Breach, What Remnants give, Omens in the Favours, Vessel of Kulemak) and the boss loot cards (Xesht, the Delirium boss, Olroth, the Simulacrum) used to look like tree nodes. They now sit under a **Loot** heading (“What this content drops, whatever you pick above”) at the bottom of the page, with a dashed edge and a small diamond instead of the round node.
+
+### Guides
+- **A new Tips page: Breach and the Genesis Tree**, in four parts you flip between: **Get started** (six numbered steps from Ailith’s Breachstone to Xesht, with your screenshots of her reward window and the Atlas prompt, and a fold-out for making more Breachstones), **The tree** (the four branches as tiles, what the faded nodes mean, and where the points come from as badges), **Hiveblood**, and **Each womb**. The first Breachstone is Ailith’s quest reward (the Atlas hand stays grey until you take it), and the reveal uses a Breachstone up. Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8, so some numbers are not confirmed.
+
+### Regex builder
+- **Flask stats no longer wipe out the rest of the search.** The two flask stats (charges per second, amount recovered) were joined to your other picks as “and”, so picked together with skill levels, movement speed or quality the text asked for one item with all of them and highlighted nothing. Now, with other options picked, the flask stats are highlighted like the rest (any of them), with a note under the text. Pick only the flask stats and they still need all of them on one flask.
+
+### Tools
+- **Each tool card has a drawn icon** (a magnifier for the regex builder, a stopwatch for the timer, an anvil for Craft of Exile, a coin for poe.ninja prices, a bar chart for builds, a book, a database, a globe, a shield, a filter, a skill tree and an exchange arrow for the trade site) instead of two letters.
+
+### Compact mode
+- **The map statistics fold away after 10 seconds.** In a map the Stats line (total maps, average time, average deaths) shows when you enter, then gets out of the way; it comes back in the hideout as the Today line. The small window now shrinks to the map card when the line folds away (it used to stay at least 80 pixels tall, which left an empty band under the card).
+- **Less space between the top bar and the card.** The gap above the next-step card is 2 pixels now (it was about 5).
+
 ## 0.16.35
 
 ### Money

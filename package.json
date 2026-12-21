@@ -1,7 +1,7 @@
 {
   "name": "poe2-trailguide",
   "productName": "PoE2 Trailguide",
-  "version": "0.16.35",
+  "version": "0.16.36",
   "description": "A PoE2 overlay that guides you through the campaign, with a route map, tips, regex builder and price lookup.",
   "main": "main.js",
   "author": "P4wnyhof",

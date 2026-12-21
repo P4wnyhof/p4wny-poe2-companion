@@ -1583,6 +1583,8 @@ const Tips = {
     }
     $$('#tipCards > details').forEach((d) => (d.open = true)); // on the Guides tab, their tabs show and hide them
     $$('#tipTabs button').forEach((b) => (b.onclick = () => this.section(b.dataset.tip)));
+    $$('#breachGuide .bgtabs button').forEach((b) => (b.onclick = () => this.breach(b.dataset.bg)));
+    this.breach(store.get('bgTab', 'start'));
     this.section(store.get('tipTab', 'basics'));
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
@@ -1596,6 +1598,12 @@ const Tips = {
     $('#showTips').checked = this.enabled();
     $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
     Campaign.render();
+  },
+  // the Breach page has four parts, one at a time
+  breach(id) {
+    $$('#breachGuide .bgtabs button').forEach((b) => b.classList.toggle('on', b.dataset.bg === id));
+    $$('#breachGuide .bgpane').forEach((p) => { p.hidden = p.dataset.bgp !== id; });
+    store.set('bgTab', id);
   },
   // the three tips on the Guides tab: one at a time, and the one you were on is remembered
   section(id) {
@@ -2114,6 +2122,10 @@ const Regex = {
         if (o) (Array.isArray(o.and) || g.join === 'and' ? ands : g.types ? types : parts).push(o); // a group with join "and": everything picked in it is needed together
       });
       const mods = parts.map((o) => o.re);
+      // the game ANDs quoted terms, so "needs all" stats on top of other picks would ask for one item that has both (a flask with +skills: nothing
+      // matches). So with other picks too, those stats are highlighted like the rest (any of), and the note under the text says so. Alone they need all.
+      this.mixed = false;
+      if (ands.length && (mods.length || types.length || sv.custom)) { this.mixed = true; mods.push(...ands.flatMap((o) => (Array.isArray(o.and) ? o.and : [o.re]))); ands.length = 0; }
       if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
       const pickedWeapons = types.filter((o) => o.weapon);
       let hide = [];
@@ -2138,6 +2150,7 @@ const Regex = {
     const s = this.build();
     $('#rxString').textContent = s || 'Pick options below…';
     const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
+    const mn = $('#rxMixed'); if (mn) { mn.classList.toggle('hidden', !(this.mode === 'vendor' && this.mixed && s)); }
     this.syncButton();
   },
   // compact mode: a copy button in the header, only while something is picked
@@ -2162,20 +2175,28 @@ const Prices = {
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
-    const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
+    const pk = () => { $('#pcSum').textContent = (S.hotkeys?.priceCheck || 'its hotkey (not set)').replace(/Control/g, 'Ctrl'); $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
     pk(); this.pk = pk; ItemTip.init();
     $('#pcClip').onclick = async () => {
       const r = await window.api.priceClip();
       if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
     };
-    $('#ptype').innerHTML = `<option value="ALL">All currency exchange</option><optgroup label="Currency exchange">${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
+    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All of these</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
-    $('#ptype').value = store.get('ptype', 'ex:Currency');
+    $('#ptype').value = store.get('ptype', 'ALL');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
-    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.draw(); }, 300); };
+    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.drawMovers(); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
+    // the column titles sort too: press one for its first order, again for the other way
+    $('#ptable thead').onclick = (e) => { const th = e.target.closest('th[data-s]'); if (!th) return; const cur = $('#psort').value, k = th.dataset.s, next = { name: cur === 'name' ? 'nameDesc' : 'name', price: cur === 'price' ? 'priceAsc' : 'price', change: cur === 'gain' ? 'loss' : 'gain' }[k]; $('#psort').value = next; store.set('psort', next); this.draw(); };
+    $('#pmin').value = store.get('pmin', ''); $('#pmax').value = store.get('pmax', '');
+    for (const id of ['pmin', 'pmax']) $('#' + id).oninput = () => { store.set(id, $('#' + id).value); clearTimeout(this.pT); this.pT = setTimeout(() => { this.drawMovers(); this.draw(); }, 300); this.drawTypes(); };
+    $('#ptypeBtn').onclick = (e) => { e.stopPropagation(); $('#ptypeMenu').classList.toggle('hidden'); };
+    document.addEventListener('click', (e) => { if (!e.target.closest('.pftype')) $('#ptypeMenu').classList.add('hidden'); });
+    $('#ptypeMenu').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t, s = this.typeSel(); store.set('ptypes', !t ? [] : s.includes(t) ? s.filter((x) => x !== t) : [...s, t]); this.drawTypes(); this.drawMovers(); this.draw(); };
+    $('#pclear').onclick = () => { store.set('ptypes', []); for (const id of ['pmin', 'pmax']) { $('#' + id).value = ''; store.set(id, ''); } this.drawTypes(); this.drawMovers(); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
     $('#punit').onchange = () => { this.unitId = $('#punit').value; store.set('punitId', this.unitId); this.drawMovers(); this.draw(); }; // prices, changes and charts all follow this one currency
@@ -2260,7 +2281,7 @@ const Prices = {
       // base currencies (for cross-rate checks) — cached, so cheap
       try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); this.curRows = c.rows; this.drawMovers(); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
-      this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
+      this.stat = `${this.rows.length} entries · updated ${at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'now'}`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
     if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
     this.draw();
@@ -2310,7 +2331,7 @@ const Prices = {
       const have = this.rows.filter((r) => r.cat === pretty(t));
       try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
       mine.done++;
-      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') this.draw();
+      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') { this.drawMovers(); this.draw(); }
     }
   },
   // search, then the order chosen: price, or by the 7-day change (items with no change come last)
@@ -2319,13 +2340,35 @@ const Prices = {
     const seen = new Set(this.rows.map((r) => r.id + '|' + r.name)), more = A.rows.filter((r) => !seen.has(r.id + '|' + r.name));
     return [...this.rows, ...more];
   },
-  filtered() {
-    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price';
+  // what the filters leave: the category (or all of them) and the words typed in the search box. The price list and the gainers and losers at the top both start from this.
+  searched() {
+    const q = $('#psearch').value.trim().toLowerCase();
     // every word has to appear; an item whose name has the words comes before one that only matches its category
-    const ws = q.split(/s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
+    const ws = q.split(/\s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
     let rows = this.rows;
     if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
+    const ts = this.typeSel(); if (ts.length) rows = rows.filter((x) => ts.includes(x.cat)); // the type buttons (only when every list is shown)
+    const lo = this.priceBound('pmin'), hi = this.priceBound('pmax'); // in the currency shown at the top
+    if (lo != null || hi != null) rows = rows.filter((x) => { const p = this.val(x.v); return (lo == null || p >= lo) && (hi == null || p <= hi); });
+    return rows;
+  },
+  priceBound(id) { if (this.view !== 'list') return null; const v = parseFloat($('#' + id)?.value); return Number.isFinite(v) && v >= 0 ? v : null; },
+  // the kinds picked with the type buttons (none picked = every kind); they only count while "All of these" is the category
+  typeSel() { return $('#ptype')?.value === 'ALL' ? store.get('ptypes', []).filter((t) => EXCHANGE_TYPES.some((x) => pretty(x) === t)) : []; },
+  // the filter bar under the search: which kinds (a menu of tick boxes), the price range, and a button that clears them
+  drawTypes() {
+    const bar = $('#pfilters'); if (!bar) return;
+    const list = this.view === 'list', all = $('#ptype').value === 'ALL', sel = this.typeSel(), lo = this.priceBound('pmin'), hi = this.priceBound('pmax');
+    bar.classList.toggle('hidden', !list); $('.pftype', bar).classList.toggle('hidden', !all); $('#pplu').textContent = (this.uname || '').replace(/ Orb$/, '');
+    $('#ptypeBtn').textContent = (!sel.length ? 'All types' : sel.length <= 2 ? sel.join(', ') : sel.length + ' types') + ' ▾'; $('#ptypeBtn').classList.toggle('on', sel.length > 0);
+    $('#ptypeMenu').innerHTML = '<button type="button" data-t="" class="all">' + (sel.length ? 'Show every type' : '✓ Every type') + '</button>' + EXCHANGE_TYPES.map((t) => `<button type="button" data-t="${esc(pretty(t))}" class="${sel.includes(pretty(t)) ? 'on' : ''}"><i>${sel.includes(pretty(t)) ? '✓' : ''}</i>${esc(pretty(t))}</button>`).join('');
+    $('#pclear').classList.toggle('hidden', !(sel.length || lo != null || hi != null));
+  },
+  filtered() {
+    const by = $('#psort')?.value || 'price', rows = this.searched();
     if (by === 'price') return rows;
+    if (by === 'priceAsc') return rows.slice().sort((a, b) => a.v - b.v);
+    if (by === 'name' || by === 'nameDesc') return rows.slice().sort((a, b) => a.name.localeCompare(b.name) * (by === 'name' ? 1 : -1));
     const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
@@ -2338,14 +2381,17 @@ const Prices = {
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
     const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
     $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
-    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
-    if (away) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
+    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#prates')) $('#prates').classList.toggle('hidden', away || !$('#prates').firstChild); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
+    if (away) { $('#pfilters').classList.add('hidden'); $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
     $('#pstatus').classList.remove('hidden');
+    this.drawTypes();
     this.drawCompare();
 
     if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
     if (this.view === 'heat') return this.drawHeat();
     if (this.view === 'flip') return this.drawFlip();
+    const by = $('#psort')?.value || 'price', sk = { name: 'name', nameDesc: 'name', price: 'price', priceAsc: 'price', gain: 'change', loss: 'change', move: 'change' }[by];
+    $$('#ptable thead th[data-s]').forEach((th) => { const on = th.dataset.s === sk; th.classList.toggle('sorted', on); th.dataset.dir = on ? { name: '▲', nameDesc: '▼', price: '▼', priceAsc: '▲', gain: '▼', loss: '▲', move: '▼' }[by] : ''; });
     const rows = this.filtered().slice(0, 250), q = $('#psearch').value.trim(), A = this.all, left = q && A.league === $('#league').value && A.done < A.total;
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
@@ -2663,11 +2709,22 @@ const Prices = {
     const k = this.rates && this.rates.divine; return k ? v * k : v;
   },
   pct(x) { const a = Math.abs(Math.round(x)); return (x > 0 ? '+' : x < 0 ? '−' : '') + (a >= 1000 ? (a / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : a) + '%'; },
+  // the three rates everything else is measured in: Exalted and Chaos against Divine, and Exalted against Chaos
+  drawRates() {
+    const box = $('#prates'); if (!box) return;
+    const d = this.primaryId, ex = this.rateOf('exalted'), ch = this.rateOf('chaos');
+    if (!d || !ex || !ch) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    const ico = (id) => { const u = this.icons.get(id); return u ? iconHtml(u, this.nm[id] || id, 'ui') : ''; }, name = (id) => (this.nm[id] || id).replace(/ Orb$/, '');
+    const one = (from, n, to) => `<span class="prt" title="${esc('1 ' + name(from) + ' buys ' + this.fmt(n) + ' ' + name(to))}"><b>1</b>${ico(from)}<i>=</i><b>${this.fmt(n)}</b>${ico(to)}<small>${esc(name(to))}</small></span>`;
+    box.innerHTML = '<span class="ptl">Rates</span>' + one(d, ex, 'exalted') + one('chaos', ex / ch, 'exalted') + one(d, ch, 'chaos');
+    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
+  },
   drawMovers() {
+    this.drawRates();
     const box = $('#pmovers'); if (!box) return;
     clearInterval(this.mvT);
-    const cur = (this.curRows || []).filter((r) => r.ty === 'Currency' && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
-    if (cur.length < 6) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    const cur = this.searched().filter((r) => r.ty && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
+    if (!cur.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
     box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
       const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
@@ -2690,7 +2747,7 @@ const Prices = {
       if (on && m && !m.matches(':hover')) m.dataset.s = m.dataset.s === '0' ? '1' : '0';
     }, 2500);
   },
-  paintStatus() { $('#pstatus').textContent = (this.stat || '') + (this.seasonTxt ? ' · ' + this.seasonTxt : ''); },
+  paintStatus() { $('#pstatus').textContent = this.stat || ''; $('#pstatus').title = 'Data: poe.ninja, ' + $('#league').value; },
   // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
   async loadSeason(league) {
     this.seasonTxt = ''; this.seasonHtml = ''; $('#pseason').innerHTML = '';
@@ -2715,7 +2772,7 @@ const Prices = {
       : d <= 28 ? ['Weeks 2 to 4', 'Exalted keeps sliding against Divine as more of them enter the game; most of the fall is over by about week 4. Divines and rare items settle. Selling extra Exalted early beats waiting.']
         : d <= 70 ? ['Mid season', 'Prices move slowly now. Divine is what to store value in. Items that few people have (Mirror level) tend to creep up as currency piles up.']
           : ['Late season', 'Prices are steady and trades are fewer. Expect gentle drifts, and a rush of selling near the end as players quit.'];
-    return '<details><summary><b>Season day ' + d + '</b> <small>(since ' + esc(when) + ') · ' + stage[0] + ': what usually happens</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
+    return '<details><summary><b>Season day ' + d + '</b> <small>' + stage[0] + ' ▾</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
   },
   // the history of one item (every day of the league), cached
   async hist(r) {
@@ -3002,7 +3059,7 @@ const ItemTip = {
     t = this.row || t; // the row as it is now, if the list was drawn again
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
-      + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
+      + (info && info.x ? this.fx(info.x) + (info.d ? `<p class="itu">${esc(info.d)}</p>` : '') : info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
       + this.note(t) + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
@@ -3011,6 +3068,8 @@ const ItemTip = {
     this.strip(t);
     this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
   },
+  // what a rune, soul core or idol does, for each kind of item it goes into
+  fx(x) { return `<div class="itfx">${x.map(([slot, lines, bonded]) => `<div><b>${esc(slot)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${(bonded || []).length ? `<small>Bonded: ${bonded.map(esc).join('; ')}</small>` : ''}</div>`).join('')}</div>`; },
   note(t) { // what the Atlas page says about this drop (where it comes from, or a warning)
     const a = t.dataset && t.dataset.src, u = t.dataset && t.dataset.unv;
     return a || u ? `<div class="ittier">${a ? `<span class="itwhy">${esc(a)}</span>` : ''}${u ? `<span class="itwhy unv">\u26A0 ${esc(u)}</span>` : ''}</div>` : '';
@@ -3046,6 +3105,10 @@ const Atlas = {
   init() {
     ItemTip.init(); ItemTip.watch($('#tab-atlas'));
     $('#atBody').addEventListener('click', (e) => {
+      const go = e.target.closest('a[data-goto]');
+      if (go) { e.preventDefault(); const t = go.dataset.goto && $('#atBody .atopt[data-take="' + CSS.escape(go.dataset.goto) + '"]'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } return; }
+      const tkb = e.target.closest('.attake[data-take]') || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
+      if (tkb) { const k = tkb.dataset.take; if (this.taken[k]) delete this.taken[k]; else this.taken[k] = true; store.set('atlasTaken', this.taken); this.draw(); return; }
       const c = e.target.closest('.atchg[data-chg]');
       if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
       const it = e.target.closest('.atd'); // a drop inside an option opens its price history; it does not pick the option
@@ -3081,6 +3144,9 @@ const Atlas = {
       + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
   },
   sel: store.get('atlasSel', {}),
+  taken: store.get('atlasTaken', {}), // the passives you have taken on your Atlas tree (key: map|passive, or map|passive|option)
+  needTag(m, name) { const k = this.needKey(m, name), met = !!(k && this.taken[k]); return `<div class="atneed${met ? ' met' : ''}"><span>${met ? '\u2713' : '\u2192'}</span> Needs <a href="#" data-goto="${esc(k)}" title="${met ? 'You have marked it as taken.' : 'Take it first. Press to jump to it.'} (From the game\u2019s Atlas tree.)">${esc(name)}</a>${met ? ' <em>taken</em>' : ' first'}</div>`; },
+  takeBtn(k, small) { const on = !!this.taken[k]; return `<button type="button" class="attake${small ? ' sm' : ''}${on ? ' on' : ''}" data-take="${esc(k)}" title="${on ? 'You have taken this passive. Press to unmark it.' : 'Press if you have taken this passive on your Atlas tree. It is only a mark here: the game is not read.'}">${on ? '✓ Taken' : 'Mark as taken'}</button>`; },
   // what one of each drop of a list is worth now (in the chosen currency), its best single drop and its change this week
   stat(o) {
     const have = (o.drops || []).map((d) => ({ d, r: this.row(d.name) })).filter((x) => x.r && x.r.v > 0); if (!have.length) return null;
@@ -3100,12 +3166,26 @@ const Atlas = {
   order(opts) { const r = (o) => (o.rec && o.rec.rank > 0 ? o.rec.rank : 1e9); return opts.map((_, i) => i).sort((a, b) => r(opts[a]) - r(opts[b]) || a - b); },
   recTag(o) { return o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''; },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
+  isRef(n) { return /^(always|boss rewards)/i.test(n.kind || ''); }, // not a passive: what always drops, or a boss's loot
+  // the key of a passive named in another passive's "needs" (it is an option inside a list on the same page)
+  needKey(m, name) { const h = (m.nodes || []).find((x) => (x.options || []).some((o) => o.name === name)); return h ? m.id + '|' + h.name + '|' + name : ''; },
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
-    const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
-    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
+    const tk = m.id + '|' + n.name, atl = /atlas passive/i.test(n.kind || ''), plain = atl && !pick && !(n.list || (n.options || []).length), took = plain && !!this.taken[tk];
+    const ref = this.isRef(n);
+    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.needs ? this.needTag(m, n.needs) : ''}${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}${ref ? ' atref' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     // a list of passives that stack; one that names items poe.ninja prices shows them under it
-    if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
+    // passives that stack: each is a node on the branch like the choices, lit when you have taken it (press anywhere on it)
+    if (atl && !pick && (n.options || []).length && (n.list || !(n.options || []).some((o) => (o.drops || []).length))) {
+      return `<section class="atnode">${head}<div class="atbranch">` + this.order(n.options).map((i) => n.options[i]).map((o) => {
+        const k = tk + '|' + o.name, on = !!this.taken[k];
+        return `<div class="atopt atli${on ? ' on' : ''}" data-take="${esc(k)}"><div class="aoh"><i class="nd${on ? ' on' : ''}"></i><b>${esc(o.name)}</b></div>`
+          + `<div class="aos"><span>${esc(o.note || '')}</span><span class="attags">${this.recTag(o)}${this.takeBtn(k, true)}</span></div>`
+          + ((o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, k + '|' + j)).join('')}</div>` : '') + '</div>';
+      }).join('') + '</div></section>';
+    }
+    if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li${this.taken[tk + '|' + o.name] ? ' class="taken"' : ''}><b>${esc(o.name)}</b> ${esc(o.note || '')}${atl ? this.takeBtn(tk + '|' + o.name, true) : ''}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
     // once you have picked, the other options fold away ("Change pick" opens them again)
@@ -3121,6 +3201,12 @@ const Atlas = {
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },
+  // Breach only: the order to take the Genesis Tree nodes of each womb, as the guides say
+  genesis(m) {
+    const g = m.genesis, tags = (s) => (s.from ? `<em class="atrec" title="${esc(s.src || '')}">${esc(s.from)}</em>` : '');
+    return `<p class="atintro">${esc(g.intro)}</p>` + g.wombs.map((w) => `<section class="atnode"><div class="atnh"><span class="nd big"></span><h3>${esc(w.name)}</h3><small>${esc(w.gift)} \u00B7 up to ${w.points} points</small></div>${w.note ? `<p class="atdo">${esc(w.note)}</p>` : ''}<div class="atbranch">` + w.steps.map((st, i) => `<div class="atopt"><div class="aoh"><i class="nd">${i + 1}</i><b>${esc(st.name)}</b></div><div class="aos"><span>${esc(st.note || '')}</span><span class="attags">${tags(st)}</span></div></div>`).join('') + '</div></section>').join('');
+  },
+  sub: store.get('atlasSub', 'passives'),
   draw() {
     const D = this.data; if (!D) return;
     const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
@@ -3135,9 +3221,12 @@ const Atlas = {
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
-      + `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
-      + (m.nodes || []).map((n) => this.node(m, n)).join('')
+      + (m.genesis ? `<div class="seg atsub"><button type="button" data-sub="passives"${this.sub !== 'genesis' ? ' class="on"' : ''}>Atlas passives</button><button type="button" data-sub="genesis"${this.sub === 'genesis' ? ' class="on"' : ''}>Genesis Tree order</button></div>` : '')
+      + (m.genesis && this.sub === 'genesis' ? this.genesis(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
+      + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
+      + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
+    $$('#atBody .atsub button').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
   },
@@ -3793,7 +3882,8 @@ const MapRun = {
   drawStats() {
     const el = $('#mapStats'); if (!el) return;
     const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(Xp.area?.id || ''))));
-    const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap ? !!A : S.n > 0); // nothing to say: no line
+    const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, fresh = inMap && this.run.since && Date.now() - this.run.since < 10000, show = endgame && (inMap ? !!A && !!fresh : S.n > 0); // nothing to say: no line. In a map the numbers are there for the first 10 seconds, then they fold away
+    this.statsOpen = !!(show && inMap);
     el.classList.toggle('hidden', !show);
     document.body.classList.toggle('mapjoin', show && !this.isFolded()); // the card or the last-map line above and this one are drawn as one box (not once the card has folded away)
     if (!show) return;
@@ -3978,7 +4068,7 @@ const MapRun = {
   save() { store.set('mapRun', this.run); },
   ms() { const r = this.run; return r ? r.spent + (r.since ? Date.now() - r.since : 0) : 0; },
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
-  tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
+  tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && Date.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
 // one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
 if (!store.get('mapLvFix', false)) {

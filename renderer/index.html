@@ -108,6 +108,7 @@
         <button data-tip="basics" role="tab">Fundamentals</button>
         <button data-tip="wayfinding" role="tab">Finding your way around</button>
         <button data-tip="setupTips" role="tab">Game Settings Recommendations</button>
+        <button data-tip="breachGuide" role="tab">Breach and the Genesis Tree</button>
       </div>
       <div id="tipCards">
       <details class="checkcard foldcard" id="basics">
@@ -125,6 +126,69 @@
         <summary><span class="hd"><b>Finding your way around</b><small>Landmarks that lead to the exit, area by area</small></span></summary>
         <div id="wayBody"></div>
       </details>
+      <details class="checkcard foldcard" id="breachGuide">
+        <summary><span class="hd"><b>Breach and the Genesis Tree</b><small>From your first Breachstone to a full tree</small></span></summary>
+        <div class="seg bgtabs" role="tablist">
+          <button data-bg="start">1 · Get started</button><button data-bg="tree">2 · The tree</button><button data-bg="blood">3 · Hiveblood</button><button data-bg="wombs">4 · Each womb</button>
+        </div>
+
+        <div class="bgpane" data-bgp="start">
+          <p class="bglead">Your first Stronghold, in order. Everything after step 1 is done from the Atlas.</p>
+          <ol class="bgflow">
+          <li class="bgs"><span class="bgn1">1</span><div class="bgb"><b>Take the Breachstone from Ailith</b><p>At the Monastery of the Keepers. It is a quest reward: pick it in her window.</p><figure class="bgfig"><img src="p4data://wiki/breach-ailith-reward.webp" alt="Ailith’s reward window: take the Breachstone"><figcaption>Ailith’s reward window: take the Breachstone</figcaption></figure><div class="bgcall warn"><span aria-hidden="true">⚠️</span><div><b>Stuck?</b> Until you have taken it, the grey hand on the Atlas stays grey and does nothing.</div></div></div></li>
+          <li class="bgs"><span class="bgn1">2</span><div class="bgb"><b>Press the grey hand on the Atlas</b><p><b>Reveal Breach Stronghold</b>. With the stone in your bags it says <i>Consumes Breachstone</i>. It marks a Stronghold in the fog of war.</p><figure class="bgfig"><img src="p4data://wiki/breach-reveal-hand.webp" alt="The prompt on the Atlas"><figcaption>The prompt on the Atlas</figcaption></figure><div class="bgcall "><span aria-hidden="true">💡</span><div>You do <b>not</b> need the Atlas passive Tear Open the Rift for this.</div></div></div></li>
+          <li class="bgs"><span class="bgn1">3</span><div class="bgb"><b>Run the maps inward</b><p>From the edge of the cluster to the middle. You earn Breach Atlas passive points on the way.</p></div></li>
+          <li class="bgs"><span class="bgn1">4</span><div class="bgb"><b>Hive Fortress</b><p>A map near the middle (Tier 6 or higher Waystone). Fight to the centre, defend Ailith through the waves, then <b>run to the exit</b>. Dying in that escape fails it.</p></div></li>
+          <li class="bgs"><span class="bgn1">5</span><div class="bgb"><b>Hive Colony: Nest of the Lords</b><p>At the very centre. Kill It That Was Tul and It That Was Esh (one shared health bar from 40%). Take the <b>Breachlord Sac</b>.</p></div></li>
+          <li class="bgs"><span class="bgn1">6</span><div class="bgb"><b>Xesht</b><p>Back at the Monastery: the hidden door in the wall left of the Genesis Tree leads to the Dreamer. Put the Sac in the receptacle, clear the Twisted Domain, kill Xesht.</p></div></li>
+          </ol>
+          <details class="bgmore"><summary>Need more Breachstones? (the next Strongholds)</summary>
+            <ol class="bgflow small">
+          <li class="bgs"><span class="bgn1">a</span><div class="bgb"><b>Collect 300 Breach Splinters</b><p>They drop at the end of Breach encounters. Yours may sit in the Fragment tab.</p></div></li>
+          <li class="bgs"><span class="bgn1">b</span><div class="bgb"><b>Combine them in your inventory</b><p>Take them out of the stash tab first; a stash tab does not combine them. (One source: split one off and drop it back if nothing happens. Not confirmed.)</p></div></li>
+          <li class="bgs"><span class="bgn1">c</span><div class="bgb"><b>Birth the Revelatory Wombgift</b><p>Put it in the middle womb of the Genesis Tree. It costs Hiveblood (about 3,400 at item level 80) and gives a Breachstone. You can also buy them.</p></div></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="bgpane" data-bgp="tree" hidden>
+<figure class="bgfig"><img src="p4data://wiki/breach-genesis-tree.webp" alt="The Genesis Tree in the Monastery of the Keepers (a finished Breachstone on the ground)"><figcaption>The Genesis Tree in the Monastery of the Keepers (a finished Breachstone on the ground)</figcaption></figure>
+          <h4 class="bgh">Four branches</h4>
+          <div class="bgtiles">
+<div class="bgtile"><span class="bgti" aria-hidden="true">💰</span><b>Currency</b><small>Lavish Wombgift</small><span class="bgpt">15 points</span></div><div class="bgtile"><span class="bgti" aria-hidden="true">📿</span><b>Amulets</b><small>Ornate Wombgift</small><span class="bgpt">15 points</span></div><div class="bgtile"><span class="bgti" aria-hidden="true">💍</span><b>Rings</b><small>Signet Wombgift</small><span class="bgpt">10 points</span></div><div class="bgtile"><span class="bgti" aria-hidden="true">🎗️</span><b>Belts</b><small>Banded Wombgift</small><span class="bgpt">10 points</span></div>
+          </div>
+          <p class="bgn">The middle womb takes Revelatory Wombgifts and makes Breachstones. It has no nodes.</p>
+          <h4 class="bgh">The nodes</h4>
+          <div class="bgkey"><span class="k0"></span> Fully faded: still hidden<br><span class="k1"></span> Partly faded: shown, lights up as you birth<br><span class="k2"></span> Bright: click it to spend a point</div>
+          <ol class="bgflow small">
+          <li class="bgs"><span class="bgn1">1</span><div class="bgb"><b>Birth to light nodes</b><p>Each birth in a branch lights 3 to 5 nodes, so about 10 to 15 births open it. The gift’s level does not matter: use the cheapest.</p></div></li>
+          <li class="bgs"><span class="bgn1">2</span><div class="bgb"><b>Spend points to take them</b><p>Points are separate from births (below). Respec is free.</p></div></li>
+          </ol>
+          <h4 class="bgh">Where the points come from</h4>
+          <div class="bgpts">
+<div class="bgp"><span class="bgplus">+2</span><span>Enter a map with a Breach Hive</span></div><div class="bgp"><span class="bgplus">+1</span><span>Finish your first Hive</span></div><div class="bgp"><span class="bgplus">+1</span><span>Finish a Hive Fortress</span></div><div class="bgp"><span class="bgplus">+2</span><span>Kill Tul and Esh</span></div><div class="bgp"><span class="bgplus">+2</span><span>Kill Xesht</span></div><div class="bgp"><span class="bgplus">+2</span><span>Atlas: Diverse Control (every womb)</span></div><div class="bgp"><span class="bgplus">+5</span><span>Atlas: Growing Wealth (Currency)</span></div><div class="bgp"><span class="bgplus">+5</span><span>Atlas: Exquisite Design (Amulets)</span></div>
+          </div>
+          <div class="bgcall "><span aria-hidden="true">❓</span><div><b>Only 2 nodes?</b> Only your first finished Hive counts, so more ordinary Hive maps add nothing. The rest are in the Stronghold (tab 1).</div></div>
+        </div>
+
+        <div class="bgpane" data-bgp="blood" hidden>
+          <p class="bglead">Hiveblood is the fuel for births. It cannot be traded and is capped at 100,000. The cost rises with the gift’s item level.</p>
+          <ol class="bgflow">
+          <li class="bgs"><span class="bgn1">1</span><div class="bgb"><b>Run Breach Tablets</b><p>Each tablet adds Breaches to the map. Look for “increased Hiveblood found in Maps” (30% to 60% is good). Tier 15 and 16 Waystones with many modifiers help.</p></div></li>
+          <li class="bgs"><span class="bgn1">2</span><div class="bgb"><b>Kill the rares and the Breach bosses</b><p>That is where it drops. Killing the extra monsters gave about 15% more than closing the Breach at once.</p></div></li>
+          <li class="bgs"><span class="bgn1">3</span><div class="bgb"><b>Take the small passives</b><p>Hiveblood Quantity on the Atlas (5%), the small Wombgift and Hiveblood passives on the tree, and Rebirth on the Currency branch (10% chance a birth is free of Hiveblood).</p></div></li>
+          </ol>
+          <div class="bgcall "><span aria-hidden="true">⚡</span><div><b>Quicker births:</b> hold Ctrl and click the birth button for quick mode, then click Wombgifts in your inventory.</div></div>
+        </div>
+
+        <div class="bgpane" data-bgp="wombs" hidden>
+          <div class="bgtiles one">
+<div class="bgtile"><span class="bgti" aria-hidden="true">💰</span><b>Currency</b><small>Take Additional Item Chance first, then the Catalyst nodes for steady profit.</small><span class="bgpt"></span></div><div class="bgtile"><span class="bgti" aria-hidden="true">💍</span><b>Rings</b><small>Raise the Breach and Refined ring chances and the minimum modifier level, then aim at caster, minion or attack and crit rolls.</small><span class="bgpt"></span></div><div class="bgtile"><span class="bgti" aria-hidden="true">🎗️</span><b>Belts</b><small>High-tier bases and the nodes that force mods: Necrosis (minion), Sorcerer’s Scar (caster). Watch the minimum level.</small><span class="bgpt"></span></div><div class="bgtile"><span class="bgti" aria-hidden="true">📿</span><b>Amulets</b><small>Special bases and the nodes that save Hiveblood or max-roll: Bloodless, the max-roll notables.</small><span class="bgpt"></span></div><div class="bgtile"><span class="bgti" aria-hidden="true">💎</span><b>Breachstones</b><small>Stack splinters into Revelatory gifts to reveal more Strongholds.</small><span class="bgpt"></span></div>
+          </div>
+          <p class="bgn">A Wombgift’s level follows the map it dropped in, which sets the item level and the best modifier tiers.</p>
+        </div>
+        <p class="bgn bgsrc">Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8 (Dec 2026, patch 1.0), plus your own screenshots for tab 1. Numbers not all checked in the game; trust the game where it differs.</p>
+      </details>
       <div id="setupTips" class="checkcard setup"></div>
       </div>
     </section>
@@ -135,21 +199,21 @@
       <div class="seg toolsnav" role="tablist" aria-label="Tools"><button data-tool="tools">Overview</button><button data-tool="regex">Regex</button><button data-tool="timer">Timer</button></div>
       <div class="tgroup">In the app</div>
       <div class="tgrid">
-        <button class="tcard" data-tool="regex"><span class="tc-i">.*</span><span class="tc-t"><b>Regex builder</b><small>Vendor, stash and relic searches</small></span><span class="tc-go" aria-hidden="true">›</span></button>
-        <button class="tcard" data-tool="timer"><span class="tc-i">⏱</span><span class="tc-t"><b>Speedrun timer</b><small>Split every act of your run</small></span><span class="tc-go" aria-hidden="true">›</span></button>
+        <button class="tcard" data-tool="regex"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 8v5M8.3 9.2l4.4 2.6M12.7 9.2l-4.4 2.6"/></svg></span><span class="tc-t"><b>Regex builder</b><small>Vendor, stash and relic searches</small></span><span class="tc-go" aria-hidden="true">›</span></button>
+        <button class="tcard" data-tool="timer"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 3h5M12 3v3M18.5 6.5L20 5"/></svg></span><span class="tc-t"><b>Speedrun timer</b><small>Split every act of your run</small></span><span class="tc-go" aria-hidden="true">›</span></button>
       </div>
       <div class="tgroup">On the web</div>
       <div class="tgrid">
-        <button class="tcard" data-url="https://www.craftofexile.com/?game=poe2" title="https://www.craftofexile.com/?game=poe2"><span class="tc-i">CE</span><span class="tc-t"><b>Craft of Exile</b><small>Simulate crafting and see the chance of each mod</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://poe.ninja/poe2/economy" title="https://poe.ninja/poe2/economy"><span class="tc-i">PN</span><span class="tc-t"><b>poe.ninja prices</b><small>Live prices for currency and items</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://poe.ninja/poe2/builds" title="https://poe.ninja/poe2/builds"><span class="tc-i">PB</span><span class="tc-t"><b>poe.ninja builds</b><small>What the ladder is playing right now</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://mobalytics.gg/poe-2" title="https://mobalytics.gg/poe-2"><span class="tc-i">MO</span><span class="tc-t"><b>Mobalytics</b><small>Build guides and the build planner</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://poe2db.tw/us/" title="https://poe2db.tw/us/"><span class="tc-i">DB</span><span class="tc-t"><b>PoE2DB</b><small>Every item, skill and mod in one database</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://www.poe2wiki.net/" title="https://www.poe2wiki.net/"><span class="tc-i">WK</span><span class="tc-t"><b>PoE2 Wiki</b><small>The community wiki</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://maxroll.gg/poe2" title="https://maxroll.gg/poe2"><span class="tc-i">MX</span><span class="tc-t"><b>Maxroll</b><small>Guides and builds</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://www.filterblade.xyz/?game=Poe2" title="https://www.filterblade.xyz/?game=Poe2"><span class="tc-i">FB</span><span class="tc-t"><b>FilterBlade</b><small>Make your own loot filter</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" title="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2"><span class="tc-i">PoB</span><span class="tc-t"><b>Path of Building</b><small>Plan a build and check its damage (PoE2 version)</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
-        <button class="tcard" data-url="https://www.pathofexile.com/trade2" title="https://www.pathofexile.com/trade2"><span class="tc-i">TR</span><span class="tc-t"><b>Official trade site</b><small>Search what players are selling</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.craftofexile.com/?game=poe2" title="https://www.craftofexile.com/?game=poe2"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h14c0 3-2 4.5-5 4.5V15h3v3.500H8V15h3v-3.500C6 11.500 3 10 3 7z"/><path d="M17 7h4"/></svg></span><span class="tc-t"><b>Craft of Exile</b><small>Simulate crafting and see the chance of each mod</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://poe.ninja/poe2/economy" title="https://poe.ninja/poe2/economy"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 9.500v5"/></svg></span><span class="tc-t"><b>poe.ninja prices</b><small>Live prices for currency and items</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://poe.ninja/poe2/builds" title="https://poe.ninja/poe2/builds"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20v-7M12 20V5M18 20v-10"/></svg></span><span class="tc-t"><b>poe.ninja builds</b><small>What the ladder is playing right now</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://mobalytics.gg/poe-2" title="https://mobalytics.gg/poe-2"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg></span><span class="tc-t"><b>Mobalytics</b><small>Build guides and the build planner</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://poe2db.tw/us/" title="https://poe2db.tw/us/"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3 3 7 3s7-1.300 7-3"/></svg></span><span class="tc-t"><b>PoE2DB</b><small>Every item, skill and mod in one database</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.poe2wiki.net/" title="https://www.poe2wiki.net/"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><ellipse cx="12" cy="12" rx="3.800" ry="8.500"/><path d="M3.500 12h17"/></svg></span><span class="tc-t"><b>PoE2 Wiki</b><small>The community wiki</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://maxroll.gg/poe2" title="https://maxroll.gg/poe2"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500C7.500 19.500 4.500 16 4.500 11.500V6z"/><path d="M12 8v8M8.500 11.500h7"/></svg></span><span class="tc-t"><b>Maxroll</b><small>Guides and builds</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.filterblade.xyz/?game=Poe2" title="https://www.filterblade.xyz/?game=Poe2"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.500 8v6l-3-1.500V13z"/></svg></span><span class="tc-t"><b>FilterBlade</b><small>Make your own loot filter</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" title="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.200"/><circle cx="5.500" cy="18" r="2.200"/><circle cx="18.500" cy="18" r="2.200"/><circle cx="12" cy="12.500" r="2"/><path d="M12 7.200v3.300M10.500 14l-3.800 2.200M13.500 14l3.800 2.200"/></svg></span><span class="tc-t"><b>Path of Building</b><small>Plan a build and check its damage (PoE2 version)</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
+        <button class="tcard" data-url="https://www.pathofexile.com/trade2" title="https://www.pathofexile.com/trade2"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h15M15 5l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span><span class="tc-t"><b>Official trade site</b><small>Search what players are selling</small></span><span class="tc-go" aria-hidden="true">↗</span></button>
       </div>
       <div class="muted small" style="margin-top:8px">These open in your normal browser.</div>
     </section>
@@ -180,6 +244,7 @@
       </div>
       <div class="rxout">
         <code id="rxString"></code>
+        <div id="rxMixed" class="muted small hidden">Flask stats picked together with other options: items with <b>any</b> of them are highlighted. Pick only the flask stats to need all of them on one flask.</div>
         <div class="rxmeta"><span id="rxLen"></span><button id="rxCopy" class="primary">Copy</button><button id="rxClear">Clear</button></div>
       </div>
       <div id="rxVendor"></div>
@@ -195,21 +260,23 @@
         <button id="prefresh" title="Refresh now. Prices refresh by themselves once a day; this asks poe.ninja at most every 15 minutes.">↻</button>
         <button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">⤢ Full</button>
       </div>
+      <div id="prates" class="prates hidden"></div>
       <div id="pmovers" class="hidden"></div>
       <div class="row">
         <div class="seg" id="pview" style="margin:0;flex:1"><button data-v="list" class="on">List</button><button data-v="heat">Heatmap</button><button data-v="flip">Flips</button><button data-v="alerts">🔔 Alerts</button><button data-v="saved">★ Favorites</button></div>
       </div>
-      <div class="pchint">
-        <b>Price check an item</b>
+      <details class="pchint">
+        <summary><b>Price check an item</b> <span class="pcs">press <span id="pcSum">its key</span> on an item in the game</span></summary>
         <div class="pcway">Point at it in the game and press <span id="pcKey" class="keys"><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
         <div class="pcway">Or copy it with <span class="keys"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>, then click <button id="pcClip">Check copied item</button></div>
-      </div>
-      <div class="prow"><input id="psearch" type="search" placeholder="Search every category… e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
+      </details>
+      <div class="ptools"><div class="prow"><input id="psearch" type="search" placeholder="Search all items…" title="Searches every category, e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price ↓</option><option value="priceAsc">Price ↑</option><option value="name">Name A–Z</option><option value="nameDesc">Name Z–A</option><option value="gain">Gainers first</option><option value="loss">Fallers first</option><option value="move">Biggest move</option></select></div>
+      <div id="pfilters" class="pfilters hidden"><div class="pftype"><button type="button" id="ptypeBtn" class="pfbtn" title="Choose which kinds of item to show">All types ▾</button><div id="ptypeMenu" class="ptypemenu hidden"></div></div><span class="pfprice" title="Only items worth this much, in the currency shown at the top">Price <input id="pmin" type="number" min="0" step="any" placeholder="min"> – <input id="pmax" type="number" min="0" step="any" placeholder="max"> <span id="pplu"></span></span><button type="button" id="pclear" class="pfclear hidden">✕ Clear</button></div></div>
       <div id="pcompare" class="hidden"></div>
       <div id="pdetail" class="hidden"></div>
-      <div id="pstatus" class="muted small"></div>
-      <div id="pseason" class="hidden"></div>
-      <table id="ptable"><thead><tr><th></th><th>Item</th><th>Last 7 days</th><th>Price</th><th>Change</th></tr></thead><tbody></tbody></table>
+      <div class="pinfo"><div id="pstatus" class="muted small"></div>
+      <div id="pseason" class="hidden"></div></div>
+      <table id="ptable"><thead><tr><th></th><th data-s="name" title="Sort by name">Item</th><th>Last 7 days</th><th data-s="price" title="Sort by price">Price</th><th data-s="change" title="Sort by change">Change</th></tr></thead><tbody></tbody></table>
       <div id="pheat" class="hidden"></div>
       <div id="pflip" class="hidden"></div>
       <div id="palerts" class="hidden"></div>

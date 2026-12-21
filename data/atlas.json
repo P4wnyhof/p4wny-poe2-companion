@@ -1302,6 +1302,7 @@
       "nodes": [
         {
           "name": "Breeding Program",
+          "needs": "Moment of Risk",
           "kind": "Atlas passive, pick one",
           "text": "100% increased chance to find the Wombgift you pick (poe2db): Lavish, Ornate, Banded or Signet.",
           "does": "Pick which Wombgift you find more of. Each grows on the Genesis Tree into something different: Lavish gives currency and Catalysts, Ornate amulets, Banded belts, Signet rings.",
@@ -1411,6 +1412,7 @@
         },
         {
           "name": "Tear Open the Rift",
+          "needs": "Reality Wound",
           "kind": "Atlas passive, pick one",
           "text": "Needs the Breach boss defeated (poe2db). Revealing Breach Strongholds adds modifiers to maps.",
           "does": "Decides whether revealing a Stronghold costs a second Breachstone for modifiers on every revealed map, or adds a modifier to one. It adds no drops of its own.",
@@ -1431,6 +1433,7 @@
         },
         {
           "name": "Study the Chains",
+          "needs": "Frantic Invasion",
           "kind": "Atlas passive",
           "text": "Vruun, Marshal of Xesht has 50% increased chance to drop Lineage Supports. (poe2db)",
           "does": "Makes Vruun drop Lineage Supports more often. No source says which ones Vruun drops, so these are the four Maxroll lists as Xesht’s.",
@@ -1588,8 +1591,133 @@
         [
           "aoeah: Genesis Tree builds",
           "https://www.aoeah.com/news/4982--poe-2-10-best-genesis-tree-builds--breach-farming-guide"
+        ],
+        [
+          "ExpCarry: Genesis Tree crafting",
+          "https://expcarry.com/poe-2-genesis-tree-crafting-guide"
         ]
-      ]
+      ],
+      "genesis": {
+        "intro": "In what order to take the nodes of each womb, as far as the guides I could read say. The game lights the faded nodes in its own fixed order as you birth (3 to 5 a birth); this is the order to spend your points on the ones that are lit. No guide I could read lists every node of every womb, so only what a guide says is here. The Rings and Belts are minion examples, the others are priorities, not a path.",
+        "wombs": [
+          {
+            "name": "Rings",
+            "gift": "Signet Wombgift",
+            "points": 10,
+            "note": "A minion build’s ring, from one guide. Pick the branch of the modifiers your build wants and the path changes.",
+            "steps": [
+              {
+                "name": "Go straight to the ring branch",
+                "note": "Ignore the other branches at the start.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "The minion node",
+                "note": "Path to it first. The guide calls it mandatory: it guarantees at least two minion modifiers on every ring.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Safe path, or the gamble",
+                "note": "Safe: keep the two damage nodes on the way. Gamble: drop them and path to Scratching (minions break armour; a prefix with a low drop chance). Take Scratching only if your build has no armour break. Otherwise respec to Crafted with Multitude (a chance of +level limits for minions).",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "The rest, in no stated order",
+                "note": "Increased buff effect of offerings, puppet master modifiers, skill speed for command skills, and minion cooldown recovery.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              }
+            ]
+          },
+          {
+            "name": "Belts",
+            "gift": "Banded Wombgift",
+            "points": 10,
+            "note": "Also a minion build, from the same guide.",
+            "steps": [
+              {
+                "name": "Minimum modifier level 20",
+                "note": "The first node to take.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Left, to the minion modifiers",
+                "note": "The node that makes a belt always have a minion modifier, then the one that guarantees two.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Unending Underling",
+                "note": "5% chance that the item gets a crafted modifier (arcanum of death). The other side has a damage-reduction twin with the same 5%.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Shepherd’s Touch",
+                "note": "Reservation efficiency for minion skills, and minion duration.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "A three-way choice",
+                "note": "Pick one: minion damage per command skill, minion gigantism on recent revive, or surpassing chance for an extra projectile.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              }
+            ]
+          },
+          {
+            "name": "Currency",
+            "gift": "Lavish Wombgift",
+            "points": 15,
+            "note": "Priorities only: I could not read a node-by-node order.",
+            "steps": [
+              {
+                "name": "Additional Item Chance",
+                "note": "Listed as a node to take.",
+                "from": "search summary",
+                "src": "From a search summary of the ConquestCapped Genesis Tree guide. I could not open the page itself."
+              },
+              {
+                "name": "Catalyst Chance",
+                "note": "Take it for steady profit. Skip Complete Refinement if you want orbs rather than only Catalysts.",
+                "from": "search summary",
+                "src": "From a search summary of the ConquestCapped Genesis Tree guide. I could not open the page itself."
+              },
+              {
+                "name": "Chance for Annulment and Divine orbs",
+                "note": "The usual route picks up the increased chance for these two.",
+                "from": "aoeah",
+                "src": "aoeah, Dec 16, 2026"
+              }
+            ]
+          },
+          {
+            "name": "Amulets",
+            "gift": "Ornate Wombgift",
+            "points": 15,
+            "note": "Priorities only: I could not read a node-by-node order.",
+            "steps": [
+              {
+                "name": "Pick one amulet to aim at",
+                "note": "One guide builds the whole branch around Absence amulets. The branch has special bases of its own: Lament, Portent, Absent and Corona.",
+                "from": "aoeah, ExpCarry",
+                "src": "aoeah, Dec 16, 2026; ExpCarry (Aug 2026) for the base names."
+              },
+              {
+                "name": "Hiveblood-saving and max-roll notables",
+                "note": "Such as Bloodless, when you have them. Not confirmed on a page I could read.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. Not confirmed on a page I could read."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "delirium",
