@@ -615,6 +615,10 @@
         [
           "OnlyFarms: Atlas tree guide 1.0 (15 to 16 Dec 2026)",
           "https://onlyfarms.gg/guides/path-of-exile-2-atlas-tree-guide/"
+        ],
+        [
+          "ConquestCapped: Atlas tree guide 1.0 (13 Dec 2026)",
+          "https://conquestcapped.com/guides/path-of-exile-2/atlas-tree/"
         ]
       ],
       "lists": [
@@ -622,8 +626,191 @@
         "st:PrecursorTablets"
       ],
       "path": {
-        "intro": "What to take, in order: the newest 1.0 guide I found with a point-by-point order, OnlyFarms (updated 16 Dec 2026). It has three routes, so pick one below. Press Mark as taken on each passive and the next step opens. The guide gives only the first 12 to 16 points of each route.",
+        "intro": "What to take, in order, from two 1.0 guides. Starter tree: ConquestCapped (updated 13 Dec 2026), which checked every passive against its unlock requirement, so it says what each Gateway, Enigma Chamber, Burning Monolith and Hall opens. Early mapping, Item rarity and Bossing: OnlyFarms (updated 16 Dec 2026), three routes by what you farm. Pick one below. Press Mark as taken on each passive and the next step opens.",
         "routes": [
+          {
+            "id": "starter",
+            "title": "Starter tree",
+            "blurb": "Follows the Fortress route and lists only passives that are open at each step. Points 1 to 30; after that the rest of the tree fills as you clear Fortress icon maps.",
+            "steps": [
+              {
+                "title": "Points 1 to 5",
+                "why": "All open from the start: Rogue Exiles, Summoning Circles, then the first Waystone passive.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "altTitle": "Your first passive is one of six. This route uses four of them (Fellow Outcasts, Serle’s Legacy, Edict’s Aftermath, Scattered Relics). Not used here:",
+                "alts": [
+                  [
+                    "Delwyn’s Tracking",
+                    ""
+                  ],
+                  [
+                    "Treasured Caches",
+                    ""
+                  ]
+                ],
+                "take": [
+                  [
+                    "Content chances",
+                    "Fellow Outcasts"
+                  ],
+                  [
+                    "Content chances",
+                    "Serle’s Legacy"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Energised Runes"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ],
+                  [
+                    "Content chances",
+                    "Edict’s Aftermath"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 6 to 10",
+                "why": "Still all open from the start. Three Waystone passives in all by the end of this step, plus Overseer and Irradiated tablets.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Essences",
+                    "Multi-Dimensional Lattice"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Escalation"
+                  ],
+                  [
+                    "Content chances",
+                    "Scattered Relics"
+                  ],
+                  [
+                    "Shrines and Strongboxes",
+                    "Seasonal Blessing"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Contamination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 11 to 15",
+                "why": "Two more Waystone passives, more tablets and much richer Rare monsters. Choose Pack Size on The Journey Ahead.",
+                "gate": "Needs the Eastern or Western Gateway done first. Go through Swamp Adept or Forest Adept to reach Mutating Monsters, not Desert Adept.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Swamp Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ],
+                  [
+                    "Biome adepts",
+                    "Grass Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Adaptive Biology"
+                  ],
+                  [
+                    "Monsters",
+                    "The Journey Ahead",
+                    "Choose Pack Size"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 16 to 21",
+                "why": "Point 21 is one biome mastery: take the one for the kind of area you farm most. Overlord’s Influence needs an Enigma Chamber (the Eastern one). Environment of the Exceptional is the biggest Waystone passive.",
+                "gate": "Needs the Burning Monolith done first (the Arbiter of Ash). It also opens the biome masteries.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Monsters",
+                    "Evolving Throngs",
+                    "Choose Pack Size"
+                  ],
+                  [
+                    "Shrines and Strongboxes",
+                    "Curious Spirits"
+                  ],
+                  [
+                    "Map Bosses",
+                    "Overlord’s Influence"
+                  ],
+                  [
+                    "Corruption and cleansing",
+                    "Healing the Land"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Environment of the Exceptional"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 22 to 26",
+                "why": "Civil Turmoil makes cities more dangerous, but the guide takes it here for the loot. Spires of the Precursors and Precursor Influence put Ancient Modifiers around every Tower you complete.",
+                "gate": "Needs the Burning Monolith done first (the Arbiter of Ash).",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Cities",
+                    "Civil Turmoil"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Spires of the Precursors"
+                  ],
+                  [
+                    "Cities",
+                    "History of the Precursors"
+                  ],
+                  [
+                    "Cities",
+                    "Civil Contentment"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Precursor Influence"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 27 to 30",
+                "why": "These finish the tablet core: tablets with 4 modifiers, tablet effect per slot, and more from Map Bosses.",
+                "gate": "Needs the Patriarch Halls (Patriarch’s Power) and the Matriarch Halls (Matriarch’s Power) done. Divine Power and Adversary’s Hoard have no requirement of their own, but every path to them runs through locked passives.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Shrines and Strongboxes",
+                    "Adversary’s Hoard"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Matriarch’s Power"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Divine Power"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Patriarch’s Power"
+                  ]
+                ]
+              }
+            ],
+            "tail": "Points 31 to 75: everything else, taking choice passives on their safe options first. The rest of the Fortress icon maps fill the tree by your Arbiter of Divinity kills. Plan to farm one kind of content from the start (Essences or Strongboxes)? Take The Chosen Path and its matching passives in the points 16 to 21 step. Leave Desert Adept, Cataclysm’s Wake and the Effectiveness choices for last."
+          },
           {
             "id": "mapping",
             "title": "Early mapping",

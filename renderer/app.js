@@ -3230,13 +3230,13 @@ const Atlas = {
       const open = i === cur, cnt = s.take.filter(got).length;
       return `<details class="atstep${open ? ' cur' : ''}${done[i] ? ' done' : ''}"${open ? ' open' : ''}><summary><span class="atsn">${done[i] ? '✓' : i + 1}</span><b>${esc(s.title)}</b><small>${done[i] ? 'done' : s.any ? 'take either' : cnt + ' of ' + s.take.length + ' taken'}</small></summary>`
         + (s.why ? `<p class="atdo">${esc(s.why)}</p>` : '') + (s.gate ? `<p class="atdo atgate">⚠ ${esc(s.gate)}</p>` : '')
-        + (s.alts ? `<p class="atdo">${esc(s.altTitle)} ${s.alts.map(([nm, w]) => `<b>${esc(nm)}</b> (${esc(w)})`).join(', ')}.</p>` : '')
+        + (s.alts ? `<p class="atdo">${esc(s.altTitle)} ${s.alts.map(([nm, w]) => `<b>${esc(nm)}</b>${w ? ` (${esc(w)})` : ''}`).join(', ')}.</p>` : '')
         + `<div class="atbranch">${s.take.map(row).join('')}</div><p class="atsrc muted small">Order from ${esc(s.src)}.</p></details>`;
     };
     return `<p class="atintro">${esc(p.intro)}</p>`
       + `<div class="seg atroutes">${p.routes.map((r) => `<button type="button" data-route="${esc(r.id)}"${r === rt ? ' class="on"' : ''}>${esc(r.title)}</button>`).join('')}</div><p class="atdo atblurb">${esc(rt.blurb)}</p>`
       + `<div class="atpg"><div><b>${cur < 0 ? 'All steps done' : 'Next: ' + esc(steps[cur].title)}</b><small>${fin} of ${n} steps done</small></div><div class="atbar"><span style="width:${Math.round((fin / n) * 100)}%"></span></div></div>`
-      + steps.map(card).join('')
+      + steps.map(card).join('') + (rt.tail ? `<p class="atdo attip">${esc(rt.tail)}</p>` : '')
       + (p.tips || []).map((t) => `<p class="atdo attip">\u{1F4A1} ${esc(t)}</p>`).join('');
   },
   draw() {
