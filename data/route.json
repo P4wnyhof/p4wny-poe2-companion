@@ -5204,8 +5204,9 @@
       "needs": [
        "endgame-burning-monolith-2-24"
       ],
-      "text": "Activate the {item:Sealed Passageway}",
-      "near": "The wiki says the Crisis Fragments are needed (not checked in the game)"
+      "text": "Place the Crisis Fragments you picked up into the {item:Sealed Passageway}",
+      "near": "It says: Insert three Crisis Fragments to gain access to the Monolith. Your Ancient (Western) and Weathered (Eastern) Crisis Fragments go in. Where the third one comes from is not checked yet",
+      "img": { "file": "local-sealed-passageway.webp", "cap": "The Sealed Passageway: Insert three Crisis Fragments to gain access to the Monolith", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-burning-monolith-2-26",
