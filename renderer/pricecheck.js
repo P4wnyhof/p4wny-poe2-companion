@@ -325,8 +325,17 @@ const PC = {
     // the trade site already sorts by real value, so the middle of the cheapest few is a fair price;
     // the very cheapest is skipped when there are enough (often price-fixers or mistakes)
     const priced = listings.filter((l) => l.price);
-    const box = $('#worth');
+    const box = $('#worth'), lbl = box.querySelector('.lbl'); lbl.textContent = 'Worth about';
     if (!priced.length) { box.classList.add('hidden'); return; }
+    // a market with many listings: the middle of every tenth listing down the first hundred, in one unit (the cheapest few can be
+    // price-fixers: the middle of the cheapest ten said Auric Gold was worth 3 Exalted while 1 listing in 6 asked a Divine or more)
+    const sp = (this.last?.spread || []).map((p) => ({ p, v: this.toPrimary(p) })).filter((x) => x.v > 0).sort((x, y) => x.v - y.v);
+    if (sp.length >= 4 && this.cur?.primary) {
+      const m = sp[Math.floor(sp.length / 2)], lo = this.toPrimary(priced[0].price), far = lo > 0 && m.v / lo >= 5;
+      $('#est').innerHTML = this.fmtValue(m.v); if (far) lbl.textContent = 'Asking prices vary a lot. Middle of the 20th to 100th cheapest';
+      $('#estSub').innerHTML = `Cheapest ${this.priceHtml(priced[0].price)} · the middle of the 20th to 100th cheapest is ${this.fmtValue(m.v)} (${this.fmtValue(sp[0].v)} to ${this.fmtValue(sp[sp.length - 1].v)}) · ${this.last.total} listed${far ? '<br><span class="muted small">The cheapest ones are far below the rest: mistakes or price-fixers?</span>' : ''}`;
+      box.classList.remove('hidden'); return;
+    }
     const pool = priced.length >= 5 ? priced.slice(1, 6) : priced;
     const mid = pool[Math.floor(pool.length / 2)];
     $('#est').innerHTML = this.priceHtml(mid.price);
@@ -376,7 +385,7 @@ const PC = {
       const v = hit.primaryValue ?? hit.divineValue;
       $('#ninja').innerHTML = `poe.ninja: <b>${this.fmtValue(v)}</b>${it.stack > 1 ? ` each · <b>${this.fmtValue(v * it.stack)}</b> for your ${it.stack}` : ''}`;
       // poe.ninja is the better number for currency-like items (real exchange trades); show it as the headline
-      if (!stash || $('#worth').classList.contains('hidden')) { $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
+      if (!stash || $('#worth').classList.contains('hidden')) { const lb = $('#worth .lbl'); if (lb) lb.textContent = 'Worth about'; $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
       this.trend(hit, v);
       const img = hit.icon || names.get(hit.id)?.image; if (img && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(img))}" alt="">`;
       return;
