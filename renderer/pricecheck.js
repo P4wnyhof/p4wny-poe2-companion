@@ -7,7 +7,7 @@ function iconUrl(u) {
   const full = /^https?:/.test(u) ? u : 'https://web.poecdn.com' + (u.startsWith('/') ? '' : '/') + u;
   return 'p4icon://i/?u=' + encodeURIComponent(full);
 }
-const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium'];
+const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium', 'Forgemarks'];
 const UNIQUE_TYPES = { weapon: 'UniqueWeapons', armour: 'UniqueArmours', accessory: 'UniqueAccessories', flask: 'UniqueFlasks', jewel: 'UniqueJewels', sanctum: 'UniqueSanctumRelics', map: 'UniqueTablets' };
 
 const PC = {
