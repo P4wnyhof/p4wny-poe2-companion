@@ -611,6 +611,10 @@
         [
           "bo3.gg: Atlas points",
           "https://bo3.gg/games/articles/how-to-get-atlas-passive-points-in-poe-2-10-and-what-to-take-first"
+        ],
+        [
+          "OnlyFarms: Atlas tree guide 1.0 (15 to 16 Dec 2026)",
+          "https://onlyfarms.gg/guides/path-of-exile-2-atlas-tree-guide/"
         ]
       ],
       "lists": [
@@ -618,100 +622,389 @@
         "st:PrecursorTablets"
       ],
       "path": {
-        "intro": "The order is one guide’s, by kind of passive, not by where they sit on your tree. It was written without checking the tree itself, so some steps may be out of reach for you yet. Mark what you take as you go.",
-        "steps": [
+        "intro": "What to take, in order: the newest 1.0 guide I found with a point-by-point order, OnlyFarms (updated 16 Dec 2026). It has three routes, so pick one below. Press Mark as taken on each passive and the next step opens. The guide gives only the first 12 to 16 points of each route.",
+        "routes": [
           {
-            "title": "Points and Waystones",
-            "why": "These make the other points come faster: more Precursor Tower maps, and Waystones that last. In the game they sit far up the tree, and Precursor Influence says “Requires completing the Burning Monolith” (it applies to Level 75+ Areas), so they may be locked until you finish it. If you cannot reach them yet, take what you can reach and come back.",
-            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
-            "take": [
-              [
-                "Precursors and Waystones",
-                "Precursor Influence"
-              ],
-              [
-                "Precursors and Waystones",
-                "Spires of the Precursors"
-              ],
-              [
-                "Precursors and Waystones",
-                "Eons of Domination"
-              ],
-              [
-                "Precursors and Waystones",
-                "Eons of Contamination"
-              ],
-              [
-                "Precursors and Waystones",
-                "Eons of Escalation"
-              ],
-              [
-                "Precursors and Waystones",
-                "Environment of the Exceptional"
-              ]
+            "id": "mapping",
+            "title": "Early mapping",
+            "blurb": "The route for going up the map tiers: shrines, then Waystone bonuses, then rarity and boss focus. None of its first 11 points needs a Fortress step.",
+            "steps": [
+              {
+                "title": "Points 1 to 3",
+                "why": "Shrines first, then the Eons passive they lead to.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "alts": [
+                  [
+                    "Fellow Outcasts",
+                    "opens point 4"
+                  ],
+                  [
+                    "Edict’s Aftermath",
+                    "opens point 7"
+                  ],
+                  [
+                    "Serle’s Legacy",
+                    "the start of the Bossing route"
+                  ],
+                  [
+                    "Delwyn’s Tracking",
+                    "the start of the Item rarity route"
+                  ],
+                  [
+                    "Treasured Caches",
+                    "not used by this guide"
+                  ]
+                ],
+                "altTitle": "Your first passive is one of six. This route starts with Scattered Relics. The other five:",
+                "take": [
+                  [
+                    "Content chances",
+                    "Scattered Relics"
+                  ],
+                  [
+                    "Shrines and Strongboxes",
+                    "Seasonal Blessing"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Contamination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 4 to 6",
+                "why": "Rogue Exiles, then the Eons passive after them.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Content chances",
+                    "Fellow Outcasts"
+                  ],
+                  [
+                    "Rogue Exiles",
+                    "Dressed in Fineries"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 7 to 9",
+                "why": "Essences, then the last of the three Eons passives.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Content chances",
+                    "Edict’s Aftermath"
+                  ],
+                  [
+                    "Essences",
+                    "Multi-Dimensional Lattice"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Escalation"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 10 to 13",
+                "why": "These adepts only work in their own kind of area, so play Water and Forest maps once you have them.",
+                "gate": "Adaptive Biology and Mutating Monsters need a Gateway done first (the Eastern or Western Gateway, Waystone tier 5 or higher).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Water Adept"
+                  ],
+                  [
+                    "Biome adepts",
+                    "Forest Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Adaptive Biology"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 14 to 16",
+                "why": "Choose Pack Size on The Journey Ahead and on Evolving Throngs. On Nemesis Rising, start with the additional Rare Monster choice, not Effectiveness.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Monsters",
+                    "The Journey Ahead",
+                    "Choose Pack Size"
+                  ],
+                  [
+                    "Monsters",
+                    "Evolving Throngs",
+                    "Choose Pack Size"
+                  ],
+                  [
+                    "Monsters",
+                    "Nemesis Rising",
+                    "Choose the additional Rare Monster"
+                  ]
+                ]
+              }
             ]
           },
           {
-            "title": "Shrines",
-            "why": "A lot of extra power while you are still climbing tiers. When a passive makes you choose a content type, choose Shrines for now.",
-            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
-            "take": [
-              [
-                "Content chances",
-                "Scattered Relics"
-              ],
-              [
-                "Shrines and Strongboxes",
-                "Seasonal Blessing"
-              ],
-              [
-                "Content chances",
-                "The Chosen Path",
-                "Choose Shrines"
-              ],
-              [
-                "Corruption and cleansing",
-                "Gift of the Cleansed",
-                "Choose Shrines"
-              ]
+            "id": "rarity",
+            "title": "Item rarity",
+            "blurb": "The route for finding better items while you map.",
+            "steps": [
+              {
+                "title": "Points 1 to 3",
+                "why": "Starts at Delwyn’s Tracking (Azmeri Spirits), then the Eons passive it leads to.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "alts": [
+                  [
+                    "Scattered Relics",
+                    "the start of the Early mapping route"
+                  ],
+                  [
+                    "Fellow Outcasts",
+                    "Early mapping, point 4"
+                  ],
+                  [
+                    "Edict’s Aftermath",
+                    "Early mapping, point 7"
+                  ],
+                  [
+                    "Serle’s Legacy",
+                    "the start of the Bossing route"
+                  ],
+                  [
+                    "Treasured Caches",
+                    "not used by this guide"
+                  ]
+                ],
+                "altTitle": "Your first passive is one of six. This route starts with Delwyn’s Tracking. The other five:",
+                "take": [
+                  [
+                    "Content chances",
+                    "Delwyn’s Tracking"
+                  ],
+                  [
+                    "Azmeri Spirits",
+                    "Light of the Draíocht"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Escalation"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 4 and 5",
+                "why": "Grass Adept only works in Grass areas.",
+                "gate": "Adaptive Biology and Mutating Monsters need a Gateway done first (the Eastern or Western Gateway, Waystone tier 5 or higher).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Grass Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Adaptive Biology"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 6 to 8",
+                "why": "Choose the Rarity option on Nemesis Rising and on The Journey Ahead.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Monsters",
+                    "Nemesis Rising",
+                    "Choose Rarity"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ],
+                  [
+                    "Monsters",
+                    "The Journey Ahead",
+                    "Choose Rarity"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 9 and 10",
+                "why": "Swamp Adept only works in Swamp areas.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Swamp Adept"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 11 and 12",
+                "why": "Water Adept only works in Water areas.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Water Adept"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Contamination"
+                  ]
+                ]
+              }
             ]
           },
           {
-            "title": "Essences or Strongboxes",
-            "why": "Either is fine at this stage. Take the one you see more of in your maps.",
-            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
-            "any": true,
-            "take": [
-              [
-                "Content chances",
-                "Edict’s Aftermath"
-              ],
-              [
-                "Content chances",
-                "Treasured Caches"
-              ]
-            ]
-          },
-          {
-            "title": "Summoning Circles and Azmeri Spirits",
-            "why": "Last. They do not help much while you are still progressing the Atlas.",
-            "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
-            "take": [
-              [
-                "Content chances",
-                "Serle’s Legacy"
-              ],
-              [
-                "Content chances",
-                "Delwyn’s Tracking"
-              ]
+            "id": "boss",
+            "title": "Bossing",
+            "blurb": "The route for fighting more map bosses. Needs more of the Fortress later (Divine Power needs the Arbiter of Divinity).",
+            "steps": [
+              {
+                "title": "Points 1 to 4",
+                "why": "Starts at Serle’s Legacy (Summoning Circles).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "alts": [
+                  [
+                    "Scattered Relics",
+                    "the start of the Early mapping route"
+                  ],
+                  [
+                    "Fellow Outcasts",
+                    "Early mapping, point 4"
+                  ],
+                  [
+                    "Edict’s Aftermath",
+                    "Early mapping, point 7"
+                  ],
+                  [
+                    "Delwyn’s Tracking",
+                    "the start of the Item rarity route"
+                  ],
+                  [
+                    "Treasured Caches",
+                    "not used by this guide"
+                  ]
+                ],
+                "altTitle": "Your first passive is one of six. This route starts with Serle’s Legacy. The other five:",
+                "take": [
+                  [
+                    "Content chances",
+                    "Serle’s Legacy"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Energised Runes"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Blood on the Stones"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 5 to 8",
+                "why": "Swamp Adept only works in Swamp areas.",
+                "gate": "Adaptive Biology and Mutating Monsters need a Gateway done first (the Eastern or Western Gateway, Waystone tier 5 or higher).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Swamp Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ],
+                  [
+                    "Monsters",
+                    "The Journey Ahead"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Irregular Stones"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 9 to 11",
+                "why": "",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Map Bosses",
+                    "Overlord’s Domain"
+                  ],
+                  [
+                    "Corruption and cleansing",
+                    "Cataclysm’s Wake"
+                  ],
+                  [
+                    "Biome masteries",
+                    "Swamp Mastery"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 12 to 14",
+                "why": "",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Cities",
+                    "Civil Contentment"
+                  ],
+                  [
+                    "Cities",
+                    "History of the Precursors"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Lord of the Runes"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 15 and 16",
+                "why": "Divine Power needs the Arbiter of Divinity.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Precursors and Waystones",
+                    "Patriarch’s Power"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Divine Power"
+                  ]
+                ]
+              }
             ]
           }
         ],
-        "tips": [
-          "Passives that make you choose (the ones with several options) can be changed later. Normal passives cannot be refunded.",
-          "While you are still climbing tiers, choose Item Rarity or Pack Size. With a strong build, choose Monster Effectiveness."
-        ]
+        "tips": []
       }
     },
     {

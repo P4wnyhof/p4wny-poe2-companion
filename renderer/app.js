@@ -3214,11 +3214,13 @@ const Atlas = {
     return `<p class="atintro">${esc(g.intro)}</p>` + g.wombs.map((w) => `<section class="atnode"><div class="atnh"><span class="nd big"></span><h3>${esc(w.name)}</h3><small>${esc(w.gift)} \u00B7 up to ${w.points} points</small></div>${w.note ? `<p class="atdo">${esc(w.note)}</p>` : ''}<div class="atbranch">` + w.steps.map((st, i) => `<div class="atopt"><div class="aoh"><i class="nd">${i + 1}</i><b>${esc(st.name)}</b></div><div class="aos"><span>${esc(st.note || '')}</span><span class="attags">${tags(st)}</span></div></div>`).join('') + '</div></section>').join('');
   },
   sub: store.get('atlasSub', 'passives'),
+  route: store.get('atlasRoute', {}), // which route of a Next steps page you follow
   psub: store.get('atlasPSub', {}), // maps with a "Next steps" page: which page you are on (it opens on the steps)
   // what to take next: the guide's order as steps; the first one you have not finished is open
   path(m) {
-    const p = m.path, key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
-    const done = p.steps.map((s) => (s.any ? s.take.some(got) : s.take.every(got))), cur = done.indexOf(false), n = p.steps.length, fin = done.filter(Boolean).length;
+    const p = m.path, rt = p.routes.find((r) => r.id === this.route[m.id]) || p.routes[0], key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
+    const steps = rt.steps; // the route you chose
+    const done = steps.map((s) => (s.any ? s.take.some(got) : s.take.every(got))), cur = done.indexOf(false), n = steps.length, fin = done.filter(Boolean).length;
     const row = (t) => {
       const nd = (m.nodes || []).find((x) => x.name === t[0]), o = nd && (nd.options || []).find((x) => x.name === t[1]); if (!o) return '';
       const k = key(t), on = got(t), note = (o.note || '').replace(/\s*\(poe2db\)\.?$/, ''), sh = note.length > 130 ? note.slice(0, 127).replace(/\s+\S*$/, '') + '…' : note;
@@ -3227,11 +3229,14 @@ const Atlas = {
     const card = (s, i) => {
       const open = i === cur, cnt = s.take.filter(got).length;
       return `<details class="atstep${open ? ' cur' : ''}${done[i] ? ' done' : ''}"${open ? ' open' : ''}><summary><span class="atsn">${done[i] ? '✓' : i + 1}</span><b>${esc(s.title)}</b><small>${done[i] ? 'done' : s.any ? 'take either' : cnt + ' of ' + s.take.length + ' taken'}</small></summary>`
-        + `<p class="atdo">${esc(s.why)}</p><div class="atbranch">${s.take.map(row).join('')}</div><p class="atsrc muted small">Order from ${esc(s.src)}.</p></details>`;
+        + (s.why ? `<p class="atdo">${esc(s.why)}</p>` : '') + (s.gate ? `<p class="atdo atgate">⚠ ${esc(s.gate)}</p>` : '')
+        + (s.alts ? `<p class="atdo">${esc(s.altTitle)} ${s.alts.map(([nm, w]) => `<b>${esc(nm)}</b> (${esc(w)})`).join(', ')}.</p>` : '')
+        + `<div class="atbranch">${s.take.map(row).join('')}</div><p class="atsrc muted small">Order from ${esc(s.src)}.</p></details>`;
     };
     return `<p class="atintro">${esc(p.intro)}</p>`
-      + `<div class="atpg"><div><b>${cur < 0 ? 'All steps done' : 'Next: ' + esc(p.steps[cur].title)}</b><small>${fin} of ${n} steps done</small></div><div class="atbar"><span style="width:${Math.round((fin / n) * 100)}%"></span></div></div>`
-      + p.steps.map(card).join('')
+      + `<div class="seg atroutes">${p.routes.map((r) => `<button type="button" data-route="${esc(r.id)}"${r === rt ? ' class="on"' : ''}>${esc(r.title)}</button>`).join('')}</div><p class="atdo atblurb">${esc(rt.blurb)}</p>`
+      + `<div class="atpg"><div><b>${cur < 0 ? 'All steps done' : 'Next: ' + esc(steps[cur].title)}</b><small>${fin} of ${n} steps done</small></div><div class="atbar"><span style="width:${Math.round((fin / n) * 100)}%"></span></div></div>`
+      + steps.map(card).join('')
       + (p.tips || []).map((t) => `<p class="atdo attip">\u{1F4A1} ${esc(t)}</p>`).join('');
   },
   draw() {
@@ -3255,6 +3260,7 @@ const Atlas = {
       + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody .bgtabs button').forEach((b) => (b.onclick = () => { this.how = b.dataset.how; store.set('atlasHow', this.how); this.draw(); }));
+    $$('#atBody .atroutes button').forEach((b) => (b.onclick = () => { this.route[m.id] = b.dataset.route; store.set('atlasRoute', this.route); this.draw(); }));
     $$('#atBody .atsub button[data-psub]').forEach((b) => (b.onclick = () => { this.psub[m.id] = b.dataset.psub; store.set('atlasPSub', this.psub); this.open = ''; this.draw(); }));
     $$('#atBody .atsub button[data-sub]').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
