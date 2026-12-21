@@ -34,6 +34,7 @@ button.primary { background: #5a4220; border-color: var(--gold); font-weight: 60
 #list .l:hover { background: #2a2116; }
 #list .l:first-child { border-top: none; }
 .px { font-weight: 700; white-space: nowrap; }
+.un { margin-left: 3px; font-size: .55em; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .age { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 4px; }
@@ -102,3 +103,5 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #trend .rb { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: .5; vector-effect: non-scaling-stroke; }
 #trend .trf { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted); }
 #trend .trf b { color: var(--txt); font-weight: 600; } #trend .trf img { width: 14px; height: 14px; vertical-align: -3px; }
+
+.l.fix { opacity: .5; } .l.fix .nm::after { content: " · far below the market price"; color: var(--muted); font-size: 10px; font-weight: 400; }

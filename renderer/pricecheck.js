@@ -82,7 +82,7 @@ const PC = {
   async load(p) {
     const seq = ++this.seq;
     const it = ItemParse.parse(p.text);
-    this.item = it; this.last = null; this.ninjaMain = false; this.S = await window.api.getSettings();
+    this.item = it; this.last = null; this.ninjaMain = false; this.ninjaV = null; this.S = await window.api.getSettings();
     $('#list').innerHTML = ''; $('#total').textContent = ''; $('#worth').classList.add('hidden'); $('#site').disabled = true; $('#ninja').textContent = '';
     if (!it) { this.status('That was not an item.', true); return; }
     $('#iname').textContent = it.name || it.base; $('#iname').className = it.rarity;
@@ -196,6 +196,7 @@ const PC = {
       </div>`).join('');
     this.hoverCards(r.listings);
     this.estimate(r.listings);
+    this.markFixers();
   },
 
   // Hovering a listing shows the item as the game would (icon, name, stats and mods, the seller and the price), with yours
@@ -306,14 +307,25 @@ const PC = {
     const v = this.cur.byName.get(this.curInfo(price.currency).text.toLowerCase());
     return v == null ? null : price.amount * v;
   },
+  // the Chaos, Exalted and Divine Orb icons look alike at this size, so the three get a short word after the icon
+  unit(text) { const u = { 'chaos orb': 'chaos', 'exalted orb': 'ex', 'divine orb': 'div' }[String(text || '').toLowerCase()]; return u ? `<small class="un">${u}</small>` : ''; },
   priceHtml(p) {
     if (!p) return '<span class="muted">no price</span>';
     const c = this.curInfo(p.currency), amt = Math.round(p.amount * 100) / 100;
-    return `${amt} ${c.img ? `<img src="${esc(iconUrl(c.img))}" alt="" title="${esc(c.text)}">` : esc(c.text)}`;
+    return `${amt} ${c.img ? `<img src="${esc(iconUrl(c.img))}" alt="" title="${esc(c.text)}">` : esc(c.text)}${this.unit(c.text)}`;
+  },
+  // listings far below the poe.ninja price (a quarter of it or less) are dimmed: price-fixers and mistakes (a Cryptic Key at 1 Exalted
+  // is not for sale at 1 Exalted; it is worth about 50)
+  markFixers() {
+    const rows = document.querySelectorAll('#list .l'), ls = this.last?.listings || [];
+    rows.forEach((row, i) => {
+      const l = ls[i], v = l && this.ninjaV > 0 ? this.toPrimary(l.price) : null, low = v != null && v > 0 && v < this.ninjaV * 0.25;
+      row.classList.toggle('fix', !!low); if (low) row.title = 'Far below the poe.ninja price: probably a price-fixer or a mistake'; else row.removeAttribute('title');
+    });
   },
   fmtValue(v) { // primary units → nice text, in the primary currency if ≥ 1, else the secondary
     const c = this.cur; if (v == null || !c?.primary) return '';
-    const img = (u, t) => u ? `<img src="${esc(iconUrl(u))}" alt="" title="${esc(t)}">` : esc(t);
+    const img = (u, t) => (u ? `<img src="${esc(iconUrl(u))}" alt="" title="${esc(t)}">` : esc(t)) + this.unit(t);
     const n = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
     if (v >= 1 || !c.rate2) return `${n(v)} ${img(c.primaryImg, c.primary)}`;
     const s = v * c.rate2, ex = c.byName.get('exalted orb'), exI = this.curInfo('exalted');
@@ -386,6 +398,7 @@ const PC = {
       $('#ninja').innerHTML = `poe.ninja: <b>${this.fmtValue(v)}</b>${it.stack > 1 ? ` each · <b>${this.fmtValue(v * it.stack)}</b> for your ${it.stack}` : ''}`;
       // poe.ninja is the better number for currency-like items (real exchange trades); show it as the headline
       if (!stash || $('#worth').classList.contains('hidden')) { const lb = $('#worth .lbl'); if (lb) lb.textContent = 'Worth about'; $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
+      if (!stash) { this.ninjaV = v; this.markFixers(); }
       this.trend(hit, v);
       const img = hit.icon || names.get(hit.id)?.image; if (img && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(img))}" alt="">`;
       return;
