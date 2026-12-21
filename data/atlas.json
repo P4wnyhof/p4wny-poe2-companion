@@ -3,7 +3,7 @@
     {
       "id": "core",
       "name": "Core",
-      "intro": "The main Atlas tree: 80 passives, 40 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
+      "intro": "The main Atlas tree: 75 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
       "theme": {
         "ac": "#6aa6d8",
         "ac2": "#b6d6ee",
@@ -618,11 +618,11 @@
         "st:PrecursorTablets"
       ],
       "path": {
-        "intro": "Take the open card, press Mark as taken on each passive, and the next card opens. The order is one guide’s, by kind and not point by point (see each card). The tree may make you take other passives on the way: take those too.",
+        "intro": "The order is one guide’s, by kind of passive, not by where they sit on your tree. It was written without checking the tree itself, so some steps may be out of reach for you yet. Mark what you take as you go.",
         "steps": [
           {
             "title": "Points and Waystones",
-            "why": "These make the other points come faster: more Precursor Tower maps, and Waystones that last. Take all of them first.",
+            "why": "These make the other points come faster: more Precursor Tower maps, and Waystones that last. In the game they sit far up the tree, and Precursor Influence says “Requires completing the Burning Monolith” (it applies to Level 75+ Areas), so they may be locked until you finish it. If you cannot reach them yet, take what you can reach and come back.",
             "src": "Output Lag (1.0 guide, updated Dec 16, 2026), which follows Fubgun’s Atlas guide",
             "take": [
               [
