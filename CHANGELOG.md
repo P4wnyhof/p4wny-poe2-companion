@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.37
+
+### Atlas
+- **The Breach guide moved to the Atlas tab.** The Breach page now has three buttons: **How to** (the step-by-step from Ailith’s Breachstone to Xesht with your screenshots, how the Genesis Tree works and where the points come from, Hiveblood), **Atlas passives** and **Genesis Tree order**. It is the same text as the Guides tip, now next to the passives it goes with and in the Breach colours. The Guides tip is a short card with a button that opens it.
+- **Genesis Tree order has more in it.** The advice for each womb from the old guide joined it: ring and belt priorities, Rebirth on the Currency branch, and a Breachstones card.
+
 ## 0.16.36
 
 ### Market

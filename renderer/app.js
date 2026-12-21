@@ -1583,8 +1583,7 @@ const Tips = {
     }
     $$('#tipCards > details').forEach((d) => (d.open = true)); // on the Guides tab, their tabs show and hide them
     $$('#tipTabs button').forEach((b) => (b.onclick = () => this.section(b.dataset.tip)));
-    $$('#breachGuide .bgtabs button').forEach((b) => (b.onclick = () => this.breach(b.dataset.bg)));
-    this.breach(store.get('bgTab', 'start'));
+    $('#breachOpen').onclick = () => Atlas.openBreach('howto');
     this.section(store.get('tipTab', 'basics'));
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
@@ -1598,12 +1597,6 @@ const Tips = {
     $('#showTips').checked = this.enabled();
     $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
     Campaign.render();
-  },
-  // the Breach page has four parts, one at a time
-  breach(id) {
-    $$('#breachGuide .bgtabs button').forEach((b) => b.classList.toggle('on', b.dataset.bg === id));
-    $$('#breachGuide .bgpane').forEach((p) => { p.hidden = p.dataset.bgp !== id; });
-    store.set('bgTab', id);
   },
   // the three tips on the Guides tab: one at a time, and the one you were on is remembered
   section(id) {
@@ -3201,6 +3194,20 @@ const Atlas = {
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },
+  // open the Atlas on a page of the Breach passives (from the Guides tab)
+  openBreach(sub) { this.map = 'breach'; this.sub = sub; store.set('atlasMap', 'breach'); store.set('atlasSub', sub); $('#tabs [data-tab=atlas]').click(); if (this.data) this.draw(); },
+  // a little markup in the texts: **bold** and _italic_
+  md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])_(.+?)_(?=[\s).,]|$)/g, '$1<i>$2</i>'); },
+  // Breach only: how to get going (steps, pictures), in parts
+  howto(m) {
+    const h = m.howto, md = (t) => this.md(t), part = h.parts[this.how] ? this.how : h.tabs[0][0];
+    const call = (c) => `<div class="bgcall${c.warn ? ' warn' : ''}"><span aria-hidden="true">${c.ic}</span><div>${md(c.text)}</div></div>`;
+    const fig = (i) => `<figure class="bgfig"><img src="p4data://wiki/${esc(i.f)}" alt="${esc(i.cap)}"><figcaption>${esc(i.cap)}</figcaption></figure>`;
+    const steps = (arr, small) => `<div class="bgflow${small ? ' small' : ''}">` + arr.map((st, i) => `<div class="bgs"><span class="bgn1">${esc(st.n || i + 1)}</span><div class="bgb"><b>${esc(st.title)}</b>${st.text ? `<p>${md(st.text)}</p>` : ''}${st.img ? fig(st.img) : ''}${st.call ? call(st.call) : ''}</div></div>`).join('') + '</div>';
+    const block = (b) => b.lead ? `<p class="bglead">${md(b.lead)}</p>` : b.steps ? steps(b.steps, b.small) : b.fold ? `<details class="bgmore"><summary>${esc(b.fold.title)}</summary>${steps(b.fold.steps, true)}</details>` : b.img ? fig(b.img) : b.h ? `<h4 class="bgh">${esc(b.h)}</h4>` : b.tiles ? `<div class="bgtiles">${b.tiles.map(([ic, n, g, p]) => `<div class="bgtile"><span class="bgti" aria-hidden="true">${ic}</span><b>${esc(n)}</b><small>${esc(g)}</small><span class="bgpt">${esc(p)}</span></div>`).join('')}</div>` : b.note ? `<p class="bgn">${md(b.note)}</p>` : b.key ? `<div class="bgkey">${b.key.map(([c, t]) => `<div><span class="${esc(c)}"></span> ${esc(t)}</div>`).join('')}</div>` : b.badges ? `<div class="bgpts">${b.badges.map(([n, t]) => `<div class="bgp"><span class="bgplus">${esc(n)}</span><span>${esc(t)}</span></div>`).join('')}</div>` : b.call ? call(b.call) : '';
+    return `<div class="seg bgtabs">${h.tabs.map(([id, l]) => `<button type="button" data-how="${esc(id)}"${id === part ? ' class="on"' : ''}>${esc(l)}</button>`).join('')}</div>` + h.parts[part].map(block).join('') + `<p class="bgn bgsrc">${esc(h.footer)}</p>`;
+  },
+  how: store.get('atlasHow', 'start'),
   // Breach only: the order to take the Genesis Tree nodes of each womb, as the guides say
   genesis(m) {
     const g = m.genesis, tags = (s) => (s.from ? `<em class="atrec" title="${esc(s.src || '')}">${esc(s.from)}</em>` : '');
@@ -3221,11 +3228,12 @@ const Atlas = {
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
-      + (m.genesis ? `<div class="seg atsub"><button type="button" data-sub="passives"${this.sub !== 'genesis' ? ' class="on"' : ''}>Atlas passives</button><button type="button" data-sub="genesis"${this.sub === 'genesis' ? ' class="on"' : ''}>Genesis Tree order</button></div>` : '')
-      + (m.genesis && this.sub === 'genesis' ? this.genesis(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
+      + (m.genesis ? `<div class="seg atsub">${[['howto', 'How to'], ['passives', 'Atlas passives'], ['genesis', 'Genesis Tree order']].map(([k, l]) => `<button type="button" data-sub="${k}"${(this.sub || 'passives') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
+      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
       + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
       + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
+    $$('#atBody .bgtabs button').forEach((b) => (b.onclick = () => { this.how = b.dataset.how; store.set('atlasHow', this.how); this.draw(); }));
     $$('#atBody .atsub button').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }

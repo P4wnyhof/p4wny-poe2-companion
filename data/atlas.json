@@ -1598,7 +1598,7 @@
         ]
       ],
       "genesis": {
-        "intro": "In what order to take the nodes of each womb, as far as the guides I could read say. The game lights the faded nodes in its own fixed order as you birth (3 to 5 a birth); this is the order to spend your points on the ones that are lit. No guide I could read lists every node of every womb, so only what a guide says is here. The Rings and Belts are minion examples, the others are priorities, not a path.",
+        "intro": "In what order to take the nodes of each womb, as far as the guides I could read say. The game lights the faded nodes in its own fixed order as you birth (3 to 5 a birth); this is the order to spend your points on the ones that are lit. No guide I could read lists every node of every womb, so only what a guide says is here. The Rings and Belts are minion examples, the others are priorities, not a path. A Wombgift’s level follows the map it dropped in, which sets the item level and the best modifier tiers.",
         "wombs": [
           {
             "name": "Rings",
@@ -1629,6 +1629,12 @@
                 "note": "Increased buff effect of offerings, puppet master modifiers, skill speed for command skills, and minion cooldown recovery.",
                 "from": "aoeah",
                 "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Breach and Refined ring chances, minimum modifier level",
+                "note": "Raise them so low tiers are filtered out, then aim at caster, minion or attack and crit rolls.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
               }
             ]
           },
@@ -1667,6 +1673,12 @@
                 "note": "Pick one: minion damage per command skill, minion gigantism on recent revive, or surpassing chance for an extra projectile.",
                 "from": "aoeah",
                 "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "High-tier bases and the nodes that force modifiers",
+                "note": "Necrosis for minion mods, Sorcerer’s Scar for caster mods. Watch the minimum level.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
               }
             ]
           },
@@ -1693,6 +1705,12 @@
                 "note": "The usual route picks up the increased chance for these two.",
                 "from": "aoeah",
                 "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Rebirth",
+                "note": "10% chance that a birth does not use Hiveblood.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
               }
             ]
           },
@@ -1715,8 +1733,259 @@
                 "src": "From a search summary of Genesis Tree guides. Not confirmed on a page I could read."
               }
             ]
+          },
+          {
+            "name": "Breachstones",
+            "gift": "Revelatory Wombgift",
+            "points": 0,
+            "note": "The middle womb has no nodes.",
+            "steps": [
+              {
+                "name": "Stack splinters into Revelatory gifts",
+                "note": "300 Breach Splinters make one. Birth it for a Breachstone to reveal the next Stronghold.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
+              }
+            ]
           }
         ]
+      },
+      "howto": {
+        "tabs": [
+          [
+            "start",
+            "1 · Get started"
+          ],
+          [
+            "tree",
+            "2 · The tree"
+          ],
+          [
+            "blood",
+            "3 · Hiveblood"
+          ]
+        ],
+        "parts": {
+          "start": [
+            {
+              "lead": "Your first Stronghold, in order. Everything after step 1 is done from the Atlas."
+            },
+            {
+              "steps": [
+                {
+                  "title": "Take the Breachstone from Ailith",
+                  "text": "At the Monastery of the Keepers. It is a quest reward: pick it in her window.",
+                  "img": {
+                    "f": "breach-ailith-reward.webp",
+                    "cap": "Ailith’s reward window: take the Breachstone"
+                  },
+                  "call": {
+                    "ic": "⚠️",
+                    "warn": true,
+                    "text": "**Stuck?** Until you have taken it, the grey hand on the Atlas stays grey and does nothing."
+                  }
+                },
+                {
+                  "title": "Press the grey hand on the Atlas",
+                  "text": "**Reveal Breach Stronghold**. With the stone in your bags it says _Consumes Breachstone_. It marks a Stronghold in the fog of war.",
+                  "img": {
+                    "f": "breach-reveal-hand.webp",
+                    "cap": "The prompt on the Atlas"
+                  },
+                  "call": {
+                    "ic": "💡",
+                    "text": "You do **not** need the Atlas passive Tear Open the Rift for this."
+                  }
+                },
+                {
+                  "title": "Run the maps inward",
+                  "text": "From the edge of the cluster to the middle. You earn Breach Atlas passive points on the way."
+                },
+                {
+                  "title": "Hive Fortress",
+                  "text": "A map near the middle (a Tier 6 or higher Waystone). Fight to the centre, defend Ailith through the waves, then **run to the exit**. Dying in that escape fails it."
+                },
+                {
+                  "title": "Hive Colony: Nest of the Lords",
+                  "text": "At the very centre. Kill It That Was Tul and It That Was Esh (one shared health bar from 40%). Take the **Breachlord Sac**."
+                },
+                {
+                  "title": "Xesht",
+                  "text": "Back at the Monastery: the hidden door in the wall left of the Genesis Tree leads to the Dreamer. Put the Sac in the receptacle, clear the Twisted Domain, kill Xesht."
+                }
+              ]
+            },
+            {
+              "fold": {
+                "title": "Need more Breachstones? (the next Strongholds)",
+                "steps": [
+                  {
+                    "n": "a",
+                    "title": "Collect 300 Breach Splinters",
+                    "text": "They drop at the end of Breach encounters. Yours may sit in the Fragment tab."
+                  },
+                  {
+                    "n": "b",
+                    "title": "Combine them in your inventory",
+                    "text": "Take them out of the stash tab first; a stash tab does not combine them. (One source: split one off and drop it back if nothing happens. Not confirmed.)"
+                  },
+                  {
+                    "n": "c",
+                    "title": "Birth the Revelatory Wombgift",
+                    "text": "Put it in the middle womb of the Genesis Tree. It costs Hiveblood (about 3,400 at item level 80) and gives a Breachstone. You can also buy them."
+                  }
+                ]
+              }
+            }
+          ],
+          "tree": [
+            {
+              "img": {
+                "f": "breach-genesis-tree.webp",
+                "cap": "The Genesis Tree in the Monastery of the Keepers (a finished Breachstone on the ground)"
+              }
+            },
+            {
+              "h": "Four branches"
+            },
+            {
+              "tiles": [
+                [
+                  "💰",
+                  "Currency",
+                  "Lavish Wombgift",
+                  "15 points"
+                ],
+                [
+                  "📿",
+                  "Amulets",
+                  "Ornate Wombgift",
+                  "15 points"
+                ],
+                [
+                  "💍",
+                  "Rings",
+                  "Signet Wombgift",
+                  "10 points"
+                ],
+                [
+                  "🎗️",
+                  "Belts",
+                  "Banded Wombgift",
+                  "10 points"
+                ]
+              ]
+            },
+            {
+              "note": "The middle womb takes Revelatory Wombgifts and makes Breachstones. It has no nodes."
+            },
+            {
+              "h": "The nodes"
+            },
+            {
+              "key": [
+                [
+                  "k0",
+                  "Fully faded: still hidden"
+                ],
+                [
+                  "k1",
+                  "Partly faded: shown, lights up as you birth"
+                ],
+                [
+                  "k2",
+                  "Bright: click it to spend a point"
+                ]
+              ]
+            },
+            {
+              "steps": [
+                {
+                  "title": "Birth to light nodes",
+                  "text": "Each birth in a branch lights 3 to 5 nodes, so about 10 to 15 births open it. The gift’s level does not matter: use the cheapest."
+                },
+                {
+                  "title": "Spend points to take them",
+                  "text": "Points are separate from births (below). Respec is free. The order to spend them is on the Genesis Tree order page."
+                }
+              ],
+              "small": true
+            },
+            {
+              "h": "Where the points come from"
+            },
+            {
+              "badges": [
+                [
+                  "+2",
+                  "Enter a map with a Breach Hive"
+                ],
+                [
+                  "+1",
+                  "Finish your first Hive"
+                ],
+                [
+                  "+1",
+                  "Finish a Hive Fortress"
+                ],
+                [
+                  "+2",
+                  "Kill Tul and Esh"
+                ],
+                [
+                  "+2",
+                  "Kill Xesht"
+                ],
+                [
+                  "+2",
+                  "Atlas: Diverse Control (every womb)"
+                ],
+                [
+                  "+5",
+                  "Atlas: Growing Wealth (Currency)"
+                ],
+                [
+                  "+5",
+                  "Atlas: Exquisite Design (Amulets)"
+                ]
+              ]
+            },
+            {
+              "call": {
+                "ic": "❓",
+                "text": "**Only 2 nodes?** Only your first finished Hive counts, so more ordinary Hive maps add nothing. The rest are in the Stronghold (Get started)."
+              }
+            }
+          ],
+          "blood": [
+            {
+              "lead": "Hiveblood is the fuel for births. It cannot be traded and is capped at 100,000. The cost rises with the gift’s item level."
+            },
+            {
+              "steps": [
+                {
+                  "title": "Run Breach Tablets",
+                  "text": "Each tablet adds Breaches to the map. Look for “increased Hiveblood found in Maps” (30% to 60% is good). Tier 15 and 16 Waystones with many modifiers help."
+                },
+                {
+                  "title": "Kill the rares and the Breach bosses",
+                  "text": "That is where it drops. Killing the extra monsters gave about 15% more than closing the Breach at once."
+                },
+                {
+                  "title": "Take the small passives",
+                  "text": "Hiveblood Quantity on the Atlas (5%), the small Wombgift and Hiveblood passives on the tree, and Rebirth on the Currency branch (10% chance a birth is free of Hiveblood)."
+                }
+              ]
+            },
+            {
+              "call": {
+                "ic": "⚡",
+                "text": "**Quicker births:** hold Ctrl and click the birth button for quick mode, then click Wombgifts in your inventory."
+              }
+            }
+          ]
+        },
+        "footer": "Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8 (Dec 2026, patch 1.0), plus your own screenshots for Get started. Numbers not all checked in the game; trust the game where it differs."
       }
     },
     {
