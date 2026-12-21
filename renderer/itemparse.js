@@ -17,6 +17,19 @@
     Waystones: 'map.waystone', Tablets: 'map.tablet', Relics: 'sanctum.relic',
     'Skill Gems': 'gem.activegem', 'Support Gems': 'gem.supportgem', 'Meta Gems': 'gem.metagem'
   };
+  // the trade category of an item: the exact Item Class first, then the same class in the other plural or singular ("Tower Shield"
+  // for "Shields"), then the class and base names. A class the list does not know used to leave the category empty, and the
+  // search then ran on the base alone: every rarity, no mods, so it found other items.
+  function categoryOf(cls, base) {
+    if (CATEGORY[cls]) return CATEGORY[cls];
+    const sing = (x) => x.toLowerCase().replace(/ies$/, 'y').replace(/ves$/, 'f').replace(/s$/, '');
+    for (const k of Object.keys(CATEGORY)) if (sing(k) === sing(cls || '')) return CATEGORY[k];
+    const t = (cls || '') + ' | ' + (base || '');
+    if (/buckler/i.test(t)) return 'armour.buckler';
+    if (/shield/i.test(t)) return 'armour.shield';
+    if (/foc(us|i)/i.test(t)) return 'armour.focus';
+    return '';
+  }
   const GEAR = /^(armour|accessory|weapon|jewel|flask)/;
   // martial weapons are priced by DPS (like the trade site); caster weapons (wands, staves, sceptres) are not
   const MARTIAL = /^weapon\.(claw|dagger|onesword|oneaxe|onemace|spear|flail|twosword|twoaxe|twomace|warstaff|talisman|bow|crossbow|unarmed)$/;
@@ -75,7 +88,7 @@
         it.mods.push({ line: s, tag });
       }
     }
-    it.category = CATEGORY[it.cls] || '';
+    it.category = categoryOf(it.cls, it.base);
     // magic items: the base is hidden in "Prefix Base of Suffix" — the trade base list resolves it later
     return it;
   }

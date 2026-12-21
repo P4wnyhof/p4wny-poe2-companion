@@ -99,7 +99,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) text = t; }
     if (!text) text = await readClip(); // Electron saw nothing: ask Windows directly
     if (before) setTimeout(() => elWrite(before), 200); // give the clipboard back
-    log(text ? 'copied item ok' : 'copy found no item');
+    log(text ? 'copied item ok (' + ((String(text).match(/^Item Class: (.+)$/m) || [])[1] || '?').trim() + ')' : 'copy found no item'); // the Item Class is logged to find items the app does not know
     return text;
   }
 

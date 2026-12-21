@@ -2,6 +2,9 @@
 
 ## 0.16.37
 
+### Price check
+- **Tower shields (and other items whose Item Class the app did not know) searched the wrong items.** When the game’s Item Class was not in the app’s list, the search ran on the base type alone: any rarity and none of your mods, so it showed other items (a Spirit Rook tower shield found a Glyph Sanctuary with different mods). The class is now also matched in its other plural or singular and by the base name (a shield is a shield), so these items are searched with their mods again. The Item Class of each copied item is written to the price check log (pricecheck.log) so a class that is still unknown can be found. Restart the app for this one.
+
 ### Route
 - **Enigma Chambers: the unclear "Create a new map area" step is now "Go back to the Burning Monolith".** After Count Geonor (Western) and Doryani (Eastern) the route said to create a new Enigma Chamber map area, which no guide backs up. It now tells you to open the Map Device in your hideout, pick The Burning Monolith on the Atlas and press Traverse (with your screenshot). The Western step goes on to the Eastern Gateway from there. Each visit back ends the same way: speak to Doryani first, then place that chamber’s Crisis Fragment into the Sealed Passageway (with a screenshot of its three slots). The made-up "Enter Eastern Enigma Chamber" step after the Eastern Gateway beacon is gone.
 
