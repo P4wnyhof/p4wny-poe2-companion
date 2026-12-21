@@ -181,7 +181,8 @@
 
   function query(item, f, opts) {
     opts = opts || {};
-    const q = { query: { status: { option: opts.status || 'online' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
+    // the site’s default: Instant Buyout and In Person ("online" is In Person only and hid every instant-buyout listing)
+    const q = { query: { status: { option: opts.status || 'available' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
     const type = {}, misc = {};
     if (item.rarity === 'Unique' && item.name && !item.unidentified) { q.query.name = item.name; q.query.type = item.base; type.rarity = { option: 'unique' }; }
     else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
