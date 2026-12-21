@@ -3983,7 +3983,8 @@ const MapRun = {
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
-    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map|Endgame/i.test(String(Xp.area?.id || '')) && !this.isFolded();
+    // only in the hideout or a town: in another kind of area (a league tower, the Abyss, a Delirium or Breach instance) the last map's card was a stale card that looked like the area you just walked into
+    const r = this.run, id = String(Xp.area?.id || ''), show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map|Endgame/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
