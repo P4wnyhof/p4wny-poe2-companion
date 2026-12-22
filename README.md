@@ -14,7 +14,7 @@
 
 <br>
 
-**PoE2 Trailguide** sits on top of Path of Exile 2 and tells you where to go and what to do next. It reads the game's own log file, so it knows which zone you are in, ticks off what you have done, and walks you through every act, and then through your maps in the endgame. Market prices, a vendor search builder and a speedrun timer are one click away.
+**PoE2 Trailguide** sits on top of Path of Exile 2 and tells you where to go and what to do next. It reads the game's own log file, so it knows which zone you are in, ticks off what you have done, and walks you through every act, and then through your maps and your Atlas in the endgame. Market prices, a price check for any item, a coach for earning currency, a vendor search builder and a speedrun timer are one click away.
 
 It is not a bot and it never touches the game. It only reads `Client.txt` and public web data.
 
@@ -79,10 +79,11 @@ Under the map is **the one thing to do next**, then every step in the zone as a 
 
 <img align="left" src="docs/screenshots/character.webp" width="300" alt="The character tab with the switch character column">
 
-The first tab is a card about the character you are playing: class, level, how much of the route is done, where you are, and the next step with a button to the Campaign.
+The first tab has three pages:
 
-- **Switch character** lives on the right. Every other character is a medallion with its class symbol, name and level. Click one to track it, or use the **‹ ›** arrows to cycle through all of them. Each character keeps its own progress.
-- Under it is **your build** from the game's build planner: the recommended gear (with the level the build wears each piece from) and the skills with their support gems, for your level.
+- **Characters**: a select screen like the game's own. Every character is a framed card with their class, level, where they are in the campaign and a progress bar. Press one to track it; each character keeps its own progress.
+- **Build**: your build from the game's build planner, with the recommended gear (and the level the build wears each piece from) and the skills with their support gems, for your level. You can also **import a `.build` file** (as Maxroll and Mobalytics export them).
+- **Hall of Fame**: your mapping history as trophies and ranks, from Newcomer up to Atlas Master: maps played, success rate, time in maps, deaths, flawless wins and streaks.
 
 <br clear="left">
 
@@ -95,6 +96,22 @@ Once the campaign is done, the overlay follows your **maps**. It times each one 
 - **By map** and **By tier**: average and best time, average and total deaths, and your success rate.
 - Changes like a stock ticker: ▼ green is better than before, ▲ red is worse.
 - A line that names **the best tier for your gear**: the highest one you handle comfortably that still gives full XP at your level. A tier you keep failing is no longer recommended.
+- **👍 / 👎 a map** to keep a list of the maps you like and the ones you don't. A map you liked shines once when you walk into it again.
+- **⊘ a run** you left early or that was a fluke, and it stops counting in the averages.
+
+<br clear="right">
+
+### The Atlas, point by point
+
+<img align="right" src="docs/screenshots/atlas.webp" width="300" alt="The Atlas tab: the Core Next steps page">
+
+The **Atlas** tab has a page for each atlas tree: Core, Abyss, Ritual, Breach, Delirium, Expedition, Temple and Hilda. Every passive is a node and its options branch from it. Pick one and it lights up with its drops, each at today's price, so you can see what an option is worth.
+
+- **Core** opens on a **Next steps** page: the order to take your first 30 points from current 1.0 guides, which passive needs a Gateway, Enigma Chamber or the Burning Monolith first, and alternative routes for mapping, item rarity and bossing.
+- **A map of the tree**, drawn as the game has it, with your route on it: the step you are on is numbered, later steps are outlined and taken passives are filled. Press a node to mark it.
+- **Mark the passives you have taken**, and the guide moves on to what comes next.
+- **Breach** has a step-by-step **How to** (from Ailith's Breachstone to Xesht) and the order to take the **Genesis Tree** for each womb.
+- Each option shows the **guides' pick** and tells you when a row is only a guess.
 
 <br clear="right">
 
@@ -104,10 +121,20 @@ Once the campaign is done, the overlay follows your **maps**. It times each one 
 
 Live data from [poe.ninja](https://poe.ninja), with a chart in every row, the period written out, and the list ordered from the biggest gain to the biggest fall.
 
+- **Search and sort** the list, pick the currency you think in (Divine, Exalted or Chaos), and read the three main rates at the top. Point at an item to see **what it does**, its price and how many fit in a stack.
+- **Three carousels of this week's biggest movers**: early, mid and late season currency.
 - Click an item for a **full price chart** (7 days, 14 days, 30 days or the whole season) and **tips**: worth converting, worth keeping, near its high or low, with the **day of the season** and what past leagues usually did.
-- **Heatmap** and **Flips** views, a **watchlist** with alerts, and a full-size **economy tracker** window (`Ctrl+Shift+E`).
-- **Price check any item**: hover it in the game and press `Ctrl+D`. A popup shows a fair price, the cheapest listings and the mods as search filters, and opens the search on the trade site.
+- **Heatmap** and **Flips** views, a **watchlist** with alerts, **★ Favorites** for items you want to remember (paste an item from the game and note what you sold it for), and a full-size **economy tracker** window (`Ctrl+Shift+E`).
 - It asks poe.ninja **at most once a day** and keeps the answer on disk, so it is gentle on their servers.
+
+### Price check any item
+
+Hover an item in the game and press `Ctrl+D`. A popup shows a fair price, the cheapest listings and the mods as search filters, and opens the search on the trade site.
+
+- It searches **Instant Buyout and In Person**, like the trade site's default, and finds the right category for shields, tower shields, targes and the rest.
+- The price is worked out from listings **spread down the first hundred**, not only the cheapest few, and listings far below the market price (price-fixers) are **dimmed**.
+- Hover a listing to see it **next to your own item**, with each mod's roll in green (better) or red (worse).
+- Currency, fragments and uniques show their **poe.ninja value with a 7-day chart**. Skill gems have a button to the builds that use them.
 
 <br clear="left">
 
@@ -128,7 +155,7 @@ Start it when your run begins; it splits every act by itself, compares against y
 <img src="docs/screenshots/regex.webp" alt="The regex builder" width="100%">
 
 **📜 Regex builder**<br>
-Click the stats you want, copy the string, paste it into the vendor, stash or relic search. It counts the 250 characters the game allows and has presets for every act.
+Click the stats you want, copy the string, paste it into the vendor, stash or relic search. It counts the 250 characters the game allows and has presets for every act, plus groups for flasks and quality.
 
 </td>
 </tr>
@@ -147,6 +174,24 @@ Build guides from the best-known creators, sorted by class (yours first), plus s
 
 **🔍 Compact mode**<br>
 Press `Ctrl+Shift+↓` to shrink the overlay to just the zone, its level, your next step and the timer. Scroll the mouse wheel to look at the other steps. Collapse it to a small icon when you need the screen.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/screenshots/money.webp" alt="The Money tab" width="100%">
+
+**💰 Money**<br>
+A coach for the ways to earn currency in the 1.0 money video: Gold into Exalted Orbs, forcing valuable Essences, Doryani's waystones, flasks with two good stats and more. It suggests the one to try next with today's prices, walks you through it step by step and lets you log what you earned.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/screenshots/tools.webp" alt="The Tools tab" width="100%">
+
+**🧰 Tools**<br>
+The regex builder and the timer, and one-click links to the sites everyone uses: Craft of Exile, poe.ninja, Mobalytics, PoE2DB, Maxroll, Path of Building and the trade site.
 
 </td>
 </tr>

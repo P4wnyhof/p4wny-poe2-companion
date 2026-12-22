@@ -3,10 +3,22 @@
 The long version of everything the app does. For the short, illustrated tour see the [README](../README.md).
 
 ## Character tab
-A card about the character you play: class symbol, name, level and class, a ring for how much of the route is done, where you are (act and zone, or the EndGame), and the next step in a highlighted box with a button to the Campaign. On the right, **Switch character** shows a medallion for each of your other characters (click one to switch to it); the ‹ › arrows cycle through all of them. Under the card is **your build** from the game's build planner: its name, class, author and passive points, the recommended gear (each tile has the level the build wears it from) and the skills with their support gems, for your level. The app opens on the tab you used last.
+Three pages: **Characters** (a select screen: every character is a framed card with class, level, where they are in the campaign and a progress bar; press one to switch to it, **＋ New character** starts a new one), **Build** (your build from the game's build planner: name, class, author and passive points, the recommended gear, each tile with the level the build wears it from, and the skills with their support gems, for your level; **Import** takes a `.build` file as Maxroll and Mobalytics export it, and you can drop a file anywhere on the page) and **Hall of Fame** (your mapping as ranks from Newcomer to Atlas Master, a win streak, and trophy badges for maps, flawless runs, streaks, tiers, liked maps and time). The level badge in the top bar opens this tab. The app opens on the tab you used last.
 
 ## Mapping tab (endgame)
-Once the campaign is done, the maps you play are tracked from the game log: how long you were in each, how many times you died, and whether it was a success. **✓ Mark done** on the map card asks Success or Failed. Three views: **Maps** (the list), **By map** (average and best time, average and total deaths, success rate) and **By tier**. Changes are shown like a stock ticker (green ▼ is better, red ▲ is worse), and a line names the best tier for your gear: the highest one you handle comfortably that still gives full XP at your level. The map clock keeps counting through a trip to the hideout and back. The map card folds away about 7 seconds after you mark a map done.
+Once the campaign is done, the maps you play are tracked from the game log: how long you were in each, how many times you died, and whether it was a success. **✓ Mark done** on the map card asks Success or Failed. Three views: **Maps** (the list), **By map** (average and best time, average and total deaths, success rate) and **By tier**. Changes are shown like a stock ticker (green ▼ is better, red ▲ is worse), and a line names the best tier for your gear: the highest one you handle comfortably that still gives full XP at your level. The map clock keeps counting through a trip to the hideout and back. The map card folds away about 7 seconds after you mark a map done. **👍 / 👎** on the map card mark a kind of map as liked or disliked (a 👍 👎 view lists them), and **⊘** on a run in the list leaves it out of every number. The "Last map" card shows only in the hideout or a town, never in another kind of area such as a league tower.
+
+## Atlas tab
+A page for each atlas tree (Core, Abyss, Ritual, Breach, Delirium, Expedition, Temple, Hilda), drawn like the passive tree: each passive is a node, its options branch from it, and the option you pick is lit and shows its drops with today's price in the currency picked at the top (the same one as the Market tab). The number on an option is one of each drop added up: the potential, not an income, because drop chances are not known. An option's **Guides** tag shows the order the newest 1.0 guides recommend, and a row that is only a guess says so. Passives that are not a pick-one choice have **Mark as taken**. Content that always drops sits under a **Loot** heading.
+- **Core** has a **Next steps** page (the first 30 points in order, from ConquestCapped's starter tree and OnlyFarms' routes for mapping, item rarity and bossing, with a warning where a passive needs a Gateway, an Enigma Chamber, the Burning Monolith or a Hall first) and an **All passives** page. Marks are shared between the two.
+- **Breach** has three pages: **How to** (Ailith's Breachstone to Xesht, how the Genesis Tree works, Hiveblood), **Atlas passives** and **Genesis Tree order** for each womb.
+- The data is in `data/atlas.json`, so more pages can be added without changing the app.
+
+## Money tab
+A coach for the ways to earn currency in the 1.0 money video. The first page suggests the one to try next, with today's price for each; below it are all nine ways as tiles. A way is walked through step by step (the idea, each step with a **Done** button, then a short quiz, today's prices next to what the video said, and a log of what you earned). The text is in `data/money.json`.
+
+## Tools tab
+Starts on an overview with cards for the in-app tools (the **Regex** builder and the **Timer**) and for the sites everyone uses: Craft of Exile, poe.ninja (prices and builds), Mobalytics, PoE2DB, the PoE2 wiki, Maxroll, FilterBlade, Path of Building and the official trade site. They open in your browser.
 
 ## Looks
 Settings → Overlay → **Look**: **Fantasy** (the default; engraved slabs, a metal frame with filigree corners, stone waypoint nodes on the campaign map) or **Minimalist** (the plain dark look). Both fade with the **Background opacity** slider.
@@ -14,7 +26,7 @@ Settings → Overlay → **Look**: **Fantasy** (the default; engraved slabs, a m
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The app presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
-- the cheapest listings with seller online status and how long they've been listed; hover one to see it next to your own item (icon, name, stats and mods, like in the game) and its seller
+- the cheapest listings with seller online status and how long they've been listed. It searches **Instant Buyout and In Person**, like the trade site's default, and for a long list it looks at listings spread down the first hundred, so a few price-fixers at the bottom don't set the price; listings far below the poe.ninja price are dimmed. Every price shows ex, chaos or div after its icon; hover one to see it next to your own item (icon, name, stats and mods, like in the game) and its seller
 - for martial weapons, the weapon's **total DPS** (plus physical / elemental DPS) as a filter, like the trade site
 - the item's mods as search filters: tick, untick or change the minimums, then press Search again
 - **Open on trade site** to see the full search in your normal browser (where you're logged in, so you can whisper sellers)
@@ -99,6 +111,8 @@ Live data from poe.ninja, cached for 10 minutes. There are three views:
 - **List**: prices with 7-day trend lines. Click two rows to compare them (e.g. "1 Divine = 312 Exalted"). **⇄** switches the price unit.
 - **Heatmap**: one tile per item, coloured by 7-day change and sized by trade volume.
 - **Flips**: cross-rate gaps (an item that's cheaper or pricier in its most-traded pair than its average value), plus the top risers and fallers. These are ideas only: check in-game before trading.
+
+Also: a search box, sorting by item, price or change (press a column title), a **currency box** (Divine, Exalted or Chaos) that every price and chart follows, the three main rates at the top, three **carousels** of the week's biggest movers (early, mid and late season), and hover cards that say what an item does. The lists include the Forgemarks (Auric Gold and friends). **★ Favorites** keeps items you paste from the game (Ctrl+C on the item, then paste), drawn the way the game shows them, with a "Sold for" price.
 
 ## Pictures (offline cache)
 Item and currency pictures are downloaded **once**, saved to `%APPDATA%\PoE2 Trailguide\icon-cache` and loaded from disk from then on, so they also work offline. The folder is capped at 4,000 files (a few MB). To ship pictures with the app instead, copy files from that cache into `resources/app/data/icons` (same names). Those are used first and never downloaded. They are GGG's artwork, so bundling them is your call.
