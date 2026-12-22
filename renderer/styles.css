@@ -26,6 +26,7 @@ input, select { width: 100%; } input[type=range] { padding: 0; }
 a { color: var(--gold2); text-decoration: none; } a:hover { text-decoration: underline; }
 code { font-family: Consolas, monospace; }
 .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; } .row > * { flex: 1; } .row > button { flex: 0 0 auto; }
+.scale-row > span:first-child { flex: 0 0 auto; } .scale-row > #scaleVal { flex: 0 0 3.2em; text-align: right; }
 h3 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
 section input { margin: 4px 0; }
 

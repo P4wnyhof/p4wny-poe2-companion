@@ -196,7 +196,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   function showPopup(text) {
     const S = getSettings();
     const cur = screen.getCursorScreenPoint(), wa = screen.getDisplayNearestPoint(cur).workArea;
-    const w = 440, h = Math.min(640, wa.height - 40);
+    const z = Math.min(2, Math.max(0.75, +S.scale || 1)); // UI scale from Settings → Overlay
+    const w = Math.min(Math.round(440 * z), wa.width - 16), h = Math.min(Math.round(640 * z), wa.height - 40);
     const x = Math.min(Math.max(wa.x + 8, cur.x + 24), wa.x + wa.width - w - 8), y = Math.min(Math.max(wa.y + 8, cur.y - 120), wa.y + wa.height - h - 8);
     pending = { text, league: S.league || '' };
     if (pcWin && !pcWin.isDestroyed()) {
@@ -210,6 +211,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true }
     });
     pcWin.setAlwaysOnTop(true, 'screen-saver');
+    pcWin.webContents.on('did-finish-load', () => { if (pcWin && !pcWin.isDestroyed()) pcWin.webContents.setZoomFactor(Math.min(2, Math.max(0.75, +getSettings().scale || 1))); });
     pcWin.loadFile(path.join(rendererDir, 'pricecheck.html'));
     pcWin.once('ready-to-show', () => { pcWin.show(); pcWin.focus(); });
     pcWin.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
@@ -356,5 +358,5 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   app.on('will-quit', () => { try { ps && ps.kill(); } catch {} });
   setTimeout(startKeys, 3000); // warm up so the first check is instant
-  return { trigger, showPopup };
+  return { trigger, showPopup, window: () => pcWin };
 };

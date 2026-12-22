@@ -819,6 +819,14 @@ async function initSettings() {
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
   $('#opacity').oninput = (e) => window.api.setSettings({ opacity: +e.target.value });
+  // scale: the % label follows the slider while dragging; the zoom is applied on release
+  // (zooming mid-drag would move the slider out from under the mouse)
+  const showScale = (v) => ($('#scaleVal').textContent = Math.round(v * 100) + '%');
+  const setScale = (v) => { $('#scale').value = v; showScale(v); S.scale = v; window.api.setSettings({ scale: v }); };
+  $('#scale').value = S.scale || 1; showScale(+$('#scale').value); // the slider clamps an old out-of-range value
+  $('#scale').oninput = (e) => showScale(+e.target.value);
+  $('#scale').onchange = (e) => setScale(+e.target.value);
+  $('#scaleReset').onclick = () => setScale(1);
   $('#resetProgress').onclick = () => { Campaign.reset(); toast('Campaign progress reset'); };
   $('#openData').onclick = () => window.api.openDataFolder();
   $('#saveSettings').onclick = async () => {
