@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+- **Fix: popular supports (Ctrl+D on a gem) opened Standard**, where there are almost no builds. It now always opens the current league's builds on poe.ninja (taken from poe.ninja's own league list, so HC and SSF work too) and jumps to the linked gems.
+- **The companion follows the current league automatically** (prices, price check, supports) — e.g. it switches from Standard or an ended league to Conquerors of Wraeclast. A league you pick yourself in the Prices tab sticks.
+
 ## 0.13.0
 - **Campaign: Acts V and VI (PoE2 1.0)** with every zone in order, area levels, required and optional bosses, and all permanent rewards: Act V gives 4 Weapon Set Passive Skill Points (Thrax and Armando), +40 Spirit (Gemcrust Skull, Blighted Crypt) and 5% maximum Life (Mysterious Vial); Act VI gives 4 more (Oriana and Doryani in the Ziggurat Refuge). Includes the Eternal Pantheon statue-puzzle solution and side-area tips.
 - The Interludes are gone (1.0 removed them).

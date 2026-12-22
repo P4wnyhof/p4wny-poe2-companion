@@ -2,7 +2,7 @@
 // Like Exiled Exchange 2: PoE2 puts the hovered item's text on the clipboard on Ctrl+C.
 // Trade requests run inside a hidden pathofexile.com page (own session), so they behave
 // exactly like the trade website in a browser, and a login there gives account rate limits.
-const { BrowserWindow, ipcMain, clipboard, screen, shell, Menu } = require('electron');
+const { BrowserWindow, ipcMain, clipboard, screen, shell, Menu, net } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -249,9 +249,34 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   // Opens poe.ninja's own page (no scraping of their protected API): always current, and visits count for them.
   let ninjaWin = null;
   const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  function openNinjaBuilds(skill) {
+  // poe.ninja's league list for builds: the current challenge league (or its HC/SSF version if that's the
+  // league you picked). Standard has almost no builds, so it is never used here.
+  let ninjaLeagues = null, ninjaLeaguesAt = 0;
+  async function buildsLeague() {
+    if (!ninjaLeagues || Date.now() - ninjaLeaguesAt > 3600e3) {
+      try {
+        const r = await net.fetch('https://poe.ninja/poe2/api/data/build-index-state', { headers: { Accept: 'application/json' } });
+        if (r.ok) { ninjaLeagues = ((await r.json()).leagueBuilds || []).filter((l) => l.category === 0 && l.leagueUrl); ninjaLeaguesAt = Date.now(); }
+      } catch (e) { log('build leagues failed', String(e)); }
+    }
+    const want = slug(getSettings().league);
+    if (ninjaLeagues?.length) {
+      const exact = ninjaLeagues.find((l) => slug(l.leagueName) === want);
+      if (exact) return exact.leagueUrl;
+      return ninjaLeagues[0].leagueUrl; // poe.ninja lists the current softcore challenge league first
+    }
+    // offline fallback: the trade site's newest non-Standard league
+    try {
+      const r = await tradeData('leagues'); const ls = r.ok ? r.data.result.map((l) => l.id) : [];
+      const pick = ls.find((l) => slug(l) === want && !/^(standard|hardcore)$/.test(want)) || ls.find((l) => !/^(hc |hardcore|standard|ssf )/i.test(l));
+      if (pick) { const hc = /^hc /i.test(pick); return slug(pick.replace(/^hc /i, '')) + (hc ? 'hc' : ''); } // poe.ninja writes HC at the end
+    } catch {}
+    return 'standard';
+  }
+  async function openNinjaBuilds(skill) {
     skill = String(skill || '').trim(); if (!skill || skill.length > 80) return;
-    const league = slug(getSettings().league) || 'standard';
+    const league = await buildsLeague();
+    log('poe.ninja builds league', league);
     const url = `https://poe.ninja/poe2/builds/${league}?skills=${encodeURIComponent(skill).replace(/%20/g, '+')}`;
     const find = `(() => new Promise((done) => {
       let n = 0; const want = ${JSON.stringify(skill.toLowerCase() + ' linked gems')};

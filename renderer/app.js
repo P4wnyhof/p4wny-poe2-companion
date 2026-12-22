@@ -564,6 +564,13 @@ const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
   ready: false, rows: [], unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
+  // at startup: follow the current league (first in poe.ninja's list) unless you picked one yourself
+  async syncLeague() {
+    const r = await window.api.ninja('/leagues'); if (!r.ok) return;
+    const d = r.data, ls = (Array.isArray(d) ? d : d.leagues || d.economyLeagues || []).map((l) => l.id || l.name || l);
+    if (!ls.length || (S.leaguePinned && ls.includes(S.league))) return;
+    if (S.league !== ls[0]) { S.league = ls[0]; await window.api.setSettings({ league: S.league }); }
+  },
   async init() {
     const pk = () => { $('#pcKey').textContent = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl'); };
     pk(); this.pk = pk;
@@ -575,7 +582,8 @@ const Prices = {
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ex:Currency');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
-    $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
+    // a league you pick yourself sticks; otherwise the companion follows the current league (first in poe.ninja's list)
+    $('#league').onchange = () => { S.league = $('#league').value; S.leaguePinned = true; window.api.setSettings({ league: S.league, leaguePinned: true }); this.load(); };
     $('#psearch').oninput = () => this.draw();
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#punit').onclick = () => { this.alt = !this.alt; store.set('palt', this.alt); this.draw(); };
@@ -586,7 +594,9 @@ const Prices = {
     if (r.ok) { const d = r.data; leagues = (Array.isArray(d) ? d : d.leagues || d.economyLeagues || []).map((l) => ({ id: l.id || l.name || l, name: l.name || l.displayName || l.id || l })); }
     if (!leagues.length) leagues = [{ id: 'Standard', name: 'Standard' }];
     $('#league').innerHTML = leagues.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-    $('#league').value = leagues.some((l) => l.id === S.league) ? S.league : leagues[0].id;
+    const keep = S.leaguePinned && leagues.some((l) => l.id === S.league);
+    $('#league').value = keep ? S.league : leagues[0].id;
+    if (r.ok && $('#league').value !== S.league) { S.league = $('#league').value; window.api.setSettings({ league: S.league }); } // follow the new league
     if (!r.ok) $('#pstatus').textContent = 'Could not load leagues: ' + r.error;
     this.load();
   },
@@ -979,6 +989,7 @@ $('#btnQuit').onclick = () => window.api.quit();
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
   window.api.onToast((m) => toast(m, 4000));
   Update.init();
+  Prices.syncLeague().catch(() => {});
   const applyCollapsed = (c) => { document.body.classList.toggle('collapsed', !!c?.on); document.body.classList.toggle('mini-timer', !!c?.on && c.kind === 'timer'); Timer.tick(); };
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
