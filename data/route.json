@@ -5087,15 +5087,26 @@
       "needs": [
        "endgame-western-enigma-chamber-14"
       ],
-      "text": "Create a new {loc:Western Enigma Chamber} map area",
-      "near": "The wiki says a Waystone is used for this (not checked in the game)"
+      "text": "Go back to the {loc:Burning Monolith}: open the {item:Map Device} in your hideout, pick {loc:The Burning Monolith} on the Atlas and press Traverse",
+      "near": "The Traverse button shows a cost (3 in our run)",
+      "img": { "file": "local-burning-monolith-traverse.webp", "cap": "The Burning Monolith on the Atlas, with the Traverse button", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-western-enigma-chamber-16",
-      "needs": [
-       "endgame-western-enigma-chamber-15"
-      ],
-      "text": "Return to the {loc:Burning Monolith}, then enter {loc:Eastern Gateway}"
+      "needs": ["endgame-western-enigma-chamber-15"],
+      "text": "Speak to {npc:Doryani} first",
+      "img": { "file": "local-burning-monolith-doryani.webp", "cap": "Doryani, right where you arrive in the Burning Monolith", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "endgame-western-enigma-chamber-17",
+      "needs": ["endgame-western-enigma-chamber-16"],
+      "text": "Place the {item:Ancient Crisis Fragment} into the {item:Sealed Passageway}",
+      "img": { "file": "local-sealed-passageway.webp", "cap": "The Sealed Passageway: Insert three Crisis Fragments to gain access to the Monolith", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "endgame-western-enigma-chamber-18",
+      "needs": ["endgame-western-enigma-chamber-17"],
+      "text": "Enter {loc:Eastern Gateway}"
      }
     ],
     "notes": [
@@ -5142,13 +5153,6 @@
       ],
       "text": "Ride the elevator and activate the {item:Precursor Beacon}",
       "img": { "file": "local-eastern-gateway-beacon.webp", "cap": "The Precursor Beacon: click the golden beam", "credit": "in-game screenshot" }
-     },
-     {
-      "id": "endgame-eastern-gateway-20",
-      "needs": [
-       "endgame-eastern-gateway-19"
-      ],
-      "text": "Enter {loc:Eastern Enigma Chamber}"
      }
     ],
     "notes": [
@@ -5181,15 +5185,9 @@
       "needs": [
        "endgame-eastern-enigma-chamber-22"
       ],
-      "text": "Create a new {loc:Eastern Enigma Chamber} map area",
-      "near": "The wiki says a Waystone is used for this (not checked in the game)"
-     },
-     {
-      "id": "endgame-eastern-enigma-chamber-24",
-      "needs": [
-       "endgame-eastern-enigma-chamber-23"
-      ],
-      "text": "Return to the {loc:Burning Monolith}"
+      "text": "Go back to the {loc:Burning Monolith}: open the {item:Map Device} in your hideout, pick {loc:The Burning Monolith} on the Atlas and press Traverse",
+      "near": "The Traverse button shows a cost (3 in our run)",
+      "img": { "file": "local-burning-monolith-traverse.webp", "cap": "The Burning Monolith on the Atlas, with the Traverse button", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
@@ -5206,9 +5204,19 @@
     "tags": [],
     "tasks": [
      {
+      "id": "endgame-burning-monolith-2-24",
+      "text": "Speak to {npc:Doryani} first",
+      "near": "He waits next to where you arrive",
+      "img": { "file": "local-burning-monolith-doryani.webp", "cap": "Doryani, right where you arrive in the Burning Monolith", "credit": "in-game screenshot" }
+     },
+     {
       "id": "endgame-burning-monolith-2-25",
-      "text": "Activate the {item:Sealed Passageway}",
-      "near": "The wiki says the Crisis Fragments are needed (not checked in the game)"
+      "needs": [
+       "endgame-burning-monolith-2-24"
+      ],
+      "text": "Place the {item:Weathered Crisis Fragment} into the {item:Sealed Passageway}",
+      "near": "It says: Insert three Crisis Fragments to gain access to the Monolith. Where the third one comes from is not checked yet",
+      "img": { "file": "local-sealed-passageway.webp", "cap": "The Sealed Passageway: Insert three Crisis Fragments to gain access to the Monolith", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-burning-monolith-2-26",

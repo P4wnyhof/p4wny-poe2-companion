@@ -6,7 +6,7 @@
   // Item Class line → trade category id
   const CATEGORY = {
     'Body Armours': 'armour.chest', Helmets: 'armour.helmet', Gloves: 'armour.gloves', Boots: 'armour.boots',
-    Shields: 'armour.shield', Foci: 'armour.focus', Bucklers: 'armour.buckler', Quivers: 'armour.quiver',
+    Shields: 'armour.shield', 'Tower Shields': 'armour.towershield', Targes: 'armour.targe', 'Crest Shields': 'armour.crestshield', Foci: 'armour.focus', Bucklers: 'armour.buckler', Quivers: 'armour.quiver',
     Amulets: 'accessory.amulet', Rings: 'accessory.ring', Belts: 'accessory.belt',
     Claws: 'weapon.claw', Daggers: 'weapon.dagger', 'One Hand Swords': 'weapon.onesword', 'One Hand Axes': 'weapon.oneaxe',
     'One Hand Maces': 'weapon.onemace', Spears: 'weapon.spear', Flails: 'weapon.flail',
@@ -17,6 +17,22 @@
     Waystones: 'map.waystone', Tablets: 'map.tablet', Relics: 'sanctum.relic',
     'Skill Gems': 'gem.activegem', 'Support Gems': 'gem.supportgem', 'Meta Gems': 'gem.metagem'
   };
+  // the trade category of an item: the exact Item Class first, then the same class in the other plural or singular ("Tower Shield"
+  // for "Shields"), then the class and base names. A class the list does not know used to leave the category empty, and the
+  // search then ran on the base alone: every rarity, no mods, so it found other items.
+  function categoryOf(cls, base) {
+    if (CATEGORY[cls]) return CATEGORY[cls];
+    const sing = (x) => x.toLowerCase().replace(/ies$/, 'y').replace(/ves$/, 'f').replace(/s$/, '');
+    for (const k of Object.keys(CATEGORY)) if (sing(k) === sing(cls || '')) return CATEGORY[k];
+    const t = (cls || '') + ' | ' + (base || '');
+    if (/buckler/i.test(t)) return 'armour.buckler';
+    if (/tower shield/i.test(t)) return 'armour.towershield';
+    if (/crest shield/i.test(t)) return 'armour.crestshield';
+    if (/targe/i.test(t)) return 'armour.targe';
+    if (/shield/i.test(t)) return 'armour.shield';
+    if (/foc(us|i)/i.test(t)) return 'armour.focus';
+    return '';
+  }
   const GEAR = /^(armour|accessory|weapon|jewel|flask)/;
   // martial weapons are priced by DPS (like the trade site); caster weapons (wands, staves, sceptres) are not
   const MARTIAL = /^weapon\.(claw|dagger|onesword|oneaxe|onemace|spear|flail|twosword|twoaxe|twomace|warstaff|talisman|bow|crossbow|unarmed)$/;
@@ -75,7 +91,7 @@
         it.mods.push({ line: s, tag });
       }
     }
-    it.category = CATEGORY[it.cls] || '';
+    it.category = categoryOf(it.cls, it.base);
     // magic items: the base is hidden in "Prefix Base of Suffix" — the trade base list resolves it later
     return it;
   }
@@ -165,11 +181,12 @@
 
   function query(item, f, opts) {
     opts = opts || {};
-    const q = { query: { status: { option: opts.status || 'online' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
+    // the site’s default: Instant Buyout and In Person ("online" is In Person only and hid every instant-buyout listing)
+    const q = { query: { status: { option: opts.status || 'available' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
     const type = {}, misc = {};
     if (item.rarity === 'Unique' && item.name && !item.unidentified) { q.query.name = item.name; q.query.type = item.base; type.rarity = { option: 'unique' }; }
     else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
-    if (item.category) type.category = { option: item.category };
+    if (item.category && !item.catBad) type.category = { option: item.category }; // catBad: a category the trade site does not list
     if (GEAR.test(item.category || '') && item.rarity !== 'Unique') type.rarity = { option: 'nonunique' };
     // a rarity picked by hand replaces the item's own: "any" searches every rarity, and a unique item searched as another
     // rarity is searched by its base, not its name

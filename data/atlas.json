@@ -3,7 +3,7 @@
     {
       "id": "core",
       "name": "Core",
-      "intro": "The main Atlas tree: 80 passives, 40 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
+      "intro": "The main Atlas tree: 75 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
       "theme": {
         "ac": "#6aa6d8",
         "ac2": "#b6d6ee",
@@ -611,12 +611,588 @@
         [
           "bo3.gg: Atlas points",
           "https://bo3.gg/games/articles/how-to-get-atlas-passive-points-in-poe-2-10-and-what-to-take-first"
+        ],
+        [
+          "OnlyFarms: Atlas tree guide 1.0 (15 to 16 Dec 2026)",
+          "https://onlyfarms.gg/guides/path-of-exile-2-atlas-tree-guide/"
+        ],
+        [
+          "ConquestCapped: Atlas tree guide 1.0 (13 Dec 2026)",
+          "https://conquestcapped.com/guides/path-of-exile-2/atlas-tree/"
         ]
       ],
       "lists": [
         "ex:Essences",
         "st:PrecursorTablets"
-      ]
+      ],
+      "path": {
+        "intro": "What to take, in order, from two 1.0 guides. Starter tree: ConquestCapped (updated 13 Dec 2026), which checked every passive against its unlock requirement, so it says what each Gateway, Enigma Chamber, Burning Monolith and Hall opens. Early mapping, Item rarity and Bossing: OnlyFarms (updated 16 Dec 2026), three routes by what you farm. Pick one below. Press Mark as taken on each passive and the next step opens.",
+        "routes": [
+          {
+            "id": "starter",
+            "title": "Starter tree",
+            "blurb": "Follows the Fortress route and lists only passives that are open at each step. Points 1 to 30; after that the rest of the tree fills as you clear Fortress icon maps.",
+            "steps": [
+              {
+                "title": "Points 1 to 5",
+                "why": "All open from the start: Rogue Exiles, Summoning Circles, then the first Waystone passive.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "altTitle": "Your first passive is one of six. This route uses four of them (Fellow Outcasts, Serle’s Legacy, Edict’s Aftermath, Scattered Relics). Not used here:",
+                "alts": [
+                  [
+                    "Delwyn’s Tracking",
+                    ""
+                  ],
+                  [
+                    "Treasured Caches",
+                    ""
+                  ]
+                ],
+                "take": [
+                  [
+                    "Content chances",
+                    "Fellow Outcasts"
+                  ],
+                  [
+                    "Content chances",
+                    "Serle’s Legacy"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Energised Runes"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ],
+                  [
+                    "Content chances",
+                    "Edict’s Aftermath"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 6 to 10",
+                "why": "Still all open from the start. Three Waystone passives in all by the end of this step, plus Overseer and Irradiated tablets.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Essences",
+                    "Multi-Dimensional Lattice"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Escalation"
+                  ],
+                  [
+                    "Content chances",
+                    "Scattered Relics"
+                  ],
+                  [
+                    "Shrines and Strongboxes",
+                    "Seasonal Blessing"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Contamination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 11 to 15",
+                "why": "Two more Waystone passives, more tablets and much richer Rare monsters. Choose Pack Size on The Journey Ahead.",
+                "gate": "Needs the Eastern or Western Gateway done first. Go through Swamp Adept or Forest Adept to reach Mutating Monsters, not Desert Adept.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Swamp Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ],
+                  [
+                    "Biome adepts",
+                    "Grass Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Adaptive Biology"
+                  ],
+                  [
+                    "Monsters",
+                    "The Journey Ahead",
+                    "Choose Pack Size"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 16 to 21",
+                "why": "Point 21 is one biome mastery: take the one for the kind of area you farm most. Overlord’s Influence needs an Enigma Chamber (the Eastern one). Environment of the Exceptional is the biggest Waystone passive.",
+                "gate": "Needs the Burning Monolith done first (the Arbiter of Ash). It also opens the biome masteries.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Monsters",
+                    "Evolving Throngs",
+                    "Choose Pack Size"
+                  ],
+                  [
+                    "Shrines and Strongboxes",
+                    "Curious Spirits"
+                  ],
+                  [
+                    "Map Bosses",
+                    "Overlord’s Influence"
+                  ],
+                  [
+                    "Corruption and cleansing",
+                    "Healing the Land"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Environment of the Exceptional"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 22 to 26",
+                "why": "Civil Turmoil makes cities more dangerous, but the guide takes it here for the loot. Spires of the Precursors and Precursor Influence put Ancient Modifiers around every Tower you complete.",
+                "gate": "Needs the Burning Monolith done first (the Arbiter of Ash).",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Cities",
+                    "Civil Turmoil"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Spires of the Precursors"
+                  ],
+                  [
+                    "Cities",
+                    "History of the Precursors"
+                  ],
+                  [
+                    "Cities",
+                    "Civil Contentment"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Precursor Influence"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 27 to 30",
+                "why": "These finish the tablet core: tablets with 4 modifiers, tablet effect per slot, and more from Map Bosses.",
+                "gate": "Needs the Patriarch Halls (Patriarch’s Power) and the Matriarch Halls (Matriarch’s Power) done. Divine Power and Adversary’s Hoard have no requirement of their own, but every path to them runs through locked passives.",
+                "src": "ConquestCapped, “PoE 2 Atlas Tree Guide 1.0” (updated 13 Dec 2026), checked against the 1.0 unlock requirements",
+                "take": [
+                  [
+                    "Shrines and Strongboxes",
+                    "Adversary’s Hoard"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Matriarch’s Power"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Divine Power"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Patriarch’s Power"
+                  ]
+                ]
+              }
+            ],
+            "tail": "Points 31 to 75: everything else, taking choice passives on their safe options first. The rest of the Fortress icon maps fill the tree by your Arbiter of Divinity kills. Plan to farm one kind of content from the start (Essences or Strongboxes)? Take The Chosen Path and its matching passives in the points 16 to 21 step. Leave Desert Adept, Cataclysm’s Wake and the Effectiveness choices for last."
+          },
+          {
+            "id": "mapping",
+            "title": "Early mapping",
+            "blurb": "The route for going up the map tiers: shrines, then Waystone bonuses, then rarity and boss focus. None of its first 11 points needs a Fortress step.",
+            "steps": [
+              {
+                "title": "Points 1 to 3",
+                "why": "Shrines first, then the Eons passive they lead to.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "alts": [
+                  [
+                    "Fellow Outcasts",
+                    "opens point 4"
+                  ],
+                  [
+                    "Edict’s Aftermath",
+                    "opens point 7"
+                  ],
+                  [
+                    "Serle’s Legacy",
+                    "the start of the Bossing route"
+                  ],
+                  [
+                    "Delwyn’s Tracking",
+                    "the start of the Item rarity route"
+                  ],
+                  [
+                    "Treasured Caches",
+                    "not used by this guide"
+                  ]
+                ],
+                "altTitle": "Your first passive is one of six. This route starts with Scattered Relics. The other five:",
+                "take": [
+                  [
+                    "Content chances",
+                    "Scattered Relics"
+                  ],
+                  [
+                    "Shrines and Strongboxes",
+                    "Seasonal Blessing"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Contamination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 4 to 6",
+                "why": "Rogue Exiles, then the Eons passive after them.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Content chances",
+                    "Fellow Outcasts"
+                  ],
+                  [
+                    "Rogue Exiles",
+                    "Dressed in Fineries"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 7 to 9",
+                "why": "Essences, then the last of the three Eons passives.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Content chances",
+                    "Edict’s Aftermath"
+                  ],
+                  [
+                    "Essences",
+                    "Multi-Dimensional Lattice"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Escalation"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 10 to 13",
+                "why": "These adepts only work in their own kind of area, so play Water and Forest maps once you have them.",
+                "gate": "Adaptive Biology and Mutating Monsters need a Gateway done first (the Eastern or Western Gateway, Waystone tier 5 or higher).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Water Adept"
+                  ],
+                  [
+                    "Biome adepts",
+                    "Forest Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Adaptive Biology"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 14 to 16",
+                "why": "Choose Pack Size on The Journey Ahead and on Evolving Throngs. On Nemesis Rising, start with the additional Rare Monster choice, not Effectiveness.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Monsters",
+                    "The Journey Ahead",
+                    "Choose Pack Size"
+                  ],
+                  [
+                    "Monsters",
+                    "Evolving Throngs",
+                    "Choose Pack Size"
+                  ],
+                  [
+                    "Monsters",
+                    "Nemesis Rising",
+                    "Choose the additional Rare Monster"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rarity",
+            "title": "Item rarity",
+            "blurb": "The route for finding better items while you map.",
+            "steps": [
+              {
+                "title": "Points 1 to 3",
+                "why": "Starts at Delwyn’s Tracking (Azmeri Spirits), then the Eons passive it leads to.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "alts": [
+                  [
+                    "Scattered Relics",
+                    "the start of the Early mapping route"
+                  ],
+                  [
+                    "Fellow Outcasts",
+                    "Early mapping, point 4"
+                  ],
+                  [
+                    "Edict’s Aftermath",
+                    "Early mapping, point 7"
+                  ],
+                  [
+                    "Serle’s Legacy",
+                    "the start of the Bossing route"
+                  ],
+                  [
+                    "Treasured Caches",
+                    "not used by this guide"
+                  ]
+                ],
+                "altTitle": "Your first passive is one of six. This route starts with Delwyn’s Tracking. The other five:",
+                "take": [
+                  [
+                    "Content chances",
+                    "Delwyn’s Tracking"
+                  ],
+                  [
+                    "Azmeri Spirits",
+                    "Light of the Draíocht"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Escalation"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 4 and 5",
+                "why": "Grass Adept only works in Grass areas.",
+                "gate": "Adaptive Biology and Mutating Monsters need a Gateway done first (the Eastern or Western Gateway, Waystone tier 5 or higher).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Grass Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Adaptive Biology"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 6 to 8",
+                "why": "Choose the Rarity option on Nemesis Rising and on The Journey Ahead.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Monsters",
+                    "Nemesis Rising",
+                    "Choose Rarity"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ],
+                  [
+                    "Monsters",
+                    "The Journey Ahead",
+                    "Choose Rarity"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 9 and 10",
+                "why": "Swamp Adept only works in Swamp areas.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Swamp Adept"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 11 and 12",
+                "why": "Water Adept only works in Water areas.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Water Adept"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Contamination"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "boss",
+            "title": "Bossing",
+            "blurb": "The route for fighting more map bosses. Needs more of the Fortress later (Divine Power needs the Arbiter of Divinity).",
+            "steps": [
+              {
+                "title": "Points 1 to 4",
+                "why": "Starts at Serle’s Legacy (Summoning Circles).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "alts": [
+                  [
+                    "Scattered Relics",
+                    "the start of the Early mapping route"
+                  ],
+                  [
+                    "Fellow Outcasts",
+                    "Early mapping, point 4"
+                  ],
+                  [
+                    "Edict’s Aftermath",
+                    "Early mapping, point 7"
+                  ],
+                  [
+                    "Delwyn’s Tracking",
+                    "the start of the Item rarity route"
+                  ],
+                  [
+                    "Treasured Caches",
+                    "not used by this guide"
+                  ]
+                ],
+                "altTitle": "Your first passive is one of six. This route starts with Serle’s Legacy. The other five:",
+                "take": [
+                  [
+                    "Content chances",
+                    "Serle’s Legacy"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Energised Runes"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Eons of Domination"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Blood on the Stones"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 5 to 8",
+                "why": "Swamp Adept only works in Swamp areas.",
+                "gate": "Adaptive Biology and Mutating Monsters need a Gateway done first (the Eastern or Western Gateway, Waystone tier 5 or higher).",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Biome adepts",
+                    "Swamp Adept"
+                  ],
+                  [
+                    "Monsters",
+                    "Mutating Monsters"
+                  ],
+                  [
+                    "Monsters",
+                    "The Journey Ahead"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Irregular Stones"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 9 to 11",
+                "why": "",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Map Bosses",
+                    "Overlord’s Domain"
+                  ],
+                  [
+                    "Corruption and cleansing",
+                    "Cataclysm’s Wake"
+                  ],
+                  [
+                    "Biome masteries",
+                    "Swamp Mastery"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 12 to 14",
+                "why": "",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Cities",
+                    "Civil Contentment"
+                  ],
+                  [
+                    "Cities",
+                    "History of the Precursors"
+                  ],
+                  [
+                    "Summoning Circles",
+                    "Lord of the Runes"
+                  ]
+                ]
+              },
+              {
+                "title": "Points 15 and 16",
+                "why": "Divine Power needs the Arbiter of Divinity.",
+                "src": "OnlyFarms, “PoE 2 Atlas Tree Guide 1.0” (published 15 Dec, updated 16 Dec 2026)",
+                "take": [
+                  [
+                    "Precursors and Waystones",
+                    "Patriarch’s Power"
+                  ],
+                  [
+                    "Precursors and Waystones",
+                    "Divine Power"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "tips": []
+      }
     },
     {
       "id": "abyss",
@@ -1598,7 +2174,7 @@
         ]
       ],
       "genesis": {
-        "intro": "In what order to take the nodes of each womb, as far as the guides I could read say. The game lights the faded nodes in its own fixed order as you birth (3 to 5 a birth); this is the order to spend your points on the ones that are lit. No guide I could read lists every node of every womb, so only what a guide says is here. The Rings and Belts are minion examples, the others are priorities, not a path.",
+        "intro": "In what order to take the nodes of each womb, as far as the guides I could read say. The game lights the faded nodes in its own fixed order as you birth (3 to 5 a birth); this is the order to spend your points on the ones that are lit. No guide I could read lists every node of every womb, so only what a guide says is here. The Rings and Belts are minion examples, the others are priorities, not a path. A Wombgift’s level follows the map it dropped in, which sets the item level and the best modifier tiers.",
         "wombs": [
           {
             "name": "Rings",
@@ -1629,6 +2205,12 @@
                 "note": "Increased buff effect of offerings, puppet master modifiers, skill speed for command skills, and minion cooldown recovery.",
                 "from": "aoeah",
                 "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Breach and Refined ring chances, minimum modifier level",
+                "note": "Raise them so low tiers are filtered out, then aim at caster, minion or attack and crit rolls.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
               }
             ]
           },
@@ -1667,6 +2249,12 @@
                 "note": "Pick one: minion damage per command skill, minion gigantism on recent revive, or surpassing chance for an extra projectile.",
                 "from": "aoeah",
                 "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "High-tier bases and the nodes that force modifiers",
+                "note": "Necrosis for minion mods, Sorcerer’s Scar for caster mods. Watch the minimum level.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
               }
             ]
           },
@@ -1693,6 +2281,12 @@
                 "note": "The usual route picks up the increased chance for these two.",
                 "from": "aoeah",
                 "src": "aoeah, Dec 16, 2026"
+              },
+              {
+                "name": "Rebirth",
+                "note": "10% chance that a birth does not use Hiveblood.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
               }
             ]
           },
@@ -1715,8 +2309,259 @@
                 "src": "From a search summary of Genesis Tree guides. Not confirmed on a page I could read."
               }
             ]
+          },
+          {
+            "name": "Breachstones",
+            "gift": "Revelatory Wombgift",
+            "points": 0,
+            "note": "The middle womb has no nodes.",
+            "steps": [
+              {
+                "name": "Stack splinters into Revelatory gifts",
+                "note": "300 Breach Splinters make one. Birth it for a Breachstone to reveal the next Stronghold.",
+                "from": "search summary",
+                "src": "From a search summary of Genesis Tree guides. I could not open the pages themselves."
+              }
+            ]
           }
         ]
+      },
+      "howto": {
+        "tabs": [
+          [
+            "start",
+            "1 · Get started"
+          ],
+          [
+            "tree",
+            "2 · The tree"
+          ],
+          [
+            "blood",
+            "3 · Hiveblood"
+          ]
+        ],
+        "parts": {
+          "start": [
+            {
+              "lead": "Your first Stronghold, in order. Everything after step 1 is done from the Atlas."
+            },
+            {
+              "steps": [
+                {
+                  "title": "Take the Breachstone from Ailith",
+                  "text": "At the Monastery of the Keepers. It is a quest reward: pick it in her window.",
+                  "img": {
+                    "f": "breach-ailith-reward.webp",
+                    "cap": "Ailith’s reward window: take the Breachstone"
+                  },
+                  "call": {
+                    "ic": "⚠️",
+                    "warn": true,
+                    "text": "**Stuck?** Until you have taken it, the grey hand on the Atlas stays grey and does nothing."
+                  }
+                },
+                {
+                  "title": "Press the grey hand on the Atlas",
+                  "text": "**Reveal Breach Stronghold**. With the stone in your bags it says _Consumes Breachstone_. It marks a Stronghold in the fog of war.",
+                  "img": {
+                    "f": "breach-reveal-hand.webp",
+                    "cap": "The prompt on the Atlas"
+                  },
+                  "call": {
+                    "ic": "💡",
+                    "text": "You do **not** need the Atlas passive Tear Open the Rift for this."
+                  }
+                },
+                {
+                  "title": "Run the maps inward",
+                  "text": "From the edge of the cluster to the middle. You earn Breach Atlas passive points on the way."
+                },
+                {
+                  "title": "Hive Fortress",
+                  "text": "A map near the middle (a Tier 6 or higher Waystone). Fight to the centre, defend Ailith through the waves, then **run to the exit**. Dying in that escape fails it."
+                },
+                {
+                  "title": "Hive Colony: Nest of the Lords",
+                  "text": "At the very centre. Kill It That Was Tul and It That Was Esh (one shared health bar from 40%). Take the **Breachlord Sac**."
+                },
+                {
+                  "title": "Xesht",
+                  "text": "Back at the Monastery: the hidden door in the wall left of the Genesis Tree leads to the Dreamer. Put the Sac in the receptacle, clear the Twisted Domain, kill Xesht."
+                }
+              ]
+            },
+            {
+              "fold": {
+                "title": "Need more Breachstones? (the next Strongholds)",
+                "steps": [
+                  {
+                    "n": "a",
+                    "title": "Collect 300 Breach Splinters",
+                    "text": "They drop at the end of Breach encounters. Yours may sit in the Fragment tab."
+                  },
+                  {
+                    "n": "b",
+                    "title": "Combine them in your inventory",
+                    "text": "Take them out of the stash tab first; a stash tab does not combine them. (One source: split one off and drop it back if nothing happens. Not confirmed.)"
+                  },
+                  {
+                    "n": "c",
+                    "title": "Birth the Revelatory Wombgift",
+                    "text": "Put it in the middle womb of the Genesis Tree. It costs Hiveblood (about 3,400 at item level 80) and gives a Breachstone. You can also buy them."
+                  }
+                ]
+              }
+            }
+          ],
+          "tree": [
+            {
+              "img": {
+                "f": "breach-genesis-tree.webp",
+                "cap": "The Genesis Tree in the Monastery of the Keepers (a finished Breachstone on the ground)"
+              }
+            },
+            {
+              "h": "Four branches"
+            },
+            {
+              "tiles": [
+                [
+                  "💰",
+                  "Currency",
+                  "Lavish Wombgift",
+                  "15 points"
+                ],
+                [
+                  "📿",
+                  "Amulets",
+                  "Ornate Wombgift",
+                  "15 points"
+                ],
+                [
+                  "💍",
+                  "Rings",
+                  "Signet Wombgift",
+                  "10 points"
+                ],
+                [
+                  "🎗️",
+                  "Belts",
+                  "Banded Wombgift",
+                  "10 points"
+                ]
+              ]
+            },
+            {
+              "note": "The middle womb takes Revelatory Wombgifts and makes Breachstones. It has no nodes."
+            },
+            {
+              "h": "The nodes"
+            },
+            {
+              "key": [
+                [
+                  "k0",
+                  "Fully faded: still hidden"
+                ],
+                [
+                  "k1",
+                  "Partly faded: shown, lights up as you birth"
+                ],
+                [
+                  "k2",
+                  "Bright: click it to spend a point"
+                ]
+              ]
+            },
+            {
+              "steps": [
+                {
+                  "title": "Birth to light nodes",
+                  "text": "Each birth in a branch lights 3 to 5 nodes, so about 10 to 15 births open it. The gift’s level does not matter: use the cheapest."
+                },
+                {
+                  "title": "Spend points to take them",
+                  "text": "Points are separate from births (below). Respec is free. The order to spend them is on the Genesis Tree order page."
+                }
+              ],
+              "small": true
+            },
+            {
+              "h": "Where the points come from"
+            },
+            {
+              "badges": [
+                [
+                  "+2",
+                  "Enter a map with a Breach Hive"
+                ],
+                [
+                  "+1",
+                  "Finish your first Hive"
+                ],
+                [
+                  "+1",
+                  "Finish a Hive Fortress"
+                ],
+                [
+                  "+2",
+                  "Kill Tul and Esh"
+                ],
+                [
+                  "+2",
+                  "Kill Xesht"
+                ],
+                [
+                  "+2",
+                  "Atlas: Diverse Control (every womb)"
+                ],
+                [
+                  "+5",
+                  "Atlas: Growing Wealth (Currency)"
+                ],
+                [
+                  "+5",
+                  "Atlas: Exquisite Design (Amulets)"
+                ]
+              ]
+            },
+            {
+              "call": {
+                "ic": "❓",
+                "text": "**Only 2 nodes?** Only your first finished Hive counts, so more ordinary Hive maps add nothing. The rest are in the Stronghold (Get started)."
+              }
+            }
+          ],
+          "blood": [
+            {
+              "lead": "Hiveblood is the fuel for births. It cannot be traded and is capped at 100,000. The cost rises with the gift’s item level."
+            },
+            {
+              "steps": [
+                {
+                  "title": "Run Breach Tablets",
+                  "text": "Each tablet adds Breaches to the map. Look for “increased Hiveblood found in Maps” (30% to 60% is good). Tier 15 and 16 Waystones with many modifiers help."
+                },
+                {
+                  "title": "Kill the rares and the Breach bosses",
+                  "text": "That is where it drops. Killing the extra monsters gave about 15% more than closing the Breach at once."
+                },
+                {
+                  "title": "Take the small passives",
+                  "text": "Hiveblood Quantity on the Atlas (5%), the small Wombgift and Hiveblood passives on the tree, and Rebirth on the Currency branch (10% chance a birth is free of Hiveblood)."
+                }
+              ]
+            },
+            {
+              "call": {
+                "ic": "⚡",
+                "text": "**Quicker births:** hold Ctrl and click the birth button for quick mode, then click Wombgifts in your inventory."
+              }
+            }
+          ]
+        },
+        "footer": "Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8 (Dec 2026, patch 1.0), plus your own screenshots for Get started. Numbers not all checked in the game; trust the game where it differs."
       }
     },
     {

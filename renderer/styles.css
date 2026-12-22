@@ -1796,32 +1796,31 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 /* Tools: a drawn icon in each card's round badge instead of letters */
 .tcard .tc-i svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Guides: the Breach page */
-#breachGuide .bgtabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; } #breachGuide .bgtabs button { flex: 1 1 auto; padding: 4px 8px; font-size: 12px; }
-#breachGuide .bgtabs button.on { background: linear-gradient(#a57a2a, #6f4f17); color: #120d02; text-shadow: none; font-weight: 700; }
-#breachGuide .bglead { margin: 2px 0 8px; color: #d6ccb6; font-size: 13px; line-height: 1.45; }
-#breachGuide .bgflow { list-style: none; margin: 0; padding: 0; counter-reset: none; }
-#breachGuide .bgflow li.bgs { display: flex; gap: 10px; margin: 0; padding: 0 0 12px; border: 0; position: relative; }
-#breachGuide .bgflow li.bgs:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--gold) 45%, transparent); }
-#breachGuide .bgn1 { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--gold); background: #2b2318; color: var(--gold2); font-weight: 800; font-size: 13px; z-index: 1; }
-#breachGuide .bgb { flex: 1; min-width: 0; } #breachGuide .bgb > b { display: block; color: var(--gold2); font-size: 14px; line-height: 1.3; margin-top: 3px; }
-#breachGuide .bgb > p { margin: 3px 0 0; color: #d6ccb6; font-size: 12.5px; line-height: 1.5; }
-#breachGuide .bgflow.small .bgb > b { font-size: 13px; } #breachGuide .bgflow.small .bgb > p { font-size: 12px; }
-#breachGuide .bgfig { margin: 8px 0 0; } #breachGuide .bgfig img { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; } #breachGuide .bgfig figcaption { margin-top: 3px; color: var(--muted); font-size: 11px; }
-#breachGuide .bgcall { display: flex; gap: 8px; margin: 8px 0 0; padding: 6px 9px; border-left: 3px solid var(--gold); border-radius: 6px; background: #231c11; font-size: 12px; line-height: 1.45; color: #d6ccb6; } #breachGuide .bgcall.warn { border-left-color: #d2553f; background: #2a1a14; }
-#breachGuide .bgmore { margin: 4px 0 8px; border-top: 1px solid var(--line); padding-top: 6px; } #breachGuide .bgmore > summary { cursor: pointer; color: var(--gold2); font-size: 12.5px; padding: 3px 0 8px; }
-#breachGuide .bgh { margin: 14px 0 6px; color: var(--gold2); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-#breachGuide .bgtiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; } #breachGuide .bgtiles.one { grid-template-columns: 1fr; }
-#breachGuide .bgtile { display: grid; grid-template-columns: 34px 1fr auto; gap: 1px 8px; align-items: center; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #231c11; }
-#breachGuide .bgti { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--gold); background: #2b2318; font-size: 16px; }
-#breachGuide .bgtile b { color: var(--gold2); font-size: 13px; } #breachGuide .bgtile small { grid-column: 2 / -1; color: #c2b8a4; font-size: 12px; line-height: 1.4; } #breachGuide .bgpt { color: #fff; font-weight: 700; font-size: 12px; }
-#breachGuide .bgtiles:not(.one) .bgtile { grid-template-columns: 34px 1fr; } #breachGuide .bgtiles:not(.one) .bgpt { grid-column: 2; }
-#breachGuide .bgkey { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #231c11; font-size: 12px; line-height: 1.9; color: #d6ccb6; margin-bottom: 8px; }
-#breachGuide .bgkey span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; } #breachGuide .k0 { background: #3a2f4a; opacity: .5; } #breachGuide .k1 { background: #7a5aa8; opacity: .75; } #breachGuide .k2 { background: #e0a8ff; box-shadow: 0 0 6px #c070ff; }
-#breachGuide .bgpts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px; }
-#breachGuide .bgp { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #231c11; font-size: 12px; color: #d6ccb6; } #breachGuide .bgplus { flex: none; min-width: 28px; text-align: center; padding: 1px 4px; border-radius: 6px; background: #3b2d12; color: var(--gold2); font-weight: 800; }
-#breachGuide .bgn { margin: 6px 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; } #breachGuide .bgsrc { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
-#breachGuide [hidden] { display: none !important; }
+/* Atlas > Breach > How to */
+#atBody .bgtabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; } #atBody .bgtabs button { flex: 1 1 auto; padding: 4px 8px; font-size: 12px; }
+#atBody .bgtabs button.on { background: linear-gradient(color-mix(in srgb, var(--at-ac, #a766e8) 75%, #000), color-mix(in srgb, var(--at-ac, #a766e8) 40%, #000)); color: #120d02; text-shadow: none; font-weight: 700; }
+#atBody .bglead { margin: 2px 0 8px; color: #d6ccb6; font-size: 13px; line-height: 1.45; }
+#atBody .bgflow { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+#atBody .bgflow .bgs { display: flex; gap: 10px; margin: 0; padding: 0 0 12px; border: 0; position: relative; }
+#atBody .bgflow .bgs:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--at-ac, var(--gold)) 45%, transparent); }
+#atBody .bgn1 { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--at-ac, var(--gold)); background: #2b2318; color: var(--at-ac2, var(--gold2)); font-weight: 800; font-size: 13px; z-index: 1; }
+#atBody .bgb { flex: 1; min-width: 0; } #atBody .bgb > b { display: block; color: var(--at-ac2, var(--gold2)); font-size: 14px; line-height: 1.3; margin-top: 3px; }
+#atBody .bgb > p { margin: 3px 0 0; color: #d6ccb6; font-size: 12.5px; line-height: 1.5; }
+#atBody .bgflow.small .bgb > b { font-size: 13px; } #atBody .bgflow.small .bgb > p { font-size: 12px; }
+#atBody .bgfig { margin: 8px 0 0; } #atBody .bgfig img { max-height: 280px; object-fit: cover; width: 100%; display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; } #atBody .bgfig figcaption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+#atBody .bgcall { display: flex; gap: 8px; margin: 8px 0 0; padding: 6px 9px; border-left: 3px solid var(--at-ac, var(--gold)); border-radius: 6px; background: #231c11; font-size: 12px; line-height: 1.45; color: #d6ccb6; } #atBody .bgcall.warn { border-left-color: #d2553f; background: #2a1a14; }
+#atBody .bgmore { margin: 4px 0 8px; border-top: 1px solid var(--line); padding-top: 6px; } #atBody .bgmore > summary { cursor: pointer; color: var(--at-ac2, var(--gold2)); font-size: 12.5px; padding: 3px 0 8px; }
+#atBody .bgh { margin: 14px 0 6px; color: var(--at-ac2, var(--gold2)); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+#atBody .bgtiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; } #atBody .bgtiles.one { grid-template-columns: 1fr; }
+#atBody .bgtile { display: grid; grid-template-columns: 34px 1fr auto; gap: 1px 8px; align-items: center; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #231c11; }
+#atBody .bgti { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--at-ac, var(--gold)); background: #2b2318; font-size: 16px; }
+#atBody .bgtile b { color: var(--at-ac2, var(--gold2)); font-size: 13px; } #atBody .bgtile small { grid-column: 2 / -1; color: #c2b8a4; font-size: 12px; line-height: 1.4; } #atBody .bgpt { color: #fff; font-weight: 700; font-size: 12px; }
+#atBody .bgtiles:not(.one) .bgtile { grid-template-columns: 34px 1fr; } #atBody .bgtiles:not(.one) .bgpt { grid-column: 2; }
+#atBody .bgkey { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #231c11; font-size: 12px; line-height: 1.9; color: #d6ccb6; margin-bottom: 8px; }
+#atBody .bgkey span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; } #atBody .k0 { background: #3a2f4a; opacity: .5; } #atBody .k1 { background: #7a5aa8; opacity: .75; } #atBody .k2 { background: #e0a8ff; box-shadow: 0 0 6px #c070ff; }
+#atBody .bgpts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px; }
+#atBody .bgp { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #231c11; font-size: 12px; color: #d6ccb6; } #atBody .bgplus { flex: none; min-width: 28px; text-align: center; padding: 1px 4px; border-radius: 6px; background: #3b2d12; color: var(--at-ac2, var(--gold2)); font-weight: 800; }
+#atBody .bgn { margin: 6px 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; } #atBody .bgsrc { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
 
 /* Atlas: mark a passive as taken */
 :is(#atBody) .attake { margin-left: auto; flex: none; padding: 1px 9px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--at-bone, #ddd) 70%, transparent); font-size: 10.5px; font-weight: 600; cursor: pointer; text-shadow: none; white-space: nowrap; }
@@ -1840,6 +1839,22 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atri { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--at-bone, #ddd) 14%, transparent); color: color-mix(in srgb, var(--at-bone, #ddd) 70%, transparent); font-size: 11px; }
 :is(#atBody) .atopt[data-take] { cursor: pointer; } :is(#atBody) .atopt[data-take]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); }
 :is(#atBody) .atopt.atli .aoh > i.nd { width: 20px; height: 20px; }
+
+/* Atlas: "Next steps" (what to take, in order) */
+:is(#atBody) .atpg { margin: 0 0 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .25); }
+:is(#atBody) .atpg > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } :is(#atBody) .atpg b { color: var(--at-hi, #e0a040); font-size: 13.5px; } :is(#atBody) .atpg small { color: var(--muted); font-size: 11.5px; }
+:is(#atBody) .atbar { height: 5px; margin-top: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; } :is(#atBody) .atbar span { display: block; height: 100%; background: var(--at-hi, #e0a040); transition: width .25s; }
+:is(#atBody) .atstep { margin: 0 0 8px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .18); }
+:is(#atBody) .atstep.cur { border-color: var(--at-hi, #e0a040); background: color-mix(in srgb, var(--at-hi, #e0a040) 7%, rgba(0, 0, 0, .25)); }
+:is(#atBody) .atstep > summary { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; list-style: none; } :is(#atBody) .atstep > summary::-webkit-details-marker { display: none; }
+:is(#atBody) .atstep > summary b { font-size: 13.5px; } :is(#atBody) .atstep > summary small { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+:is(#atBody) .atsn { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--at-hi, #e0a040); color: var(--at-hi, #e0a040); font-size: 12px; font-weight: 700; }
+:is(#atBody) .atstep.cur .atsn { background: var(--at-hi, #e0a040); color: #000; } :is(#atBody) .atstep.done { opacity: .7; } :is(#atBody) .atstep.done .atsn { border-color: #7fdc8a; color: #7fdc8a; }
+:is(#atBody) .atstep > .atdo, :is(#atBody) .atstep > .atbranch, :is(#atBody) .atstep > .atsrc { margin-left: 10px; margin-right: 10px; } :is(#atBody) .atstep > .atsrc { margin-bottom: 8px; }
+:is(#atBody) .atpick { color: var(--at-hi, #e0a040); } :is(#atBody) .attip { margin-top: 6px; }
+
+:is(#atBody) .atroutes { display: flex; gap: 4px; margin: 0 0 4px; } :is(#atBody) .atroutes button { flex: 1; padding: 4px 8px; font-size: 12px; } :is(#atBody) .atroutes button.on { background: linear-gradient(color-mix(in srgb, var(--at-hi, #e0a040) 70%, #000), color-mix(in srgb, var(--at-hi, #e0a040) 40%, #000)); color: #fff; }
+:is(#atBody) .atblurb { margin: 0 0 8px; color: var(--muted); font-size: 12px; } :is(#atBody) .atgate { color: #f0c060; }
 
 /* Atlas: a passive that needs another taken first */
 :is(#atBody) .atneed { margin: 0 0 4px 32px; font-size: 11.5px; color: var(--at-hi, #e0a040); } :is(#atBody) .atneed a { color: inherit; font-weight: 700; text-decoration: underline dotted; }

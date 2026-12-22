@@ -99,7 +99,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) text = t; }
     if (!text) text = await readClip(); // Electron saw nothing: ask Windows directly
     if (before) setTimeout(() => elWrite(before), 200); // give the clipboard back
-    log(text ? 'copied item ok' : 'copy found no item');
+    log(text ? 'copied item ok (' + ((String(text).match(/^Item Class: (.+)$/m) || [])[1] || '?').trim() + ')' : 'copy found no item'); // the Item Class is logged to find items the app does not know
     return text;
   }
 
@@ -173,7 +173,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     league = league || await tradeLeague();
     const s = await tradeCall('search', `${ORIGIN}/api/trade2/search/poe2/${encodeURIComponent(league)}`, query);
     if (!s.ok) return { ...s, league };
-    return { ok: true, league, id: s.data.id, total: s.data.total, ids: (s.data.result || []).slice(0, 10), url: `${ORIGIN}/trade2/search/poe2/${encodeURIComponent(league)}/${s.data.id}` };
+    return { ok: true, league, id: s.data.id, total: s.data.total, ids: (s.data.result || []).slice(0, 10), more: (s.data.result || []).filter((_, i) => i >= 19 && i % 10 === 9), url: `${ORIGIN}/trade2/search/poe2/${encodeURIComponent(league)}/${s.data.id}` };
   }
   // the trade site marks text up like [Resistances|Cold Resistance]: keep the shown part only
   const clean = (m) => (typeof m === 'string' ? m : m?.description || m?.name || '').replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2');
@@ -201,7 +201,11 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     const s = await searchIds(query, league);
     if (!s.ok) return s;
     const f = await fetchListings(s.ids, s.id);
-    return { ok: true, league: s.league, id: s.id, total: s.total, listings: f.ok ? f.listings : [], url: s.url };
+    // a market with many listings: also the price of every tenth one down the list (the site sorts by price), so the estimate is not
+    // only the cheapest few, which can be mistakes or price-fixers
+    let spread = [];
+    if (f.ok && s.total > 25 && s.more.length) { const m = await fetchListings(s.more, s.id); if (m.ok) spread = m.listings.map((l) => l.price).filter(Boolean); }
+    return { ok: true, league: s.league, id: s.id, total: s.total, listings: f.ok ? f.listings : [], spread, url: s.url };
   }
 
   // ── 3. popup window ──────────────────────────────────────────────────────────

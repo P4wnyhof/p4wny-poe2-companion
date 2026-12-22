@@ -7,7 +7,7 @@ function iconUrl(u) {
   const full = /^https?:/.test(u) ? u : 'https://web.poecdn.com' + (u.startsWith('/') ? '' : '/') + u;
   return 'p4icon://i/?u=' + encodeURIComponent(full);
 }
-const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium'];
+const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium', 'Forgemarks'];
 const UNIQUE_TYPES = { weapon: 'UniqueWeapons', armour: 'UniqueArmours', accessory: 'UniqueAccessories', flask: 'UniqueFlasks', jewel: 'UniqueJewels', sanctum: 'UniqueSanctumRelics', map: 'UniqueTablets' };
 
 const PC = {
@@ -64,10 +64,25 @@ const PC = {
     this.stats = r.data; this.idx = ItemParse.buildIndex(r.data); return true;
   },
 
+  // the trade site’s own category for the item: its list of categories says which ones exist, so a class the app only guesses
+  // at ("Tower Shields") is matched to the site’s name for it, and a category the site does not have is never sent (that found nothing)
+  async fixCategory(it) {
+    if (!it.cls) return;
+    if (!this.cats) {
+      const r = await window.api.priceData('filters').catch(() => null), g = r && r.ok && (r.data.result || []).find((x) => x.id === 'type_filters');
+      const f = g && (g.filters || []).find((x) => x.id === 'category');
+      this.cats = ((f && f.option && f.option.options) || []).filter((o) => o.id && o.text);
+    }
+    if (!this.cats.length) return;
+    const sing = (x) => String(x).toLowerCase().replace(/ies$/, 'y').replace(/s$/, '').trim();
+    const o = this.cats.find((c) => sing(c.text) === sing(it.cls)) || this.cats.find((c) => it.category && c.id === it.category) || this.cats.find((c) => it.base && sing(it.base).endsWith(' ' + sing(c.text)));
+    if (o) it.category = o.id; else if (it.category) it.catBad = true; // keep it for the mod matching, but do not send it
+  },
+
   async load(p) {
     const seq = ++this.seq;
     const it = ItemParse.parse(p.text);
-    this.item = it; this.last = null; this.ninjaMain = false; this.S = await window.api.getSettings();
+    this.item = it; this.last = null; this.ninjaMain = false; this.ninjaV = null; this.S = await window.api.getSettings();
     $('#list').innerHTML = ''; $('#total').textContent = ''; $('#worth').classList.add('hidden'); $('#site').disabled = true; $('#ninja').textContent = '';
     if (!it) { this.status('That was not an item.', true); return; }
     $('#iname').textContent = it.name || it.base; $('#iname').className = it.rarity;
@@ -77,6 +92,7 @@ const PC = {
     this.gemCard(it);
     this.status('Reading the item…');
     if (!(await this.ensureStats()) || seq !== this.seq) return;
+    await this.fixCategory(it); if (seq !== this.seq) return;
     await this.fixMagicBase(it); if (seq !== this.seq) return;
     const f = ItemParse.filters(it, this.idx, this.stats);
     this.filters = f.filters; this.unmatched = f.unmatched;
@@ -180,6 +196,7 @@ const PC = {
       </div>`).join('');
     this.hoverCards(r.listings);
     this.estimate(r.listings);
+    this.markFixers();
   },
 
   // Hovering a listing shows the item as the game would (icon, name, stats and mods, the seller and the price), with yours
@@ -290,14 +307,25 @@ const PC = {
     const v = this.cur.byName.get(this.curInfo(price.currency).text.toLowerCase());
     return v == null ? null : price.amount * v;
   },
+  // the Chaos, Exalted and Divine Orb icons look alike at this size, so the three get a short word after the icon
+  unit(text) { const u = { 'chaos orb': 'chaos', 'exalted orb': 'ex', 'divine orb': 'div' }[String(text || '').toLowerCase()]; return u ? `<small class="un">${u}</small>` : ''; },
   priceHtml(p) {
     if (!p) return '<span class="muted">no price</span>';
     const c = this.curInfo(p.currency), amt = Math.round(p.amount * 100) / 100;
-    return `${amt} ${c.img ? `<img src="${esc(iconUrl(c.img))}" alt="" title="${esc(c.text)}">` : esc(c.text)}`;
+    return `${amt} ${c.img ? `<img src="${esc(iconUrl(c.img))}" alt="" title="${esc(c.text)}">` : esc(c.text)}${this.unit(c.text)}`;
+  },
+  // listings far below the poe.ninja price (a quarter of it or less) are dimmed: price-fixers and mistakes (a Cryptic Key at 1 Exalted
+  // is not for sale at 1 Exalted; it is worth about 50)
+  markFixers() {
+    const rows = document.querySelectorAll('#list .l'), ls = this.last?.listings || [];
+    rows.forEach((row, i) => {
+      const l = ls[i], v = l && this.ninjaV > 0 ? this.toPrimary(l.price) : null, low = v != null && v > 0 && v < this.ninjaV * 0.25;
+      row.classList.toggle('fix', !!low); if (low) row.title = 'Far below the poe.ninja price: probably a price-fixer or a mistake'; else row.removeAttribute('title');
+    });
   },
   fmtValue(v) { // primary units → nice text, in the primary currency if ≥ 1, else the secondary
     const c = this.cur; if (v == null || !c?.primary) return '';
-    const img = (u, t) => u ? `<img src="${esc(iconUrl(u))}" alt="" title="${esc(t)}">` : esc(t);
+    const img = (u, t) => (u ? `<img src="${esc(iconUrl(u))}" alt="" title="${esc(t)}">` : esc(t)) + this.unit(t);
     const n = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
     if (v >= 1 || !c.rate2) return `${n(v)} ${img(c.primaryImg, c.primary)}`;
     const s = v * c.rate2, ex = c.byName.get('exalted orb'), exI = this.curInfo('exalted');
@@ -309,8 +337,17 @@ const PC = {
     // the trade site already sorts by real value, so the middle of the cheapest few is a fair price;
     // the very cheapest is skipped when there are enough (often price-fixers or mistakes)
     const priced = listings.filter((l) => l.price);
-    const box = $('#worth');
+    const box = $('#worth'), lbl = box.querySelector('.lbl'); lbl.textContent = 'Worth about';
     if (!priced.length) { box.classList.add('hidden'); return; }
+    // a market with many listings: the middle of every tenth listing down the first hundred, in one unit (the cheapest few can be
+    // price-fixers: the middle of the cheapest ten said Auric Gold was worth 3 Exalted while 1 listing in 6 asked a Divine or more)
+    const sp = (this.last?.spread || []).map((p) => ({ p, v: this.toPrimary(p) })).filter((x) => x.v > 0).sort((x, y) => x.v - y.v);
+    if (sp.length >= 4 && this.cur?.primary) {
+      const m = sp[Math.floor(sp.length / 2)], lo = this.toPrimary(priced[0].price), far = lo > 0 && m.v / lo >= 5;
+      $('#est').innerHTML = this.fmtValue(m.v); if (far) lbl.textContent = 'Asking prices vary a lot. Middle of the 20th to 100th cheapest';
+      $('#estSub').innerHTML = `Cheapest ${this.priceHtml(priced[0].price)} · the middle of the 20th to 100th cheapest is ${this.fmtValue(m.v)} (${this.fmtValue(sp[0].v)} to ${this.fmtValue(sp[sp.length - 1].v)}) · ${this.last.total} listed${far ? '<br><span class="muted small">The cheapest ones are far below the rest: mistakes or price-fixers?</span>' : ''}`;
+      box.classList.remove('hidden'); return;
+    }
     const pool = priced.length >= 5 ? priced.slice(1, 6) : priced;
     const mid = pool[Math.floor(pool.length / 2)];
     $('#est').innerHTML = this.priceHtml(mid.price);
@@ -360,7 +397,8 @@ const PC = {
       const v = hit.primaryValue ?? hit.divineValue;
       $('#ninja').innerHTML = `poe.ninja: <b>${this.fmtValue(v)}</b>${it.stack > 1 ? ` each · <b>${this.fmtValue(v * it.stack)}</b> for your ${it.stack}` : ''}`;
       // poe.ninja is the better number for currency-like items (real exchange trades); show it as the headline
-      if (!stash || $('#worth').classList.contains('hidden')) { $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
+      if (!stash || $('#worth').classList.contains('hidden')) { const lb = $('#worth .lbl'); if (lb) lb.textContent = 'Worth about'; $('#est').innerHTML = this.fmtValue(v); $('#estSub').textContent = 'poe.ninja average' + (stash ? '' : ' (currency exchange)'); $('#worth').classList.remove('hidden'); this.ninjaMain = !stash; }
+      if (!stash) { this.ninjaV = v; this.markFixers(); }
       this.trend(hit, v);
       const img = hit.icon || names.get(hit.id)?.image; if (img && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(img))}" alt="">`;
       return;
