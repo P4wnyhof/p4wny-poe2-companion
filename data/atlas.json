@@ -744,7 +744,8 @@
                   ],
                   [
                     "Map Bosses",
-                    "Overlord’s Influence"
+                    "Overlord’s Influence",
+                    "Choose Strongbox"
                   ],
                   [
                     "Corruption and cleansing",
@@ -753,6 +754,11 @@
                   [
                     "Precursors and Waystones",
                     "Environment of the Exceptional"
+                  ],
+                  [
+                    "Biome masteries",
+                    "Grass Mastery",
+                    "Your biome"
                   ]
                 ]
               },

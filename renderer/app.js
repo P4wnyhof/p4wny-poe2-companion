@@ -164,7 +164,7 @@ const Campaign = {
       return there.length && !there.some((x) => x.act === own) ? there[0].act : own;
     };
     this.flat.forEach((z) => z.tasks.forEach((t) => {
-      const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
+      const en = [...t.text.matchAll(/\b(?:enter|path towards the) \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
       if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
       const tk = t.text.match(/^(?:teleport back to \{loc:[^}]+\} and )?talk to \{npc:([^}]+)\}/i); // "Talk to X", or "Teleport back to Y and talk to X"
       if (tk) {
@@ -259,7 +259,7 @@ const Campaign = {
   // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
   plainStep(id) {
     const t = this.stepMap[id];
-    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|path towards the|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
   },
   infer() {
     const seen = new Set(); let n = 0;
@@ -742,7 +742,7 @@ const Campaign = {
   howTo(nx, z) {
     if (!nx || !z) return null;
     const town = (z.tags || []).includes('town'), ni = this.flat.indexOf(nx);
-    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|go back to)\s+\{loc:([^}]+)\}/i;
+    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|path towards the|go back to)\s+\{loc:([^}]+)\}/i;
     const starts = /^(Use|Talk|Take|Teleport|Sail|Travel|Go back to the ship)/i;
     const found = [];
     this.flat.forEach((x, xi) => { if (xi !== ni) x.tasks.forEach((t) => {
@@ -1219,7 +1219,19 @@ const Campaign = {
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const open = this.steps(gi).filter((t) => !this.done[t.id] && !this.done[t.before] && !this.snoozed[t.id]);
+    const all = this.steps(gi), z = this.flat[gi];
+    const open = all.filter((t) => !this.done[t.id] && !this.done[t.before] && !this.snoozed[t.id]);
+    // "waits" in route.json: steps of another zone that must be done first (the arena opens only once both Enigma Chambers are done).
+    // A step that waits, or follows one that does, is not offered yet; if that leaves nothing, the first thing still missing is.
+    const waiting = (t, seen = {}) => !seen[t.id] && ((t.waits || []).some((w) => !this.done[w]) || (this.needs[t.id] || []).some((n) => { const p = all.find((x) => x.id === n); return p && !this.done[p.id] && waiting(p, { ...seen, [t.id]: 1 }); }));
+    const ready = open.filter((t) => !waiting(t));
+    const pick = ready.find((t) => !t.optional || t.before) || ready.find((t) => t.worth) || ready[0] || null;
+    if (pick || !open.length) return pick;
+    const missing = (id) => { if (this.done[id] || !this.stepMap[id]) return null; for (const n of this.needs[id] || []) { const m = n.startsWith('z:') ? null : missing(n); if (m) return m; } return id; };
+    for (const t of open) for (const w of t.waits || []) {
+      const id = missing(w), m = id && this.stepMap[id];
+      if (m) { const zn = this.flat.find((x) => x.tasks.some((y) => y.id === id))?.name; return { ...m, text: `Still to do first${zn && !/^(go back|speak|place)/i.test(m.text) ? `, in {loc:${zn}}` : ''}: ${m.text}` }; }
+    }
     return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
   },
   // A stop's steps in the order to do them, with a town's errands. Back in a town you have been beyond, how far you have
@@ -1228,7 +1240,7 @@ const Campaign = {
   steps(gi) {
     const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
     if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
-    const leaving = /^(enter|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const leaving = /^(enter|path towards the|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Marks, in the list of steps, the one you are on and how far you have got
@@ -3100,7 +3112,7 @@ const Atlas = {
     $('#atBody').addEventListener('click', (e) => {
       const go = e.target.closest('a[data-goto]');
       if (go) { e.preventDefault(); const t = go.dataset.goto && $('#atBody .atopt[data-take="' + CSS.escape(go.dataset.goto) + '"]'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } return; }
-      const tkb = e.target.closest('.attake[data-take]') || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
+      const tkb = e.target.closest('.attake[data-take]') || e.target.closest('.tnode[data-take]') || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
       if (tkb) { const k = tkb.dataset.take; if (this.taken[k]) delete this.taken[k]; else this.taken[k] = true; store.set('atlasTaken', this.taken); this.draw(); return; }
       const c = e.target.closest('.atchg[data-chg]');
       if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
@@ -3217,6 +3229,32 @@ const Atlas = {
   route: store.get('atlasRoute', {}), // which route of a Next steps page you follow
   psub: store.get('atlasPSub', {}), // maps with a "Next steps" page: which page you are on (it opens on the steps)
   // what to take next: the guide's order as steps; the first one you have not finished is open
+  // The Core tree as it is in the game (node places and links from the game's own tree data, data/atlas-tree.json): the
+  // route you chose is drawn on it, the step you are on is numbered, and a node can be pressed to mark it taken.
+  treeMap(m, steps, cur) {
+    if (m.id !== 'core') return '';
+    if (this.tree === undefined) { this.tree = null; window.api.data('atlas-tree').then((t) => { this.tree = t || false; if (t && this.map === m.id) this.draw(); }); }
+    const T = this.tree; if (!T) return '';
+    const nz = (x) => String(x).replace(/’/g, "'"), keyOf = {};
+    (m.nodes || []).forEach((n) => (n.options || []).forEach((o) => { keyOf[nz(o.name)] = m.id + '|' + n.name + '|' + o.name; }));
+    const stepOf = {}, num = {}; let k = 0;
+    steps.forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; num[nz(t[1])] = ++k; }));
+    const xs = T.nodes.map((n) => n[2]), ys = T.nodes.map((n) => n[3]), x0 = Math.min(...xs) - 120, y0 = Math.min(...ys) - 120, w = Math.max(...xs) - x0 + 120, h = Math.max(...ys) - y0 + 120;
+    const by = {}; T.nodes.forEach((n) => (by[n[0]] = n));
+    const state = (n) => { const nm = nz(n[1]), key = keyOf[nm]; return n[4] === 3 ? 'root' : key && this.taken[key] ? 'got' : stepOf[nm] === cur ? 'now' : stepOf[nm] !== undefined ? 'plan' : 'off'; };
+    const lit = (n) => ['root', 'got', 'now', 'plan'].includes(state(n));
+    const edges = T.edges.map(([a, b]) => { const A = by[a], B = by[b], on = lit(A) && lit(B); return `<line class="te${on ? ' on' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`; });
+    const nodes = T.nodes.map((n) => {
+      const st = state(n), nm = nz(n[1]), r = [26, 46, 62, 70][n[4]], key = keyOf[nm];
+      const label = n[4] === 3 ? 'The start of the tree' : n[1] + (stepOf[nm] !== undefined ? ' (point ' + num[nm] + (st === 'got' ? ', taken' : '') + ')' : '');
+      const sq = n[4] === 2 ? `<rect x="${n[2] - r * 0.85}" y="${n[3] - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${n[2]} ${n[3]})"/>` : `<circle cx="${n[2]}" cy="${n[3]}" r="${r}"/>`;
+      return `<g class="tn ${st}${key ? ' tnode' : ''}"${key ? ` data-take="${esc(key)}"` : ''}><title>${esc(label)}</title>${sq}${st === 'now' ? `<text x="${n[2]}" y="${n[3] + 34}" text-anchor="middle">${num[nm]}</text>` : ''}</g>`;
+    });
+    const got = T.nodes.filter((n) => state(n) === 'got').length;
+    return `<div class="atmap"><svg viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="The Core Atlas tree">${edges.join('')}${nodes.join('')}</svg>`
+      + `<div class="atmapk"><span><i class="k now"></i>this step</span><span><i class="k plan"></i>later steps</span><span><i class="k got"></i>taken</span><span><i class="k off"></i>not in this route</span></div>`
+      + `<p class="muted small">The tree as the game draws it (${got} taken). Press a node to mark it.</p></div>`;
+  },
   path(m) {
     const p = m.path, rt = p.routes.find((r) => r.id === this.route[m.id]) || p.routes[0], key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
     const steps = rt.steps; // the route you chose
@@ -3236,7 +3274,7 @@ const Atlas = {
     return `<p class="atintro">${esc(p.intro)}</p>`
       + `<div class="seg atroutes">${p.routes.map((r) => `<button type="button" data-route="${esc(r.id)}"${r === rt ? ' class="on"' : ''}>${esc(r.title)}</button>`).join('')}</div><p class="atdo atblurb">${esc(rt.blurb)}</p>`
       + `<div class="atpg"><div><b>${cur < 0 ? 'All steps done' : 'Next: ' + esc(steps[cur].title)}</b><small>${fin} of ${n} steps done</small></div><div class="atbar"><span style="width:${Math.round((fin / n) * 100)}%"></span></div></div>`
-      + steps.map(card).join('') + (rt.tail ? `<p class="atdo attip">${esc(rt.tail)}</p>` : '')
+      + this.treeMap(m, steps, cur) + steps.map(card).join('') + (rt.tail ? `<p class="atdo attip">${esc(rt.tail)}</p>` : '')
       + (p.tips || []).map((t) => `<p class="atdo attip">\u{1F4A1} ${esc(t)}</p>`).join('');
   },
   draw() {

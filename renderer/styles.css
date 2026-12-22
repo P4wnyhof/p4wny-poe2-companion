@@ -1862,3 +1862,21 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atopt.flash { animation: atflash 1.4s ease; } @keyframes atflash { 0%, 60% { box-shadow: 0 0 0 2px var(--at-hi, #e0a040), 0 0 18px var(--at-hi, #e0a040); } 100% { box-shadow: none; } }
 
 :is(#atBody) .atsub { display: flex; gap: 4px; margin: 0 0 8px; } :is(#atBody) .atsub button { flex: 1; padding: 5px 10px; font-size: 12.5px; } :is(#atBody) .atsub button.on { background: linear-gradient(color-mix(in srgb, var(--at-hi, #e070c8) 70%, #000), color-mix(in srgb, var(--at-hi, #e070c8) 35%, #000)); color: #fff; text-shadow: none; font-weight: 700; }
+
+/* the Core tree drawn as in the game (Atlas > Core > Next steps) */
+:is(#atBody) .atmap { margin: 0 0 10px; padding: 8px 6px 6px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .28); text-align: center; }
+:is(#atBody) .atmap svg { display: block; width: 100%; height: 440px; margin: 0 auto; }
+:is(#atBody) .atmap .te { stroke: rgba(255, 255, 255, .13); stroke-width: 12; }
+:is(#atBody) .atmap .te.on { stroke: color-mix(in srgb, var(--at-hi, #e0a040) 70%, #6b5a30); stroke-width: 18; }
+:is(#atBody) .atmap .tn circle, :is(#atBody) .atmap .tn rect { stroke-width: 12; }
+:is(#atBody) .atmap .tn.off circle, :is(#atBody) .atmap .tn.off rect { fill: #2a2620; stroke: #4a4436; }
+:is(#atBody) .atmap .tn.plan circle, :is(#atBody) .atmap .tn.plan rect { fill: #2d2616; stroke: #9a8140; }
+:is(#atBody) .atmap .tn.now circle, :is(#atBody) .atmap .tn.now rect { fill: #5a4413; stroke: var(--at-hi, #f0b84a); stroke-width: 22; }
+:is(#atBody) .atmap .tn.got circle, :is(#atBody) .atmap .tn.got rect { fill: var(--at-hi, #e0a040); stroke: #fff2c8; }
+:is(#atBody) .atmap .tn.root circle { fill: #e8d9a8; stroke: #fff; }
+:is(#atBody) .atmap .tn text { fill: #fff2c8; font: 700 130px/1 system-ui, sans-serif; paint-order: stroke; stroke: #1a1208; stroke-width: 22; pointer-events: none; }
+:is(#atBody) .atmap .tnode { cursor: pointer; } :is(#atBody) .atmap .tnode:hover circle, :is(#atBody) .atmap .tnode:hover rect { stroke: #fff; }
+:is(#atBody) .atmapk { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 4px; font-size: 11px; color: var(--text-dim, #a89a78); }
+:is(#atBody) .atmapk .k { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; border: 2px solid #4a4436; background: #2a2620; vertical-align: -1px; }
+:is(#atBody) .atmapk .k.plan { border-color: #9a8140; background: #2d2616; } :is(#atBody) .atmapk .k.now { border-color: #f0b84a; background: #5a4413; } :is(#atBody) .atmapk .k.got { border-color: #fff2c8; background: #e0a040; }
+:is(#atBody) .atmap p { margin: 4px 0 0; }
