@@ -1510,15 +1510,15 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 :is(#tab-atlas, #tab-money) { --ac: #7fdc2e; --ac2: #c4f56f; --deep: #080a07; --mid: #181b12; --bone: #dcd5c0; --hi: #e8903f; --line: #8e8c4c; }
 :is(#atBody, #moBody) { --ac: var(--at-ac, #7fdc2e); --ac2: var(--at-ac2, #c4f56f); --deep: var(--at-deep, #080a07); --mid: var(--at-mid, #181b12); --bone: var(--at-bone, #dcd5c0); --hi: var(--at-hi, #e8903f); --line: var(--at-line, #8e8c4c);
   position: relative; margin: 6px -2px 0; padding: 0 8px 6px; border-radius: 10px; color: var(--bone);
-  background: radial-gradient(130% 35% at 50% 100%, color-mix(in srgb, var(--ac) 20%, transparent), transparent 70%),
-    repeating-radial-gradient(circle at 50% 38%, transparent 0 46px, rgba(120, 84, 50, .11) 46px 52px, transparent 52px 98px),
-    linear-gradient(180deg, var(--deep), var(--mid) 50%, var(--deep)); }
-:is(#atBody, #moBody)::before { content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: .5;
+  background: radial-gradient(130% 35% at 50% 100%, color-mix(in srgb, var(--ac) calc(20% * var(--alpha)), transparent), transparent 70%),
+    repeating-radial-gradient(circle at 50% 38%, transparent 0 46px, rgb(120 84 50 / calc(.11 * var(--alpha))) 46px 52px, transparent 52px 98px),
+    linear-gradient(180deg, color-mix(in srgb, var(--deep) var(--solid), transparent), color-mix(in srgb, var(--mid) var(--solid), transparent) 50%, color-mix(in srgb, var(--deep) var(--solid), transparent)); }
+:is(#atBody, #moBody)::before { content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: calc(.5 * var(--alpha));
   background-image: radial-gradient(circle, color-mix(in srgb, var(--ac) 75%, transparent) 0 1px, transparent 1.6px), radial-gradient(circle, color-mix(in srgb, var(--ac2) 55%, transparent) 0 1px, transparent 1.6px);
   background-size: 67px 79px, 97px 103px; background-position: 9px 13px, 41px 52px; }
 :is(#atBody, #moBody) > * { position: relative; }
-:is(#atBody, #moBody) .atban { position: relative; height: 54px; margin: 0 -8px; border-radius: 10px 10px 0 0; overflow: hidden; background: linear-gradient(180deg, #030403, color-mix(in srgb, var(--ac) 34%, #070906)); }
-:is(#atBody, #moBody) .atban svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; fill: var(--deep); filter: drop-shadow(0 -2px 5px color-mix(in srgb, var(--ac) 80%, transparent)); }
+:is(#atBody, #moBody) .atban { position: relative; height: 54px; margin: 0 -8px; border-radius: 10px 10px 0 0; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, #030403 var(--solid), transparent), color-mix(in srgb, color-mix(in srgb, var(--ac) 34%, #070906) var(--solid), transparent)); }
+:is(#atBody, #moBody) .atban svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; fill: color-mix(in srgb, var(--deep) var(--solid), transparent); filter: drop-shadow(0 -2px 5px color-mix(in srgb, var(--ac) calc(80% * var(--alpha)), transparent)); }
 :is(#atBody, #moBody) .attrail { position: absolute; left: 12px; bottom: 8px; display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ac2); text-shadow: 0 0 8px var(--ac); } :is(#atBody, #moBody) .attrail b { color: var(--bone); opacity: .6; }
 :is(#atBody, #moBody) .atintro { margin: 8px 0; font-size: 11.5px; line-height: 1.35; color: color-mix(in srgb, var(--bone) 70%, transparent); }
 /* a node: a worn ring with a green glow in the middle; one you have taken is lit copper-orange */
@@ -1526,7 +1526,7 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 :is(#atBody, #moBody) .nd.big { width: 24px; height: 24px; border-color: #a07a4a; background: radial-gradient(circle, var(--ac2) 0 2.5px, color-mix(in srgb, var(--ac) 55%, #07090a) 3.5px 7px, #07090a 8px); box-shadow: 0 0 9px color-mix(in srgb, var(--ac) 80%, transparent); }
 :is(#atBody, #moBody) .nd.on { border-color: var(--hi); background: radial-gradient(circle, #2b1a0b 0 55%, #120a04); color: #ffc98c; text-shadow: 0 0 5px var(--hi); box-shadow: 0 0 9px var(--hi); }
 :is(#atBody, #moBody) .attrail .nd { width: 12px; height: 12px; }
-:is(#atBody, #moBody) .atnode, :is(#atBody, #moBody) .atsetup { margin: 0 0 8px; padding: 7px 9px 8px; border: 1px solid #5a4a32; border-radius: 9px; background: color-mix(in srgb, #060705 84%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 8%, transparent) inset; }
+:is(#atBody, #moBody) .atnode, :is(#atBody, #moBody) .atsetup { margin: 0 0 8px; padding: 7px 9px 8px; border: 1px solid #5a4a32; border-radius: 9px; background: color-mix(in srgb, #060705 calc(84% * var(--alpha)), transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 8%, transparent) inset; }
 :is(#atBody, #moBody) .atsetup { border-color: var(--hi); box-shadow: 0 0 12px color-mix(in srgb, var(--hi) 28%, transparent), 0 0 16px color-mix(in srgb, var(--ac) 10%, transparent) inset; }
 :is(#atBody, #moBody) .atnh, :is(#atBody, #moBody) .atsh { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; } :is(#atBody, #moBody) h3 { margin: 0; font-size: 14px; color: var(--ac2); letter-spacing: .03em; text-shadow: 0 0 8px color-mix(in srgb, var(--ac) 50%, transparent); }
 :is(#atBody, #moBody) .atnh small { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 55%, transparent); }
@@ -1535,9 +1535,9 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 :is(#atBody, #moBody) .atplain { list-style: none; margin: 2px 0 0; padding: 0; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 65%, transparent); } :is(#atBody, #moBody) .atplain b { color: var(--ac2); font-weight: 600; margin-right: 4px; }
 :is(#atBody, #moBody) .atbranch { position: relative; margin: 2px 0 0 10px; padding-left: 26px; }
 :is(#atBody, #moBody) .atbranch::before { content: ''; position: absolute; left: 0; top: -14px; bottom: 22px; border-left: 2px solid color-mix(in srgb, var(--line) 70%, transparent); }
-:is(#atBody, #moBody) .atopt { position: relative; margin-top: 5px; padding: 5px 8px 6px; border: 1px solid #473b2a; border-radius: 7px; background: rgba(0, 0, 0, .3); }
+:is(#atBody, #moBody) .atopt { position: relative; margin-top: 5px; padding: 5px 8px 6px; border: 1px solid #473b2a; border-radius: 7px; background: rgb(0 0 0 / calc(.3 * var(--alpha))); }
 :is(#atBody, #moBody) .atopt::before { content: ''; position: absolute; left: -25px; top: 15px; width: 25px; border-top: 2px solid color-mix(in srgb, var(--line) 70%, transparent); }
-:is(#atBody, #moBody) .atopt.on { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 9%, rgba(0, 0, 0, .35)); box-shadow: 0 0 10px color-mix(in srgb, var(--hi) 25%, transparent); }
+:is(#atBody, #moBody) .atopt.on { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 9%, rgb(0 0 0 / calc(.35 * var(--alpha)))); box-shadow: 0 0 10px color-mix(in srgb, var(--hi) 25%, transparent); }
 :is(#atBody, #moBody) .atopt.on::before { border-top-color: var(--hi); box-shadow: 0 0 6px var(--hi); }
 :is(#atBody, #moBody) .atopt.none { opacity: .7; }
 :is(#atBody, #moBody) .aoh { display: flex; align-items: center; gap: 7px; cursor: pointer; } :is(#atBody, #moBody) .atopt.none .aoh { cursor: default; }
@@ -1552,7 +1552,7 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 :is(#atBody, #moBody) .atg { margin-top: 6px; } :is(#atBody, #moBody) .atgh { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; } :is(#atBody, #moBody) .atgh b { color: var(--bone); } :is(#atBody, #moBody) .atgh span { color: #ffd9aa; font-weight: 600; } :is(#atBody, #moBody) .atgh em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--ac2); } :is(#atBody, #moBody) .atgh .nd { width: 17px; height: 17px; font-size: 9.5px; }
 :is(#atBody, #moBody) .atdup { margin: 3px 0 0; font-size: 10.5px; color: color-mix(in srgb, var(--bone) 55%, transparent); }
 :is(#atBody, #moBody) .atl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-:is(#atBody, #moBody) .atd { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 2px 6px 2px 3px; border: 1px solid #5a4a32; border-radius: 8px; background: rgba(0, 0, 0, .35); cursor: pointer; }
+:is(#atBody, #moBody) .atd { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 2px 6px 2px 3px; border: 1px solid #5a4a32; border-radius: 8px; background: rgb(0 0 0 / calc(.35 * var(--alpha))); cursor: pointer; }
 :is(#atBody, #moBody) .atd:hover { background: color-mix(in srgb, var(--ac) 16%, transparent); border-color: var(--ac); }
 :is(#atBody, #moBody) .atd.off { cursor: default; opacity: .7; }
 :is(#atBody, #moBody) .atd > img, :is(#atBody, #moBody) .atd > .ph { width: 20px; height: 20px; object-fit: contain; flex: none; font-size: 9px; }
@@ -1595,7 +1595,7 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 :is(#atBody, #moBody) .atplain li { margin-bottom: 6px; } :is(#atBody, #moBody) .atplain li > .atl { margin: 5px 0 8px; }
 
 /* the whole option is the button */
-:is(#atBody, #moBody) .atopt[data-k] { cursor: pointer; } :is(#atBody, #moBody) .atopt[data-k]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); } :is(#atBody, #moBody) .atopt .atd { cursor: pointer; } :is(#atBody, #moBody) .atopt .atd.off { cursor: default; }
+:is(#atBody, #moBody) .atopt[data-k] { cursor: pointer; } :is(#atBody, #moBody) .atopt[data-k]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgb(0 0 0 / calc(.3 * var(--alpha)))); } :is(#atBody, #moBody) .atopt .atd { cursor: pointer; } :is(#atBody, #moBody) .atopt .atd.off { cursor: default; }
 
 /* ── Money tab: a list of ways to earn, one page per way (steps, learn, prices, earnings) and a tracker. Colours come from the page theme like the Atlas ── */
 #moBody { font-size: 13px; }
@@ -1834,18 +1834,18 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 /* Atlas: cards that are not passives (what always drops, a boss's loot) look different from the tree */
 :is(#atBody) .atrefh { margin: 16px 0 8px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--at-line, #6f4a8c) 70%, transparent); font-size: 11.5px; font-weight: 500; color: color-mix(in srgb, var(--at-bone, #ddd) 60%, transparent); }
 :is(#atBody) .atrefh span { margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--at-bone, #ddd) 14%, transparent); color: var(--at-bone, #ddd); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-:is(#atBody) .atnode.atref { border: 1px dashed color-mix(in srgb, var(--at-line, #6f4a8c) 70%, transparent); background: color-mix(in srgb, #060705 55%, transparent); box-shadow: none; }
+:is(#atBody) .atnode.atref { border: 1px dashed color-mix(in srgb, var(--at-line, #6f4a8c) 70%, transparent); background: color-mix(in srgb, #060705 calc(55% * var(--alpha)), transparent); box-shadow: none; }
 :is(#atBody) .atnode.atref h3 { color: var(--at-bone, #ddd); font-size: 13px; }
 :is(#atBody) .atri { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--at-bone, #ddd) 14%, transparent); color: color-mix(in srgb, var(--at-bone, #ddd) 70%, transparent); font-size: 11px; }
-:is(#atBody) .atopt[data-take] { cursor: pointer; } :is(#atBody) .atopt[data-take]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); }
+:is(#atBody) .atopt[data-take] { cursor: pointer; } :is(#atBody) .atopt[data-take]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgb(0 0 0 / calc(.3 * var(--alpha)))); }
 :is(#atBody) .atopt.atli .aoh > i.nd { width: 20px; height: 20px; }
 
 /* Atlas: "Next steps" (what to take, in order) */
-:is(#atBody) .atpg { margin: 0 0 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .25); }
+:is(#atBody) .atpg { margin: 0 0 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 8px; background: rgb(0 0 0 / calc(.25 * var(--alpha))); }
 :is(#atBody) .atpg > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } :is(#atBody) .atpg b { color: var(--at-hi, #e0a040); font-size: 13.5px; } :is(#atBody) .atpg small { color: var(--muted); font-size: 11.5px; }
 :is(#atBody) .atbar { height: 5px; margin-top: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; } :is(#atBody) .atbar span { display: block; height: 100%; background: var(--at-hi, #e0a040); transition: width .25s; }
-:is(#atBody) .atstep { margin: 0 0 8px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .18); }
-:is(#atBody) .atstep.cur { border-color: var(--at-hi, #e0a040); background: color-mix(in srgb, var(--at-hi, #e0a040) 7%, rgba(0, 0, 0, .25)); }
+:is(#atBody) .atstep { margin: 0 0 8px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgb(0 0 0 / calc(.18 * var(--alpha))); }
+:is(#atBody) .atstep.cur { border-color: var(--at-hi, #e0a040); background: color-mix(in srgb, var(--at-hi, #e0a040) 7%, rgb(0 0 0 / calc(.25 * var(--alpha)))); }
 :is(#atBody) .atstep > summary { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; list-style: none; } :is(#atBody) .atstep > summary::-webkit-details-marker { display: none; }
 :is(#atBody) .atstep > summary b { font-size: 13.5px; } :is(#atBody) .atstep > summary small { margin-left: auto; color: var(--muted); font-size: 11.5px; }
 :is(#atBody) .atsn { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--at-hi, #e0a040); color: var(--at-hi, #e0a040); font-size: 12px; font-weight: 700; }
@@ -1864,8 +1864,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atsub { display: flex; gap: 4px; margin: 0 0 8px; } :is(#atBody) .atsub button { flex: 1; padding: 5px 10px; font-size: 12.5px; } :is(#atBody) .atsub button.on { background: linear-gradient(color-mix(in srgb, var(--at-hi, #e070c8) 70%, #000), color-mix(in srgb, var(--at-hi, #e070c8) 35%, #000)); color: #fff; text-shadow: none; font-weight: 700; }
 
 /* the Core tree drawn as in the game (Atlas > Core > Next steps) */
-:is(#atBody) .atmap { margin: 0 0 10px; padding: 8px 6px 6px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .28); text-align: center; }
-:is(#atBody) .atmap svg { display: block; width: 100%; height: 440px; margin: 0 auto; }
+:is(#atBody) .atmap { margin: 0 0 10px; padding: 8px 6px 6px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgb(0 0 0 / calc(.28 * var(--alpha))); text-align: center; }
+:is(#atBody) .atmap svg { display: block; width: 100%; height: 300px; margin: 0 auto; }
 :is(#atBody) .atmap .te { stroke: rgba(255, 255, 255, .13); stroke-width: 12; }
 :is(#atBody) .atmap .te.on { stroke: color-mix(in srgb, var(--at-hi, #e0a040) 70%, #6b5a30); stroke-width: 18; }
 :is(#atBody) .atmap .tn circle, :is(#atBody) .atmap .tn rect { stroke-width: 12; }
@@ -1880,3 +1880,13 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atmapk .k { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; border: 2px solid #4a4436; background: #2a2620; vertical-align: -1px; }
 :is(#atBody) .atmapk .k.plan { border-color: #9a8140; background: #2d2616; } :is(#atBody) .atmapk .k.now { border-color: #f0b84a; background: #5a4413; } :is(#atBody) .atmapk .k.got { border-color: #fff2c8; background: #e0a040; }
 :is(#atBody) .atmap p { margin: 4px 0 0; }
+:is(#atBody) .atmap { position: relative; }
+:is(#atBody) .atmap svg { cursor: grab; touch-action: none; user-select: none; } :is(#atBody) .atmap svg.drag { cursor: grabbing; }
+:is(#atBody) .atzoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; }
+:is(#atBody) .atzoom button { width: 26px; height: 26px; padding: 0; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 6px; background: rgb(0 0 0 / calc(.5 * var(--alpha))); color: var(--at-hi, #e0a040); font: 700 16px/1 system-ui, sans-serif; cursor: pointer; }
+:is(#atBody) .atzoom button:hover { background: color-mix(in srgb, var(--at-hi, #e0a040) 22%, rgb(0 0 0 / calc(.55 * var(--alpha)))); color: #fff2c8; }
+#atBody > .atintro:first-child, #atBody > .atsub:first-child { margin-top: 8px; }
+/* the map buttons wear each map's own colour; the chosen one is filled with it */
+:is(body, body.fantasy) #atSeg button[style] { color: var(--bc2); border-color: color-mix(in srgb, var(--bc) 55%, #000); background: color-mix(in srgb, color-mix(in srgb, var(--bc) 14%, #0a0a0a) var(--solid), transparent); }
+:is(body, body.fantasy) #atSeg button[style]:hover { border-color: var(--bc); background: color-mix(in srgb, color-mix(in srgb, var(--bc) 26%, #0a0a0a) var(--solid), transparent); }
+:is(body, body.fantasy) #atSeg button[style].on { color: #fff; border-color: var(--bc2); background: linear-gradient(color-mix(in srgb, var(--bc) 62%, #000), color-mix(in srgb, var(--bc) 32%, #000)); text-shadow: 0 1px 2px rgb(0 0 0 / .7); box-shadow: 0 0 10px color-mix(in srgb, var(--bc) 45%, transparent); }

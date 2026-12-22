@@ -10,7 +10,7 @@ Once the campaign is done, the maps you play are tracked from the game log: how 
 
 ## Atlas tab
 A page for each atlas tree (Core, Abyss, Ritual, Breach, Delirium, Expedition, Temple, Hilda), drawn like the passive tree: each passive is a node, its options branch from it, and the option you pick is lit and shows its drops with today's price in the currency picked at the top (the same one as the Market tab). The number on an option is one of each drop added up: the potential, not an income, because drop chances are not known. An option's **Guides** tag shows the order the newest 1.0 guides recommend, and a row that is only a guess says so. Passives that are not a pick-one choice have **Mark as taken**. Content that always drops sits under a **Loot** heading.
-- **Core** has a **Next steps** page (the first 30 points in order, from ConquestCapped's starter tree and OnlyFarms' routes for mapping, item rarity and bossing, with a warning where a passive needs a Gateway, an Enigma Chamber, the Burning Monolith or a Hall first) and an **All passives** page. Marks are shared between the two.
+- **Core** has a **Next steps** page (the first 30 points in order, from ConquestCapped's starter tree and OnlyFarms' routes for mapping, item rarity and bossing, with a warning where a passive needs a Gateway, an Enigma Chamber, the Burning Monolith or a Hall first). It shows only the path to take, not every passive: the game already shows those.
 - **Breach** has three pages: **How to** (Ailith's Breachstone to Xesht, how the Genesis Tree works, Hiveblood), **Atlas passives** and **Genesis Tree order** for each womb.
 - The data is in `data/atlas.json`, so more pages can be added without changing the app.
 

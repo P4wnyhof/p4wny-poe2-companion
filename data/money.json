@@ -41,7 +41,7 @@
     },
     {
       "name": "Essence",
-      "def": "A currency with a type (Battle, Abrasion, Haste…) and a tier (Greater, Perfect, and rare Corrupted ones). Prices differ a lot between them and move every day, so check the top five in the pictures."
+      "def": "A currency with a type (Battle, Abrasion, Haste…) and a tier (Greater, Perfect, and rare Corrupted ones). Prices differ a lot between them and move every day, so check the top ten in the pictures."
     },
     {
       "name": "Imprisoned essence",
@@ -200,7 +200,7 @@
       "title": "Essences: force the valuable ones",
       "at": 67,
       "headline": "Some essences sell for far more than others",
-      "chase": { "cat": "essence", "n": 5, "unit": "exalted" },
+      "chase": { "cat": "essence", "n": 10, "unit": "exalted" },
       "glance": {
         "effort": "Setup",
         "when": "Atlas, then mapping",
@@ -228,7 +228,7 @@
             {
               "tag": "Do nothing",
               "cls": "none",
-              "when": "It holds an essence that is worth money: one of the five at the top, or any other that is worth more than an orb.",
+              "when": "It holds an essence that is worth money: one of the ten at the top, or any other that is worth more than an orb.",
               "what": "Just free the monster and kill it to get the essence. Every orb is a risk, and you already have what you wanted."
             },
             {
@@ -252,7 +252,7 @@
       ],
       "learn": {
         "how": [
-          "Essences are worth very different amounts. The pictures at the top show the five worth the most right now. The Atlas lets you choose which ones to find more of.",
+          "Essences are worth very different amounts. The pictures at the top show the ten worth the most right now. The Atlas lets you choose which ones to find more of.",
           "The ones you cannot use are not wasted: corrupt them or re-forge them for another chance at a good one."
         ],
         "spot": [

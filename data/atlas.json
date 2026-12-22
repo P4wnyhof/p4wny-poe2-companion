@@ -626,7 +626,7 @@
         "st:PrecursorTablets"
       ],
       "path": {
-        "intro": "What to take, in order, from two 1.0 guides. Starter tree: ConquestCapped (updated 13 Dec 2026), which checked every passive against its unlock requirement, so it says what each Gateway, Enigma Chamber, Burning Monolith and Hall opens. Early mapping, Item rarity and Bossing: OnlyFarms (updated 16 Dec 2026), three routes by what you farm. Pick one below. Press Mark as taken on each passive and the next step opens.",
+        "intro": "The order to take your passives. Press one to mark it taken; the next step opens when a step is done.",
         "routes": [
           {
             "id": "starter",
@@ -1203,7 +1203,7 @@
     {
       "id": "abyss",
       "name": "Abyss",
-      "intro": "The Atlas passives that change what the Abyss drops. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "intro": "The Atlas passives that change what the Abyss drops.",
       "nodes": [
         {
           "name": "Vile Treasures",
@@ -1570,7 +1570,7 @@
     {
       "id": "ritual",
       "name": "Ritual",
-      "intro": "The Atlas passives that change what Ritual offers. Its reward page is made of Unique items and Omens, which you buy with Tribute. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "intro": "The Atlas passives that change what Ritual offers. Its reward page is made of Unique items and Omens, which you buy with Tribute.",
       "lists": [
         "st:UniqueAccessories",
         "st:UniqueArmours",
@@ -1866,7 +1866,7 @@
     {
       "id": "breach",
       "name": "Breach",
-      "intro": "The Atlas passives that change what Breach drops. Most of the Breach reward comes from Wombgifts that grow on the Genesis Tree. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "intro": "The Atlas passives that change what Breach drops. Most of the Breach reward comes from Wombgifts that grow on the Genesis Tree.",
       "lists": [
         "ex:Breach",
         "ex:Fragments",
@@ -2573,7 +2573,7 @@
     {
       "id": "delirium",
       "name": "Delirium",
-      "intro": "The Atlas passives that change what Delirium and the Simulacrum give. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "intro": "The Atlas passives that change what Delirium and the Simulacrum give.",
       "lists": [
         "ex:Delirium",
         "ex:Fragments",
@@ -2832,7 +2832,7 @@
     {
       "id": "expedition",
       "name": "Expedition",
-      "intro": "The Atlas passives that change what Expeditions give. Maxroll says Expedition has no tree of its own, but poe2db and three other 1.0 guides list one, so I use theirs. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "intro": "The Atlas passives that change what Expeditions give. Maxroll says Expedition has no tree of its own, but poe2db and three other 1.0 guides list one, so I use theirs.",
       "lists": [
         "ex:Expedition",
         "ex:Verisium",

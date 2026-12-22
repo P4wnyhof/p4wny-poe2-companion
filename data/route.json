@@ -5075,7 +5075,9 @@
       "needs": [
        "endgame-western-gateway-11"
       ],
-      "text": "Path towards the {loc:Western Enigma Chamber}"
+      "text": "Path towards the {loc:Western Enigma Chamber}",
+      "near": "On the Atlas it needs a Waystone (Tier 10) or higher",
+      "img": { "file": "local-western-enigma-chamber-atlas.webp", "cap": "The Western Enigma Chamber on the Atlas: needs a Waystone (Tier 10) or higher (Legacy of the Precursors: Reach the Western Enigma Chamber)", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
