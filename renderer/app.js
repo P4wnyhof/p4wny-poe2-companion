@@ -116,7 +116,7 @@ const finaleArt = (t) => FINALE_ARTS[t.finale] || FINALE_ARTS.laurel; // "finale
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
-  acts: [], flat: [], cur: 0, alias: {}, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false, buffFold: {},
+  acts: [], flat: [], cur: 0, alias: {}, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, lost: {}, stepMap: {}, showBuffs: false, buffFold: {},
   async init() {
     this.acts = (await window.api.data('route')) || [];
     // League steps ("league" in route.json, e.g. "conquerors") are extras for one league. With the switch off they are not part of the
@@ -135,7 +135,7 @@ const Campaign = {
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {}; this.settle();
+    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {}; this.lost = p.lost || {}; this.settle();
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -164,7 +164,7 @@ const Campaign = {
       return there.length && !there.some((x) => x.act === own) ? there[0].act : own;
     };
     this.flat.forEach((z) => z.tasks.forEach((t) => {
-      const en = [...t.text.matchAll(/\b(?:enter|path towards the) \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
+      const en = [...t.text.matchAll(/\b(?:enter|ascend to|path towards the) \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
       if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
       const tk = t.text.match(/^(?:teleport back to \{loc:[^}]+\} and )?talk to \{npc:([^}]+)\}/i); // "Talk to X", or "Teleport back to Y and talk to X"
       if (tk) {
@@ -218,7 +218,7 @@ const Campaign = {
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }); },
+  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, lost: this.lost, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }); },
   // tick / untick a step; ticking it also ends the "potentially done" pulse
   // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
@@ -259,7 +259,7 @@ const Campaign = {
   // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
   plainStep(id) {
     const t = this.stepMap[id];
-    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|path towards the|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|ascend to (?!the next)|path towards the|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
   },
   infer() {
     const seen = new Set(); let n = 0;
@@ -742,7 +742,7 @@ const Campaign = {
   howTo(nx, z) {
     if (!nx || !z) return null;
     const town = (z.tags || []).includes('town'), ni = this.flat.indexOf(nx);
-    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|path towards the|go back to)\s+\{loc:([^}]+)\}/i;
+    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|ascend to|path towards the|go back to)\s+\{loc:([^}]+)\}/i;
     const starts = /^(Use|Talk|Take|Teleport|Sail|Travel|Go back to the ship)/i;
     const found = [];
     this.flat.forEach((x, xi) => { if (xi !== ni) x.tasks.forEach((t) => {
@@ -1109,7 +1109,7 @@ const Campaign = {
   // reward / area pictures, in data/wiki: from poe2wiki.net (CC BY-NC 3.0) unless "credit" and "url" say otherwise.
   // "crop": for a tall picture, how far down (0-100 %) the part the small version shows is (the full one opens on click)
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
-  picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}" data-credit="${esc(img.credit || '')}" data-url="${esc(img.url || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"${img.crop ? ` style="object-fit:cover;object-position:50% ${+img.crop}%"` : ''}><em>${esc(img.cap || '')}</em></span>`; },
+  picHtml(img) { return `<span class="pic${img.icon ? ' ico' : ''}" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}" data-credit="${esc(img.credit || '')}" data-url="${esc(img.url || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"${img.crop ? ` style="object-fit:cover;object-position:50% ${+img.crop}%"` : ''}><em>${esc(img.label || img.cap || '')}</em></span>`; },
   // Inside a map (an endgame character): the route's steps are for somewhere else. The area is all there is to say.
   mapNow() {
     const a = Xp.area;
@@ -1216,6 +1216,8 @@ const Campaign = {
   // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first.
   // An optional step with "before" (it helps with that step, like a buff for a boss) keeps its place in the order, and
   // is no longer offered once that step is done.
+  // a boss step with `deathsIn` (an area id) counts your deaths there: the arena is re-entered after each one
+  onDeath() { const id = String(Xp.area?.id || ''), t = id && Object.values(this.stepMap).find((s) => s.deathsIn && id.startsWith(s.deathsIn)); if (t && !this.done[t.id]) { this.lost[t.id] = (this.lost[t.id] || 0) + 1; this.save(); this.render(); } },
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
@@ -1240,7 +1242,7 @@ const Campaign = {
   steps(gi) {
     const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
     if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
-    const leaving = /^(enter|path towards the|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const leaving = /^(enter|ascend to|path towards the|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Marks, in the list of steps, the one you are on and how far you have got
@@ -1341,6 +1343,7 @@ const Campaign = {
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}${t.finale ? ' finale' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
       ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
+      ${t.deathsIn && this.lost[t.id] ? `<span class="tries" title="Counted from your first death here, while the app is running">💀 ${this.lost[t.id]} death${this.lost[t.id] === 1 ? '' : 's'} here</span>` : ''}
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
       ${more ? `<span class="nxi" title="${more.hint.slice(more.hint.indexOf(' ') + 1)}">${more.hint.slice(0, more.hint.indexOf(' '))}</span>` : ''}${box}${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
@@ -1348,16 +1351,16 @@ const Campaign = {
     </div>`;
   },
   // one character's progress, as stored (see Chars)
-  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
+  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, lost: this.lost, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {}; this.settle();
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {}; this.lost = p.lost || {}; this.settle();
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.snoozed = p.snoozed || {}; this.auto = p.auto || {};
     this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.dropDerivedHints(); this.infer(); this.save(); this.render();
   },
-  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.lost = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -3495,7 +3498,7 @@ const Money = {
   icons(p, big) {
     // a way that chases the top of a list (the ten dearest essences) shows those, priced in the unit it names (Exalted), whatever is picked at the top
     if (big && p.chase) {
-      const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '') && re.test(r.name)).sort((a, b) => b.v - a.v).slice(0, p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
+      const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '')).sort((a, b) => b.v - a.v).slice(0, p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
       if (rows.length && rt) return `<span class="mochase">The ${rows.length} dearest right now, in Exalted</span>` + rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}<b class="moname">${esc(r.name)}</b><small>${Prices.fmt(r.v * rt)}${ic ? iconHtml(ic, Prices.nm[p.chase.unit], 'ui') : ''}</small></span>`).join('');
     }
     // the things the video put a price on come first; each one gets its name and its price today
@@ -4866,7 +4869,7 @@ const Juice = {
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
-  window.api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
+  window.api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); Campaign.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
   window.api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
   window.api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);

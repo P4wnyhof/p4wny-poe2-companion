@@ -1890,3 +1890,13 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(body, body.fantasy) #atSeg button[style] { color: var(--bc2); border-color: color-mix(in srgb, var(--bc) 55%, #000); background: color-mix(in srgb, color-mix(in srgb, var(--bc) 14%, #0a0a0a) var(--solid), transparent); }
 :is(body, body.fantasy) #atSeg button[style]:hover { border-color: var(--bc); background: color-mix(in srgb, color-mix(in srgb, var(--bc) 26%, #0a0a0a) var(--solid), transparent); }
 :is(body, body.fantasy) #atSeg button[style].on { color: #fff; border-color: var(--bc2); background: linear-gradient(color-mix(in srgb, var(--bc) 62%, #000), color-mix(in srgb, var(--bc) 32%, #000)); text-shadow: 0 1px 2px rgb(0 0 0 / .7); box-shadow: 0 0 10px color-mix(in srgb, var(--bc) 45%, transparent); }
+/* a small item picture (a suggested charm): a row of icons, the name under each, the full caption on opening it */
+.pic.ico, #nextStep .more .pic.ico { display: inline-block; vertical-align: top; width: 84px; margin: 4px 6px 2px 0; }
+.pic.ico img, #nextStep .more .pic.ico img, #route li:not(.now) .pic.ico img { height: 84px; }
+.pic.ico em { position: static; display: block; padding: 2px 3px; font-size: 10px; text-align: center; background: none; }
+
+.nx .tries { display: block; margin-top: 3px; font-size: 12px; color: #e0866f; font-weight: 600; }
+/* the tier column in "By tier": a solid chip with big bold type, so it reads over a see-through window too */
+.mhlist.mhtierl li { grid-template-columns: 62px 44px 1fr 54px 56px 44px; }
+:is(body, body.fantasy) .mhlist.mhtierl li:not(.hd) .mn { font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0; color: #ffe9a8; text-align: center; padding: 3px 4px; background: #0d0a07; border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 6px; text-shadow: 0 1px 2px #000; overflow: visible; }
+:is(body, body.fantasy) .mhlist.mhtierl li.sweet:not(.hd) .mn { border-color: var(--gold); color: #fff3c4; }

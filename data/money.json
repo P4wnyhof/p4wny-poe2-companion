@@ -589,6 +589,7 @@
       "title": "Spirit, skill and support gems",
       "at": 398,
       "headline": "A level 8 uncut spirit gem: about 148 Exalted",
+      "chase": { "cat": "uncut gems", "n": 5, "unit": "exalted" },
       "glance": {
         "effort": "Quick",
         "when": "Mapping and hideout",
@@ -778,6 +779,7 @@
       "title": "Army battle currencies",
       "at": 523,
       "headline": "One Auric Gold: about 371 Exalted (almost 2 Divine)",
+      "chase": { "cat": "forgemarks", "n": 5, "unit": "exalted" },
       "glance": {
         "effort": "Medium",
         "when": "League mechanic",
